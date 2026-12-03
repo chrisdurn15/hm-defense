@@ -38,9 +38,9 @@ import kotlin.math.sin
  *   that target is within range of its weapon, then fires;
  * - the tanker has no weapon: it stops just in front of the closest ally, to take hits for it;
  * - the ally base's cannons aim at the closest enemy, and fire when it is within range;
- * - explosive weapons (those with a splash range) damage every enemy around the impact point;
- * - the spawn tier goes up once enough time has passed AND enough troops have been built;
- * - the enemy earns cells like the player (at a multiple of the player's rate) and pays for its tanks.
+ * - explosive weapons (those with a splash range) damage every enemy around the impact point.
+ *
+ * Enemy spawning follows the original exactly (see SpawnDirector).
  */
 
 enum class Team { ALLY, ENEMY }
@@ -65,25 +65,6 @@ private object BattleConstants {
 
     /** Height at which enemy tanks appear, just in front of the enemy base. */
     const val ENEMY_SPAWN_Y = 1880f
-
-    /** Space between enemy tanks spawned together. */
-    const val ENEMY_SPAWN_SPACING = 48f
-    const val ENEMIES_PER_ROW = 8
-
-    /** Spawn entries without a delay in the original tables would spawn every frame; wait at least this long. */
-    const val MIN_SPAWN_DELAY = 1f
-
-    // Spawn tier: tier N + 1 is reached once N * TIER_SECONDS seconds have passed AND N * TIER_TROOPS
-    // troops have been built. (The original computes the tier differently; its formula is not decoded yet.)
-    const val TIER_SECONDS = 60f
-    const val TIER_TROOPS = 5
-    const val MAX_TIER = 5
-
-    /**
-     * Cells an enemy costs per point of HP. The original's enemies have no cost; this prices them like
-     * the player's machines, which give about 4 HP per cell (a rifle is 300 HP for 60 cells).
-     */
-    const val ENEMY_CELLS_PER_HP = 0.25f
 
     /** Space the tanker leaves between itself and the ally it protects, in pixels. */
     const val TANKER_GAP = 8f
@@ -429,51 +410,123 @@ private class Bullet(
 }
 
 /**
- * Picks enemy groups from the stage's spawn list, the same way as the original: an entry of the current
- * tier is chosen at random (weighted by its `weight`), `count` enemies appear, and the next pick comes
- * `delay` seconds later.
- *
- * Unlike the original, the enemy has a budget: it earns `income` cells per second, and a picked group
- * only appears once the enemy can pay for it.
+ * One entry of the spawn list being played out (the original's GobEnemySpawner): it sends its `count`
+ * enemies one at a time, each at a random place along the top of the map, waiting between 50% and 100%
+ * of `delay` seconds between two of them.
  */
-private class SpawnDirector(private val entries: List<SpawnEntry>, private val income: Float, startingBudget: Float) {
+private class Spawner(private val entry: SpawnEntry) {
+    private companion object {
+        /** Enemies appear up to this far left or right of the middle of the map, in pixels. */
+        const val HALF_WIDTH = 220f
+    }
+
     private var timer = 0f
-    private var pending: SpawnEntry? = null
+    private var sent = 0
 
-    var budget = startingBudget
-        private set
+    val done: Boolean get() = this.sent >= this.entry.count
 
-    fun update(delta: Float, battle: Battle, tier: Int) {
-        this.budget += this.income * delta
+    fun update(delta: Float, battle: Battle) {
+        if (this.done) return
 
         this.timer -= delta
         if (this.timer > 0f) return
 
-        val entry = this.pending ?: this.pick(tier) ?: run {
-            this.timer = BattleConstants.MIN_SPAWN_DELAY
-            return
-        }
-        this.pending = entry
+        battle.spawnEnemy(this.entry.enemy, 256f + MathUtils.random(-HALF_WIDTH, HALF_WIDTH))
+        this.sent += 1
+        this.timer = this.entry.delay * 0.5f + MathUtils.random() * this.entry.delay * 0.5f
+    }
+}
 
-        val cost = entry.count * costOf(entry.enemy)
-        if (this.budget < cost) return
+/**
+ * The original game's enemy spawning, decoded from the app:
+ *
+ * - A hidden difficulty, between 0 and 1, is updated every 0.4 seconds. It is a "ramp" (which creeps up
+ *   at random from its starting value to 1, in about 6 minutes) times the average of two slow waves that
+ *   rise and fall at random speeds, so the pressure comes and goes instead of only growing.
+ *   The ramp starts at 0.3, plus 0.175 for every previous clear of the stage (1.0 after 4 clears).
+ * - Every so often a new spawner starts: its entry is picked at random (weighted by `weight`) among the
+ *   entries of the tier matching the current difficulty. Spawners run side by side.
+ * - The wait until the next spawner is 10 to 20 seconds plus a random 0 to 15-30 seconds, shorter
+ *   the higher the difficulty.
+ */
+private class SpawnDirector(private val entries: List<SpawnEntry>, previousClears: Int) {
+    private companion object {
+        const val UPDATE_INTERVAL = 0.4f
 
-        this.budget -= cost
-        this.pending = null
-        battle.spawnEnemies(entry.enemy, entry.count)
-        this.timer = max(entry.delay, BattleConstants.MIN_SPAWN_DELAY)
+        const val WAVE_A_SPEED = 0.02f
+        const val WAVE_B_SPEED = 0.01f
+        const val WAVE_LIMIT = 1.2f
+
+        const val RAMP_START = 0.3f
+        const val RAMP_PER_CLEAR = 0.175f
+        const val RAMP_MAX_BONUS = 0.7f
+        const val RAMP_SPEED = 0.002f
+
+        const val HARD_BASE_WAIT = 10f
+        const val EASY_BASE_WAIT = 20f
+        const val HARD_RANDOM_WAIT = 15f
+        const val EASY_RANDOM_WAIT = 30f
+
+        const val TIERS = 5
     }
 
-    private fun pick(tier: Int): SpawnEntry? {
-        val pool = this.entries.filter { it.tier == tier && it.weight > 0f && it.enemy in combatData.enemies }
+    private var waveA = 0f
+    private var waveB = 0f
+    private var ramp = RAMP_START + if (previousClears > 4) RAMP_MAX_BONUS else previousClears * RAMP_PER_CLEAR
+
+    /** Between 0 (calm) and 1 (hardest). */
+    var difficulty = 0f
+        private set
+
+    private var updateTimer = 0f
+    private var nextSpawner = 0f
+    private val spawners = mutableListOf<Spawner>()
+
+    fun update(delta: Float, battle: Battle) {
+        this.updateTimer -= delta
+        while (this.updateTimer <= 0f) {
+            this.updateTimer += UPDATE_INTERVAL
+            this.updateDifficulty()
+        }
+
+        this.nextSpawner -= delta
+        if (this.nextSpawner <= 0f) {
+            this.pick()?.let { this.spawners.add(Spawner(it)) }
+
+            val easiness = 1f - this.difficulty
+            this.nextSpawner = HARD_BASE_WAIT + (EASY_BASE_WAIT - HARD_BASE_WAIT) * easiness +
+                    MathUtils.random() * (HARD_RANDOM_WAIT + (EASY_RANDOM_WAIT - HARD_RANDOM_WAIT) * easiness)
+        }
+
+        this.spawners.forEach { it.update(delta, battle) }
+        this.spawners.removeAll { it.done }
+    }
+
+    private fun updateDifficulty() {
+        this.waveA += MathUtils.random() * (WAVE_LIMIT - this.difficulty) * WAVE_A_SPEED
+        this.waveB += MathUtils.random() * (WAVE_LIMIT - this.difficulty) * WAVE_B_SPEED
+        if (this.ramp < 1f) {
+            this.ramp = min(1f, this.ramp + MathUtils.random() * RAMP_SPEED)
+        }
+        this.difficulty = this.ramp * ((1f - cos(this.waveA)) / 2f + (1f - cos(this.waveB)) / 2f) / 2f
+    }
+
+    private fun pick(): SpawnEntry? {
+        val usable = this.entries.filter { it.weight > 0f && it.count > 0 && it.enemy in combatData.enemies }
+
+        // the tier matching the difficulty, or the closest lower tier that has entries
+        var tier = (this.difficulty * TIERS).toInt().coerceIn(0, TIERS - 1) + 1
+        var pool = usable.filter { it.tier == tier }
+        while (pool.isEmpty() && tier > 1) {
+            tier -= 1
+            pool = usable.filter { it.tier == tier }
+        }
+        if (pool.isEmpty()) pool = usable
         if (pool.isEmpty()) return null
 
         var roll = MathUtils.random(pool.sumOf { it.weight.toDouble() }.toFloat())
         return pool.firstOrNull { roll -= it.weight; roll <= 0f } ?: pool.last()
     }
-
-    private fun costOf(enemy: String): Float =
-        (combatData.enemies[enemy]?.hp ?: 0) * BattleConstants.ENEMY_CELLS_PER_HP
 }
 
 class Battle(
@@ -483,10 +536,8 @@ class Battle(
     enemyBaseActor: EnemyBase,
     allyBaseHp: Float,
     allyBaseWeapon: WeaponStats,
-    /** Cells the enemy earns per second. */
-    enemyIncome: Float,
-    /** Cells the enemy has at the start. */
-    enemyStartingCells: Float,
+    /** How many times the player has cleared this stage before (later clears start harder). */
+    previousClears: Int,
 ) {
     enum class Outcome { WON, LOST }
 
@@ -499,8 +550,6 @@ class Battle(
     /** Seconds of battle so far (pauses not included). */
     var playTime = 0f
         private set
-    var troopsBuilt = 0
-        private set
     var killCount = 0
         private set
     var deadCount = 0
@@ -509,20 +558,10 @@ class Battle(
     /** Called with each enemy destroyed, to give its rewards. */
     var onEnemyKilled: ((EnemyStats) -> Unit)? = null
 
-    val tier: Int
-        get() {
-            var tier = 1
-            while (tier < BattleConstants.MAX_TIER
-                && this.playTime >= tier * BattleConstants.TIER_SECONDS
-                && this.troopsBuilt >= tier * BattleConstants.TIER_TROOPS
-            ) tier += 1
-            return tier
-        }
-
     private val combatants = mutableListOf<Combatant>(this.allyBase, this.enemyBase)
     private val newcomers = mutableListOf<Combatant>()
     private val bullets = mutableListOf<Bullet>()
-    private val spawner = SpawnDirector(combatData.spawns[stage.toString()] ?: listOf(), enemyIncome, enemyStartingCells)
+    private val spawner = SpawnDirector(combatData.spawns[stage.toString()] ?: listOf(), previousClears)
     private var nextLane = 0
 
     /** Returns the closest living combatant of the other team, or `null` if there is none. */
@@ -542,7 +581,6 @@ class Battle(
             ?: this.allyBase
 
     fun spawnMachine(kind: MachineKind, level: Int) {
-        this.troopsBuilt += 1
 
         val stats = combatData.machine(kind, level)
         val x = 256f + BattleConstants.MACHINE_SPAWN_LANES[this.nextLane]
@@ -554,17 +592,9 @@ class Battle(
         this.add(machine)
     }
 
-    fun spawnEnemies(name: String, count: Int) {
+    fun spawnEnemy(name: String, x: Float) {
         val stats = combatData.enemies[name] ?: return
-        for (i in 0 until count) {
-            val row = i / BattleConstants.ENEMIES_PER_ROW
-            val column = i % BattleConstants.ENEMIES_PER_ROW
-            val inRow = min(count - row * BattleConstants.ENEMIES_PER_ROW, BattleConstants.ENEMIES_PER_ROW)
-            val x = 256f + (column - (inRow - 1) / 2f) * BattleConstants.ENEMY_SPAWN_SPACING
-            val y = BattleConstants.ENEMY_SPAWN_Y + row * BattleConstants.ENEMY_SPAWN_SPACING
-            this.add(EnemyTank(stats, x, y))
-        }
-        Gdx.app.debug(this.javaClass.simpleName, "Spawned $count x $name")
+        this.add(EnemyTank(stats, x, BattleConstants.ENEMY_SPAWN_Y))
     }
 
     fun fire(from: Combatant, target: Combatant, weapon: WeaponStats, fromX: Float, fromY: Float) {
@@ -601,7 +631,7 @@ class Battle(
         if (this.outcome != null) return
 
         this.playTime += delta
-        this.spawner.update(delta, this, this.tier)
+        this.spawner.update(delta, this)
 
         this.combatants.addAll(this.newcomers)
         this.newcomers.clear()

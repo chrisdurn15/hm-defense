@@ -17,6 +17,8 @@ data class GameSave(
     @Serializable(with = DateTimestampSerializer::class)
     var lastAccessedDate: Date,
     var lastStageCompleted: Int = 0,
+    /** How many times each stage has been cleared (stage number -> clears). */
+    var stageClears: HashMap<Int, Int> = hashMapOf(),
     var credits: Long = 0L,
     var name: String = "<<placeholder>>",
     var machineUpgrades: HashMap<MachineKind, Int> = hashMapOf(

@@ -35,6 +35,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import ktx.actors.alpha
 import ktx.actors.setScrollFocus
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.properties.Delegates
@@ -60,8 +61,6 @@ class StageScreen(
         /** Chance (out of 40) of winning a new machine when clearing a stage for the first time. */
         const val NEW_MACHINE_CHANCE = 10
 
-        /** The enemy earns cells this many times faster than the player, and starts with this many times more. */
-        const val ENEMY_INCOME_RATIO = 1.5f
     }
 
     private lateinit var buildQueue: BuildQueue
@@ -176,7 +175,7 @@ class StageScreen(
         this.background.addActor(MachSlot().also {
             it.setPosition(UI_WIDTH - it.width, 57f)
         })
-        this.background.addActor(CellCounter(this::maxCells, this::currentCells).also {
+        this.background.addActor(CellCounter(this::maxCells, this::currentCells, this::cellResearchMultiplier).also {
             it.setPosition(652f, 995f)
         })
         this.background.addActor(
@@ -365,8 +364,7 @@ class StageScreen(
             enemyBase,
             this.allyBaseHp().toFloat(),
             this.allyBaseWeapon(),
-            CellCounter.CELLS_PER_SECOND * ENEMY_INCOME_RATIO,
-            this.currentCells * ENEMY_INCOME_RATIO
+            this.save.stageClears[this.level] ?: 0
         )
         this.battle.onEnemyKilled = { enemy -> this.giveKillRewards(enemy) }
 
@@ -442,9 +440,11 @@ class StageScreen(
             this.save.credits += bonus
             lines.add("Stage Clear Bonus! $bonus cr")
 
-            val firstClear = this.level > this.save.lastStageCompleted
-            if (firstClear) {
-                this.save.lastStageCompleted = this.level
+            val previousClears = this.save.stageClears[this.level] ?: 0
+            this.save.stageClears[this.level] = previousClears + 1
+            this.save.lastStageCompleted = max(this.save.lastStageCompleted, this.level)
+
+            if (previousClears == 0) {
 
                 if (MathUtils.random(39) < NEW_MACHINE_CHANCE) {
                     this.pickNewMachine()?.let { kind ->

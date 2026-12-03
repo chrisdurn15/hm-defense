@@ -11,7 +11,15 @@ import fr.mesabloo.heavymachdefense.managers.fontManager
 import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.KProperty0
 
-class CellCounter(private val maxCells: KProperty0<Long>, private val currentCells: KMutableProperty0<Long>) : Group() {
+/**
+ * Shows the cells, and mines them: CELLS_PER_SECOND cells per second at first, more with the Cell Research
+ * upgrade ([researchMultiplier]).
+ */
+class CellCounter(
+    private val maxCells: KProperty0<Long>,
+    private val currentCells: KMutableProperty0<Long>,
+    private val researchMultiplier: KProperty0<Float>,
+) : Group() {
     companion object {
         /** Seconds between two cells. */
         const val MINING_SPEED = 0.05f
@@ -26,12 +34,21 @@ class CellCounter(private val maxCells: KProperty0<Long>, private val currentCel
         it.font = fontManager.bitmapFonts[FontManager.LEVEL]
     })
 
+    // cells mined but not added yet, since research gives fractions of a cell per tick
+    private var pendingCells = 0f
+
     private val addCellsTask = object : Timer.Task() {
         override fun run() {
-            val cells = this@CellCounter.currentCells.get()
+            val counter = this@CellCounter
+            val cells = counter.currentCells.get()
 
-            if (cells < this@CellCounter.maxCells.get()) {
-                this@CellCounter.currentCells.set(cells + 1)
+            if (cells < counter.maxCells.get()) {
+                counter.pendingCells += counter.researchMultiplier.get()
+                val whole = counter.pendingCells.toLong()
+                counter.pendingCells -= whole
+                counter.currentCells.set(minOf(cells + whole, counter.maxCells.get()))
+            } else {
+                counter.pendingCells = 0f
             }
         }
     }
