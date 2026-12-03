@@ -1,5 +1,6 @@
 package fr.mesabloo.heavymachdefense.ui.stage
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import fr.mesabloo.heavymachdefense.data.MachineKind
@@ -7,7 +8,7 @@ import fr.mesabloo.heavymachdefense.data.models.MachineModel
 import fr.mesabloo.heavymachdefense.managers.assets.StageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
 
-class Machine(kind: MachineKind, level: Int) : Group() {
+class Machine(val kind: MachineKind, val level: Int) : Group() {
     init {
         val oLevel = level.toString().padStart(2, '0')
 
@@ -15,12 +16,6 @@ class Machine(kind: MachineKind, level: Int) : Group() {
 
         val body =
             Image(stageAssetsManager.unsafeRegion(StageAssetsManager.MACHINE_BODIES, "${kind.machineName}-$oLevel"))
-        val weapon1 =
-            Image(stageAssetsManager.unsafeRegion(StageAssetsManager.MACHINE_WEAPONS, "${kind.machineName}-$oLevel"))
-        val weapon2 = Image(
-            stageAssetsManager.unsafeRegion(StageAssetsManager.MACHINE_WEAPONS, "${kind.machineName}-$oLevel").also {
-                it.flip(false, true)
-            })
 
         // TODO: feet
 
@@ -30,19 +25,29 @@ class Machine(kind: MachineKind, level: Int) : Group() {
 
             it.setPosition(0f, 0f)
         })
-        this.addActor(weapon1.also {
-            it.setPosition(
-                body.width / 2f + model.leftWeaponOffset.first - it.width / 2f,
-                body.height / 2f + model.leftWeaponOffset.second - it.height / 2f
-            )
-            it.zIndex = 5000
-        })
-        this.addActor(weapon2.also {
-            it.setPosition(
-                body.width / 2f + model.rightWeaponOffset.first - it.width / 2f,
-                body.height / 2f + model.rightWeaponOffset.second - it.height / 2f
-            )
-            it.zIndex = 5000
-        })
+
+        // Some machines (the tanker) have no weapon sprites at all.
+        val weaponRegion =
+            stageAssetsManager.regionOrNull(StageAssetsManager.MACHINE_WEAPONS, "${kind.machineName}-$oLevel")
+
+        if (weaponRegion != null) {
+            val weapon1 = Image(weaponRegion)
+            val weapon2 = Image(TextureRegion(weaponRegion).also { it.flip(false, true) })
+
+            this.addActor(weapon1.also {
+                it.setPosition(
+                    body.width / 2f + model.leftWeaponOffset.first - it.width / 2f,
+                    body.height / 2f + model.leftWeaponOffset.second - it.height / 2f
+                )
+                it.zIndex = 5000
+            })
+            this.addActor(weapon2.also {
+                it.setPosition(
+                    body.width / 2f + model.rightWeaponOffset.first - it.width / 2f,
+                    body.height / 2f + model.rightWeaponOffset.second - it.height / 2f
+                )
+                it.zIndex = 5000
+            })
+        }
     }
 }

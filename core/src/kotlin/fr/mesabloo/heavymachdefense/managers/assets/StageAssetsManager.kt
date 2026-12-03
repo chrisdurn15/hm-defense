@@ -181,6 +181,13 @@ class StageAssetsManager : Disposable {
     fun unsafeRegion(path: String, regionName: String): TextureRegion =
         assetManager.get<TextureAtlas>(path).findRegion(regionName)
 
+    /**
+     * Like [unsafeRegion], but returns `null` instead of a broken region when the atlas has no such region
+     * (for example, the tanker has no weapon sprites).
+     */
+    fun regionOrNull(path: String, regionName: String): TextureRegion? =
+        assetManager.get<TextureAtlas>(path).findRegion(regionName)
+
     override fun dispose() {
         if (this.stageLevel != null) {
             val (bg1, bg2) = backgrounds(this.stageLevel!!)

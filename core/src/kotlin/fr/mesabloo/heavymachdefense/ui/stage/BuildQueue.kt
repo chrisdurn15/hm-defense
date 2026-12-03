@@ -78,6 +78,11 @@ class BuildQueue(
 
     private val queue = Queue<BuildItemActor>(7)
 
+    /**
+     * Called with each item whose build time has fully elapsed, so that it can be placed on the battlefield.
+     */
+    var onItemBuilt: ((BuildItem) -> Unit)? = null
+
     private val tweenManager = TweenManager()
 
     init {
@@ -144,7 +149,7 @@ class BuildQueue(
                     this.tweenManager.killTarget(item, POSITION)
                     item.remove()
 
-                    Gdx.app.debug(this.javaClass.simpleName, "TODO: create machine in world")
+                    this.onItemBuilt?.invoke(item.item)
                 } else {
                     index += 1
                 }

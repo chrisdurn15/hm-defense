@@ -78,9 +78,42 @@ class MachineModel(name: String, level: Int) {
 
     // TODO: feet
 
+    private companion object {
+        // Layout of `rifle-01.json`, the only model file extracted so far.
+        // Used for every machine that does not have its own model file yet.
+        val DEFAULT_BODY_SIZE = Pair(32f, 32f)
+        val DEFAULT_WEAPON_SIZE = Pair(32f, 16f)
+        val DEFAULT_LEFT_WEAPON_OFFSET = Pair(8f, 16f)
+        val DEFAULT_RIGHT_WEAPON_OFFSET = Pair(8f, -16f)
+    }
+
     init {
         val handle = Gdx.files.internal("data/models/machines/${name}-${level.toString().padStart(2, '0')}.json")
-        val data = JsonReader().parse(handle.readString())
+
+        if (handle.exists()) {
+            val parsed = parse(handle.readString())
+            this.bodySize = parsed[0]
+            this.leftWeaponSize = parsed[1]
+            this.leftWeaponOffset = parsed[2]
+            this.rightWeaponSize = parsed[3]
+            this.rightWeaponOffset = parsed[4]
+        } else {
+            Gdx.app.debug(this.javaClass.simpleName, "No model file for $name level $level, using the default layout")
+
+            this.bodySize = DEFAULT_BODY_SIZE
+            this.leftWeaponSize = DEFAULT_WEAPON_SIZE
+            this.leftWeaponOffset = DEFAULT_LEFT_WEAPON_OFFSET
+            this.rightWeaponSize = DEFAULT_WEAPON_SIZE
+            this.rightWeaponOffset = DEFAULT_RIGHT_WEAPON_OFFSET
+        }
+    }
+
+    /**
+     * Reads a model file and returns, in order: the body size, the left weapon size and offset,
+     * and the right weapon size and offset.
+     */
+    private fun parse(json: String): List<Pair<Float, Float>> {
+        val data = JsonReader().parse(json)
 
         assert(data.isObject)
 
@@ -91,21 +124,24 @@ class MachineModel(name: String, level: Int) {
         ////////
 
         val bodySize = body.get("size").asFloatArray()
-        this.bodySize = Pair(bodySize[0], bodySize[1])
 
         val leftWeapon = weapons.get("left")
         val leftWeaponSize = leftWeapon.get("size").asFloatArray()
         val leftWeaponOffset = leftWeapon.get("offset").asFloatArray()
-        this.leftWeaponSize = Pair(leftWeaponSize[0], leftWeaponSize[1])
-        this.leftWeaponOffset = Pair(leftWeaponOffset[0], leftWeaponOffset[1])
 
         val rightWeapon = weapons.get("right")
         val rightWeaponSize = rightWeapon.get("size").asFloatArray()
         val rightWeaponOffset = rightWeapon.get("offset").asFloatArray()
-        this.rightWeaponSize = Pair(rightWeaponSize[0], rightWeaponSize[1])
-        this.rightWeaponOffset = Pair(rightWeaponOffset[0], rightWeaponOffset[1])
 
         // TODO: feet
+
+        return listOf(
+            Pair(bodySize[0], bodySize[1]),
+            Pair(leftWeaponSize[0], leftWeaponSize[1]),
+            Pair(leftWeaponOffset[0], leftWeaponOffset[1]),
+            Pair(rightWeaponSize[0], rightWeaponSize[1]),
+            Pair(rightWeaponOffset[0], rightWeaponOffset[1]),
+        )
     }
 
     /**

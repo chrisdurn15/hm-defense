@@ -307,6 +307,13 @@ class StageScreen(
 
         this.gameWorld = GameWorld(this.terrain)
 
+        this.buildQueue.onItemBuilt = { item ->
+            when (item) {
+                is BuildMachineItem -> this.gameWorld.spawnMachine(item.kind, item.level)
+                else -> Gdx.app.debug(this.javaClass.simpleName, "TODO: place built turrets on the battlefield")
+            }
+        }
+
         createTerrainBody(this.gameWorld)
         val (allyBase, _) = createBases(this.gameWorld, this.upgrades, this::save)
         this.allyBase = allyBase
