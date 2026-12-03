@@ -49,6 +49,11 @@ def num_or_zero(text):
     return num(text) if text.strip() else 0
 
 
+def text_or_none(text):
+    text = text.strip()
+    return None if text in ("", "-") else text
+
+
 def weapon_stats(row):
     return {
         "name": row["Parts"],
@@ -61,6 +66,15 @@ def weapon_stats(row):
         "reloadDelay": num(row["RldDly"]),
         "bulletSpeed": num(row["Speed"]),
         "aimRate": num(row["AimRt"]),
+        # extra value whose meaning depends on the weapon (EMP: seconds the targets are paralysed)
+        "special1": num_or_zero(row["sp1"]),
+        # visuals (see reverse/README.md)
+        "bulletTile": text_or_none(row["BltTile"]),
+        "effectType": text_or_none(row["EffType"]),
+        "effectTile": text_or_none(row["EffTile"]),
+        "explodeEffect": text_or_none(row["ExplodeEff"]),
+        "explodeScale": num(row["ExplScl"]) if text_or_none(row["ExplScl"]) else 1,
+        "fireSound": text_or_none(row["FireSound"]),
     }
 
 
@@ -182,7 +196,32 @@ def main(tables_dir, mcb_path, out_dir):
         if r["MachName"] in regen_names
     }
 
+    # --- special attacks: Cr price of one use and of the next level, and the weapon they use
+    special_kinds = {
+        "AirStrike-Bomb": ("AIRSTRIKE_BOMB", "AS_BOMB"),
+        "AirStrike-Missile": ("AIRSTRIKE_MISSILE", "AS_MISSILE"),
+        "AirStrike-Nuclear": ("AIRSTRIKE_NUKE", "AS_NUCLEAR"),
+        "AirStrike-EMP": ("AIRSTRIKE_EMP", "AS_EMP"),
+        "Crossfire-Missile": ("CROSSFIRE_MISSILE", "CF_MISSILE"),
+    }
+    specials = {}
+    for r in tables["SpAttackList"]:
+        prefix, level = r["AttackName"].rsplit("_", 1)
+        if prefix not in special_kinds:
+            continue
+        kind, weapon_prefix = special_kinds[prefix]
+        item = items.get(r["ItemId"], {})
+        specials.setdefault(kind, []).append({
+            "level": int(level),
+            "cost": num(r["Cost"]),
+            "upgradeCost": num(r["UpgCost"]),
+            # seconds between calling the attack and its payload arriving (ItemInfo Param2)
+            "delay": num_or_zero(item.get("Param2", "")),
+            "weapon": weapon_stats(weapons[f"{weapon_prefix}_{level}"]),
+        })
+
     combat = {
+        "specials": specials,
         "machines": machines,
         "enemies": enemies,
         "spawns": spawns,

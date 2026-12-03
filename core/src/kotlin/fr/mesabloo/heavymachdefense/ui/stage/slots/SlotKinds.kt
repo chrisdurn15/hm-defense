@@ -165,6 +165,10 @@ class SpecialBuildSlot(
     private val specials: Specials
 ) : Group() {
     private val counter: Label
+    private lateinit var icon: Image
+    private var shownLevel = 0
+
+    val kind: SpecialKind get() = this.slot.kind
 
     var isDisabled: Boolean = false
 
@@ -173,14 +177,9 @@ class SpecialBuildSlot(
     private val cell: Actor
 
     init {
-        val maxLevel = when (this.slot.kind) {
-            SpecialKind.AIRSTRIKE_BOMB -> this.specials.airstrikeBomb
-            SpecialKind.AIRSTRIKE_MISSILE -> this.specials.airstrikeMissile
-            SpecialKind.AIRSTRIKE_NUKE -> this.specials.airstrikeNuke
-            SpecialKind.AIRSTRIKE_EMP -> this.specials.airstrikeEMP
-            SpecialKind.CROSSFIRE_MISSILE -> this.specials.crossfireMissile
-        }.size
+        val maxLevel = combatData.specialMaxLevel(this.slot.kind)
         val level = this.save.specialUpgrades[this.slot.kind]?.coerceIn(1..maxLevel) ?: 1
+        this.shownLevel = level
 
         this.addActor(Image(stageAssetsManager.get(StageAssetsManager.UI.BUILD_SLOT_BACKGROUND)).also {
             this.width = it.width
@@ -202,6 +201,7 @@ class SpecialBuildSlot(
                     "${this.slot.kind.iconTilePrefix}$level"
                 )
             ).also {
+                this.icon = it
                 it.setPosition(0f, 0f)
 
                 it.touchable = Touchable.enabled
@@ -230,14 +230,16 @@ class SpecialBuildSlot(
     }
 
     private fun updateSlot() {
-        val maxLevel = when (this.slot.kind) {
-            SpecialKind.AIRSTRIKE_BOMB -> this.specials.airstrikeBomb
-            SpecialKind.AIRSTRIKE_MISSILE -> this.specials.airstrikeMissile
-            SpecialKind.AIRSTRIKE_NUKE -> this.specials.airstrikeNuke
-            SpecialKind.AIRSTRIKE_EMP -> this.specials.airstrikeEMP
-            SpecialKind.CROSSFIRE_MISSILE -> this.specials.crossfireMissile
-        }.size
+        val maxLevel = combatData.specialMaxLevel(this.slot.kind)
         val level = this.save.specialUpgrades[this.slot.kind]?.coerceIn(1..maxLevel) ?: 1
+
+        // show the uses left, and the icon of the current level
+        this.counter.setText("${this.save.specialCount[this.slot.kind] ?: 0}")
+        if (level != this.shownLevel) {
+            this.shownLevel = level
+            stageAssetsManager.regionOrNull(StageAssetsManager.UI.SPECIAL_ICONS, "${this.slot.kind.iconTilePrefix}$level")
+                ?.let { (this.icon.drawable as TextureRegionDrawable).region = it }
+        }
 
         (this.cell as Label).setText("$level/$maxLevel")
         this.cell.setPosition(-28f - this.cell.width / 2f, 51f)
@@ -245,10 +247,10 @@ class SpecialBuildSlot(
     }
 
     override fun act(delta: Float) {
+        this.updateSlot()
+
         this.isDisabled = this.counter.textEquals("0")
         this.cover.zIndex = if (this.isDisabled) 50000000 else 0
-
-        this.updateSlot()
 
         super.act(delta)
     }

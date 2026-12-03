@@ -11,6 +11,8 @@ import fr.mesabloo.heavymachdefense.data.EnemyStats
 import fr.mesabloo.heavymachdefense.data.MachineKind
 import fr.mesabloo.heavymachdefense.data.MachineStats
 import fr.mesabloo.heavymachdefense.data.SpawnEntry
+import fr.mesabloo.heavymachdefense.data.SpecialKind
+import fr.mesabloo.heavymachdefense.data.SpecialStats
 import fr.mesabloo.heavymachdefense.data.WeaponStats
 import fr.mesabloo.heavymachdefense.data.combatData
 import fr.mesabloo.heavymachdefense.managers.assets.StageAssetsManager
@@ -46,8 +48,6 @@ import kotlin.math.sin
 enum class Team { ALLY, ENEMY }
 
 private object BattleConstants {
-    /** PLACEHOLDER: how fast bullets travel, in pixels per second (the original's bullet speed unit is not known yet). */
-    const val PLACEHOLDER_BULLET_SPEED = 600f
 
     /** How close a unit without weapons (the tanker) gets to its target, in pixels. */
     const val CONTACT_DISTANCE = 4f
@@ -82,6 +82,9 @@ private object BattleConstants {
 
 abstract class Combatant(val team: Team, var x: Float, var y: Float, var maxHp: Float, val radius: Float) {
     var hp: Float = maxHp
+
+    /** Seconds left during which this combatant cannot move or shoot (EMP). */
+    var paralysed: Float = 0f
 
     val alive: Boolean get() = this.hp > 0f
 
@@ -369,16 +372,47 @@ class EnemyBaseCombatant(override val actor: EnemyBase, maxHp: Float) :
     override fun update(delta: Float, battle: Battle) {}
 }
 
+/**
+ * A shot in flight, moving like the original's (GobBullet): it flies at `bulletSpeed / 0.0166` pixels per
+ * frame, give or take 10%, towards where its target was when it was fired. Missiles start at 5% of that
+ * speed, gain 5% more every frame, and keep following their target.
+ */
 private class Bullet(
     val team: Team,
-    val target: Combatant,
+    val target: Combatant?,
     var x: Float,
     var y: Float,
-    val damage: Float,
-    val splashRange: Float,
-    region: TextureRegion,
+    var destX: Float,
+    var destY: Float,
+    val weapon: WeaponStats,
+    private val terrain: Group,
 ) {
-    val actor = Image(region).also {
+    private companion object {
+        const val MISSILE_START = 0.05f
+
+        /** Seconds between two puffs of a missile's smoke trail or a shell's flame. */
+        const val TRAIL_INTERVAL = 0.03f
+
+        /** Shots without a bullet sprite (guns) are drawn as a short tracer of this length. */
+        const val TRACER_LENGTH = 24f
+        const val TRACER_WIDTH = 2f
+    }
+
+    private val fullSpeed = this.weapon.bulletPixelsPerSecond * MathUtils.random(0.9f, 1.1f)
+    private var speed = if (this.weapon.isMissile) this.fullSpeed * MISSILE_START else this.fullSpeed
+
+    private val trail: TextureRegion? =
+        if (this.weapon.effectType == "Trail" || this.weapon.effectType == "Flame") {
+            this.weapon.effectTile?.let { ProjectileSprites.texture(it) }?.let { TextureRegion(it) }
+        } else {
+            null
+        }
+    private var trailTimer = 0f
+
+    val actor: Image? = (ProjectileSprites.bullet(this.weapon.bulletTile)?.let { Image(it) }
+        ?: ProjectileSprites.texture("Efx_BulletTrail")?.let {
+            Image(TextureRegion(it)).also { tracer -> tracer.setSize(TRACER_LENGTH, TRACER_WIDTH) }
+        })?.also {
         it.setOrigin(it.width / 2f, it.height / 2f)
         it.touchable = Touchable.disabled
     }
@@ -386,25 +420,46 @@ private class Bullet(
     var done = false
         private set
 
-    /** Moves the bullet; returns `true` on the frame it hits. */
+    /** Moves the bullet; returns `true` on the frame it lands. */
     fun update(delta: Float): Boolean {
-        val dx = this.target.x - this.x
-        val dy = this.target.y - this.y
-        val distance = hypot(dx, dy)
-        val step = BattleConstants.PLACEHOLDER_BULLET_SPEED * delta
+        if (this.weapon.isMissile) {
+            this.target?.takeIf { it.alive }?.let {
+                this.destX = it.x
+                this.destY = it.y
+            }
+            this.speed = min(this.fullSpeed, this.speed + this.fullSpeed * MISSILE_START * 60f * delta)
+        }
 
-        if (distance <= step || distance <= this.target.radius / 2f) {
-            this.x = this.target.x
-            this.y = this.target.y
+        val dx = this.destX - this.x
+        val dy = this.destY - this.y
+        val distance = hypot(dx, dy)
+        val step = this.speed * delta
+
+        if (distance <= step) {
+            this.x = this.destX
+            this.y = this.destY
             this.done = true
-            this.actor.remove()
+            this.actor?.remove()
             return true
         }
 
         this.x += dx / distance * step
         this.y += dy / distance * step
-        this.actor.rotation = atan2(dy, dx) * MathUtils.radiansToDegrees
-        this.actor.setPosition(this.x - this.actor.width / 2f, this.y - this.actor.height / 2f)
+        val angle = atan2(dy, dx) * MathUtils.radiansToDegrees
+
+        this.actor?.let {
+            it.rotation = angle
+            it.setPosition(this.x - it.width / 2f, this.y - it.height / 2f)
+        }
+
+        if (this.trail != null) {
+            this.trailTimer -= delta
+            if (this.trailTimer <= 0f) {
+                this.trailTimer = TRAIL_INTERVAL
+                this.terrain.addActor(TrailPuff(this.trail, this.x, this.y, angle))
+            }
+        }
+
         return false
     }
 }
@@ -529,6 +584,92 @@ private class SpawnDirector(private val entries: List<SpawnEntry>, previousClear
     }
 }
 
+/**
+ * A special attack on its way, like the original's (GobAirStrike): a plane flies in from 1200 pixels away,
+ * reaching the target after the attack's delay, and releases its `shotCount` bombs or missiles within
+ * 0.3 seconds, each landing at a random spot around the target (spread by the weapon's aim rate).
+ * Crossfire missiles are fired from the base's cannons instead of a plane.
+ */
+private class Strike(
+    private val kind: SpecialKind,
+    private val stats: SpecialStats,
+    private val targetX: Float,
+    private val targetY: Float,
+    private val battle: Battle,
+    private val terrain: Group,
+) {
+    private companion object {
+        const val PLANE_DISTANCE = 1200f
+        const val RELEASE_WINDOW = 0.3f
+
+        /** PLACEHOLDER: how far from the target a shot can land, in pixels, for an aim rate of 1. */
+        const val SCATTER = 60f
+    }
+
+    private val weapon = this.stats.weapon
+    private val shots = max(1, this.weapon.shotCount)
+    private val delay = max(this.stats.delay, 0.1f)
+    private val planeSpeed = PLANE_DISTANCE / this.delay
+
+    private val plane: Image? = if (this.kind == SpecialKind.CROSSFIRE_MISSILE) {
+        null
+    } else {
+        Image(stageAssetsManager.get(StageAssetsManager.ALLY_PLANE)).also {
+            it.setOrigin(it.width / 2f, it.height / 2f)
+            it.rotation = 90f
+            it.touchable = Touchable.disabled
+            this.terrain.addActor(it)
+        }
+    }
+
+    private var time = 0f
+    private var released = 0
+
+    var done = false
+        private set
+
+    fun update(delta: Float) {
+        this.time += delta
+
+        val planeY = this.targetY - PLANE_DISTANCE + this.planeSpeed * this.time
+        this.plane?.let { it.setPosition(this.targetX - it.width / 2f, planeY - it.height / 2f) }
+
+        while (this.released < this.shots && this.time >= this.delay + RELEASE_WINDOW * this.released / this.shots) {
+            this.release()
+            this.released += 1
+        }
+
+        if (this.released >= this.shots && planeY > this.targetY + PLANE_DISTANCE) {
+            this.plane?.remove()
+            this.done = true
+        }
+    }
+
+    private fun release() {
+        val angle = MathUtils.random(MathUtils.PI2)
+        val distance = MathUtils.random() * SCATTER * this.weapon.aimRate
+        val toX = this.targetX + cos(angle) * distance
+        val toY = this.targetY + sin(angle) * distance
+
+        if (this.kind == SpecialKind.CROSSFIRE_MISSILE) {
+            val base = this.battle.allyBase
+            val pivots = base.actor.weaponPivots()
+            val (pivotX, pivotY) = pivots[this.released % pivots.size]
+            this.battle.fireAt(Team.ALLY, this.weapon, base.actor.x + pivotX, base.actor.y + pivotY, toX, toY, null)
+        } else {
+            // bombs fall from the plane, which is right over the target by now
+            val planeY = this.targetY - PLANE_DISTANCE + this.planeSpeed * this.time
+            this.battle.fireAt(Team.ALLY, this.weapon, this.targetX, planeY, toX, toY, null)
+        }
+    }
+}
+
+/** Effect types drawn as a beam from the shooter to the impact. */
+private val BEAM_EFFECTS = setOf("Rail", "Shotgun", "Ion", "Laser")
+
+/** How far from its target's edge a shot without area damage can land and still hit, in pixels. */
+private const val HIT_TOLERANCE = 8f
+
 class Battle(
     private val terrain: Terrain,
     stage: Int,
@@ -561,6 +702,13 @@ class Battle(
     private val combatants = mutableListOf<Combatant>(this.allyBase, this.enemyBase)
     private val newcomers = mutableListOf<Combatant>()
     private val bullets = mutableListOf<Bullet>()
+    private val strikes = mutableListOf<Strike>()
+
+    /** Calls in a special attack at [level] on a point of the map. */
+    fun launchSpecial(kind: SpecialKind, level: Int, x: Float, y: Float) {
+        this.strikes.add(Strike(kind, combatData.special(kind, level), x, y, this, this.terrain))
+    }
+
     private val spawner = SpawnDirector(combatData.spawns[stage.toString()] ?: listOf(), previousClears)
     private var nextLane = 0
 
@@ -598,11 +746,28 @@ class Battle(
     }
 
     fun fire(from: Combatant, target: Combatant, weapon: WeaponStats, fromX: Float, fromY: Float) {
-        val atlas = if (from.team == Team.ALLY) StageAssetsManager.ALLY_BULLETS else StageAssetsManager.ENEMY_BULLETS
-        val region = stageAssetsManager.regionOrNull(atlas, "01") ?: return
-        val bullet = Bullet(from.team, target, fromX, fromY, weapon.damage, weapon.splashRange, region)
+        this.fireAt(from.team, weapon, fromX, fromY, target.x, target.y, target)
+    }
+
+    /**
+     * Fires one shot of [weapon] from a point to another; [target], if any, is who it is aimed at
+     * (missiles follow it, and shots without area damage only hurt it).
+     */
+    fun fireAt(team: Team, weapon: WeaponStats, fromX: Float, fromY: Float, toX: Float, toY: Float, target: Combatant?) {
+        val bullet = Bullet(team, target, fromX, fromY, toX, toY, weapon, this.terrain)
         this.bullets.add(bullet)
-        this.terrain.addActor(bullet.actor)
+        bullet.actor?.let {
+            it.setPosition(fromX - it.width / 2f, fromY - it.height / 2f)
+            this.terrain.addActor(it)
+        }
+
+        // rail guns, shotguns, ion guns and lasers draw a beam to where they hit
+        if (weapon.effectType in BEAM_EFFECTS) {
+            weapon.effectTile?.let { ProjectileSprites.texture(it) }?.let {
+                val thickness = if (weapon.effectType == "Shotgun") 2f else min(it.height.toFloat(), 12f)
+                this.terrain.addActor(Beam(TextureRegion(it), fromX, fromY, toX, toY, thickness))
+            }
+        }
     }
 
     private fun add(combatant: Combatant) {
@@ -612,17 +777,29 @@ class Battle(
     }
 
     private fun hit(bullet: Bullet) {
-        if (bullet.splashRange <= 0f) {
-            if (bullet.target.alive) bullet.target.hp -= bullet.damage
-            return
+        val weapon = bullet.weapon
+
+        ProjectileSprites.animation(weapon.explodeEffect)?.let {
+            this.terrain.addActor(EffectAnimation(it, bullet.x, bullet.y, weapon.explodeScale))
         }
 
-        // explosions hurt every enemy whose edge is within the splash range of the impact point
-        for (combatant in this.combatants) {
-            if (combatant.team != bullet.team && combatant.alive
-                && hypot(combatant.x - bullet.x, combatant.y - bullet.y) - combatant.radius <= bullet.splashRange
-            ) {
-                combatant.hp -= bullet.damage
+        val victims = if (weapon.splashRange > 0f) {
+            // explosions hurt every enemy whose edge is within the splash range of the impact point
+            this.combatants.filter {
+                it.team != bullet.team && it.alive
+                        && hypot(it.x - bullet.x, it.y - bullet.y) - it.radius <= weapon.splashRange
+            }
+        } else {
+            // other shots only hurt what they were aimed at, if it is still where they land
+            listOfNotNull(bullet.target?.takeIf {
+                it.alive && hypot(it.x - bullet.x, it.y - bullet.y) <= it.radius + HIT_TOLERANCE
+            })
+        }
+
+        for (victim in victims) {
+            victim.hp -= weapon.damage
+            if (weapon.type == "EMP") {
+                victim.paralysed = max(victim.paralysed, weapon.special1)
             }
         }
     }
@@ -638,12 +815,19 @@ class Battle(
 
         for (combatant in this.combatants) {
             if (combatant.alive) {
-                combatant.update(delta, this)
+                if (combatant.paralysed > 0f) {
+                    combatant.paralysed -= delta
+                } else {
+                    combatant.update(delta, this)
+                }
                 combatant.syncActor()
             }
         }
 
-        for (bullet in this.bullets) {
+        this.strikes.forEach { it.update(delta) }
+        this.strikes.removeAll { it.done }
+
+        for (bullet in this.bullets.toList()) {
             if (bullet.update(delta)) this.hit(bullet)
         }
         this.bullets.removeAll { it.done }

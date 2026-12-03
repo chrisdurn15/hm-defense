@@ -2,7 +2,11 @@ package fr.mesabloo.heavymachdefense.screens
 
 import aurelienribon.tweenengine.TweenManager
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.scenes.scene2d.ui.Label
+import fr.mesabloo.heavymachdefense.managers.FontManager
+import fr.mesabloo.heavymachdefense.managers.fontManager
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
@@ -20,6 +24,7 @@ import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
 import fr.mesabloo.heavymachdefense.timers.cellMiningTimer
 import fr.mesabloo.heavymachdefense.ui.stage.*
 import fr.mesabloo.heavymachdefense.ui.stage.buttons.*
+import fr.mesabloo.heavymachdefense.ui.stage.dialog.SpecialAttackMenu
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.StageResult
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.SystemMenu
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.UnitUpgradeMenu
@@ -28,6 +33,7 @@ import fr.mesabloo.heavymachdefense.ui.stage.slots.MachineBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.SpecialBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.TurretBuildSlot
 import fr.mesabloo.heavymachdefense.world.Battle
+import fr.mesabloo.heavymachdefense.world.ProjectileSprites
 import fr.mesabloo.heavymachdefense.world.GameWorld
 import fr.mesabloo.heavymachdefense.world.UI_HEIGHT
 import fr.mesabloo.heavymachdefense.world.UI_WIDTH
@@ -109,6 +115,11 @@ class StageScreen(
 
     private lateinit var systemMenu: SystemMenu
     private lateinit var unitUpgradeMenu: UnitUpgradeMenu
+    private lateinit var specialAttackMenu: SpecialAttackMenu
+
+    /** The special attack waiting for the player to tap where it should hit, if any. */
+    private var armedSpecial: SpecialKind? = null
+    private lateinit var specialHint: Label
 
     private var backgroundMusicVolume: Float = 1.0f
     private var effectsVolume: Float = 1.0f
@@ -250,6 +261,16 @@ class StageScreen(
                 }.also {
                     it.setPosition(40f, currentY)
 
+                    // tap a special attack to arm it (tap again to cancel), then tap the map to fire it
+                    it.addListener(object : ClickListener() {
+                        override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                            val screen = this@StageScreen
+                            val slot = event?.listenerActor as? SpecialBuildSlot ?: return
+                            if (screen.upgradeMenuShown || slot.isDisabled) return
+                            screen.armedSpecial = if (screen.armedSpecial == slot.kind) null else slot.kind
+                        }
+                    })
+
                 })
 
                 currentY -= 102f
@@ -262,6 +283,7 @@ class StageScreen(
             it.touchable = Touchable.disabled
         })
 
+        this.specialAttackMenu = SpecialAttackMenu(this.save)
         this.unitUpgradeMenu = UnitUpgradeMenu(this.save) {
             // show the new levels in the build slots
             this.machineSlots.children.filterIsInstance<MachineBuildSlot>().forEach { slot ->
@@ -275,10 +297,13 @@ class StageScreen(
             it.addListener(object : ClickListener() {
                 override fun clicked(event: InputEvent?, x: Float, y: Float) {
                     val screen = this@StageScreen
-                    if (!screen.upgradeMenuShown && screen.currentMenuKind == StageAssetsManager.UI.TitleKind.BUILD_MACH) {
-                        screen.unitUpgradeMenu.zIndex = 500000000
-                        screen.unitUpgradeMenu.show(screen.ui)
+                    if (screen.upgradeMenuShown) return
+                    val menu = when (screen.currentMenuKind) {
+                        StageAssetsManager.UI.TitleKind.BUILD_MACH -> screen.unitUpgradeMenu
+                        StageAssetsManager.UI.TitleKind.SPECIAL_ATTACK -> screen.specialAttackMenu
                     }
+                    menu.zIndex = 500000000
+                    menu.show(screen.ui)
                 }
             })
 
@@ -368,6 +393,31 @@ class StageScreen(
         )
         this.battle.onEnemyKilled = { enemy -> this.giveKillRewards(enemy) }
 
+        // an armed special attack fires where the player taps the map
+        this.terrain.addListener(object : ClickListener() {
+            override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                val screen = this@StageScreen
+                val kind = screen.armedSpecial ?: return
+                val count = screen.save.specialCount[kind] ?: 0
+                screen.armedSpecial = null
+                if (count <= 0 || screen.battle.outcome != null) return
+
+                val level = (screen.save.specialUpgrades[kind] ?: 1).coerceIn(1, combatData.specialMaxLevel(kind))
+                screen.save.specialCount[kind] = count - 1
+                screen.battle.launchSpecial(kind, level, x, y)
+            }
+        })
+
+        this.background.addActor(Label("Tap the map to launch the attack", Label.LabelStyle().also {
+            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
+            it.fontColor = Color.YELLOW
+        }).also {
+            this.specialHint = it
+            it.setPosition(128f + 256f - it.prefWidth / 2f, 200f)
+            it.touchable = Touchable.disabled
+            it.isVisible = false
+        })
+
         this.background.addActor(Radar(scrollpane).also {
             it.setPosition(22f, 698f)
         })
@@ -409,6 +459,9 @@ class StageScreen(
                     }
                 }
             }
+
+            this.specialHint.isVisible = this.armedSpecial != null
+            this.specialHint.toFront()
 
             this.playerLife = (this.battle.allyBase.hp.coerceAtLeast(0f) / this.battle.allyBase.maxHp * LIFE_SCALE).toLong()
             this.enemyLife = (this.battle.enemyBase.hp.coerceAtLeast(0f) / this.battle.enemyBase.maxHp * LIFE_SCALE).toLong()
@@ -504,6 +557,7 @@ class StageScreen(
 
         animationManager.dispose()
         stageAssetsManager.dispose()
+        ProjectileSprites.dispose()
 
         cellMiningTimer.clear()
     }
