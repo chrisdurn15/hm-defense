@@ -27,7 +27,7 @@ class GameWorld(private val terrain: Terrain) : Disposable {
         const val MACHINE_STOP_Y = 1896f
 
         /** Horizontal offsets (in pixels, from the middle of the terrain) cycled through for successive spawns. */
-        val MACHINE_SPAWN_LANES = floatArrayOf(0f, -48f, 48f)
+        val MACHINE_SPAWN_LANES = floatArrayOf(0f, -48f, 48f, -96f, 96f)
 
         /**
          * PLACEHOLDER: how fast machines move, in pixels per second.
@@ -53,6 +53,7 @@ class GameWorld(private val terrain: Terrain) : Disposable {
             // machine sprites face right, so turn them to face the enemy base at the top
             it.setOrigin(it.width / 2f, it.height / 2f)
             it.rotation = 90f
+            it.moving = true
         }
 
         val x = 512f / 2f + MACHINE_SPAWN_LANES[this.nextSpawnLane]
@@ -106,6 +107,7 @@ class GameWorld(private val terrain: Terrain) : Disposable {
         this.machines.forEach { body ->
             if (body.position.y * PPM >= MACHINE_STOP_Y && body.linearVelocity.y > 0f) {
                 body.setLinearVelocity(0f, 0f)
+                (body.userData as? Machine)?.moving = false
             }
         }
 

@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.utils.Queue
@@ -30,6 +31,9 @@ class BuildTurretItem(val kind: TurretKind, val level: Int, builds: Builds) :
 private class BuildItemActor(val item: BuildItem) : Group() {
     private companion object {
         const val PADDING = 2f
+
+        /** Largest size (in pixels) a machine picture may take inside a queue slot. */
+        const val MACHINE_MAX_SIZE = 48f
     }
 
     val gauge: Actor
@@ -44,12 +48,23 @@ private class BuildItemActor(val item: BuildItem) : Group() {
             it.setPosition(-32f, -32f)
         })
 
-        this.addActor(Label("TODO", Label.LabelStyle().also {
-            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_20_BLUE]
-            it.fontColor = Color.MAGENTA
-        }).also {
-            it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
-        })
+        when (val item = this.item) {
+            is BuildMachineItem -> this.addActor(Machine(item.kind, item.level).also {
+                // shrink bigger machines so that they fit in the slot, and face them up like on the battlefield
+                val scale = minOf(1f, MACHINE_MAX_SIZE / maxOf(it.width, it.height))
+                it.setOrigin(it.width / 2f, it.height / 2f)
+                it.setScale(scale)
+                it.rotation = 90f
+                it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
+                it.touchable = Touchable.disabled
+            })
+            else -> this.addActor(Label("TODO", Label.LabelStyle().also {
+                it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_20_BLUE]
+                it.fontColor = Color.MAGENTA
+            }).also {
+                it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
+            })
+        }
 
         this.addActor(Image(stageAssetsManager.get(StageAssetsManager.UI.BUILD_QUEUE_GAUGE)).also {
             this.gauge = it
