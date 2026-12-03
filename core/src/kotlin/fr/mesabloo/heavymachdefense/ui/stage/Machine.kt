@@ -1,66 +1,71 @@
 package fr.mesabloo.heavymachdefense.ui.stage
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import fr.mesabloo.heavymachdefense.data.MachineKind
+import fr.mesabloo.heavymachdefense.data.combatData
 import fr.mesabloo.heavymachdefense.data.models.MachineModel
 import fr.mesabloo.heavymachdefense.managers.assets.StageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
-import kotlin.random.Random
 
+/**
+ * The picture of a machine: feet (for walking machines), body and two weapons.
+ *
+ * Machine sprites face right (+x), so "left" is +y. The battle turns the whole group to face where the
+ * machine goes, and calls [setWalkPose] every frame while it walks.
+ */
 class Machine(val kind: MachineKind, val level: Int) : Group() {
     private companion object {
-        /** How much bigger (as a fraction of its size) a machine gets at the top of a bounce. */
-        const val BOUNCE_AMOUNT = 0.05f
+        // From the original game's walk code (-[GobHvMach processMove_Bipod]):
+        /** The body gets up to 4% bigger in the middle of a step. */
+        const val BODY_BOUNCE = 0.04f
 
-        /** Number of bounces per second while moving. */
-        const val BOUNCES_PER_SECOND = 2.5f
+        /** The foot being moved gets up to 20% bigger in the middle of a step, as if lifted. */
+        const val FOOT_LIFT = 0.20f
+
+        // Not known yet (the original keeps it in MachInfo.mcb, not decoded yet):
+        /** How far from the middle of the body the feet are, as a fraction of the body's width. */
+        const val FEET_SPREAD = 0.25f
     }
 
-    /**
-     * Whether the machine is currently driving. Moving machines bounce slightly, which also looks like
-     * they get a little closer to the camera, since the battlefield is seen from above.
-     */
-    var moving: Boolean = false
+    private val body: Image
+    private val weapons = mutableListOf<Actor>()
+    private val weaponBaseY = mutableListOf<Float>()
+    private var leftFoot: Image? = null
+    private var rightFoot: Image? = null
 
-    // start at a random point of the bounce so that machines built together do not bounce in sync
-    private var bounceTime = Random.nextFloat()
-    private var wasMoving = false
-
-    override fun act(delta: Float) {
-        if (this.moving) {
-            this.bounceTime += delta
-            val bounce = 1f + BOUNCE_AMOUNT * abs(sin(this.bounceTime * BOUNCES_PER_SECOND * PI.toFloat()))
-            this.setScale(bounce)
-            this.wasMoving = true
-        } else if (this.wasMoving) {
-            // settle back to normal size once the machine stops
-            this.setScale(1f)
-            this.wasMoving = false
-        }
-
-        super.act(delta)
-    }
+    private val centerX: Float
+    private val centerY: Float
+    private val footSideOffset: Float
 
     init {
         val oLevel = level.toString().padStart(2, '0')
 
         val model = MachineModel(kind.machineName, level)
+        val stats = combatData.machine(kind, level)
 
-        val body =
+        this.body =
             Image(stageAssetsManager.unsafeRegion(StageAssetsManager.MACHINE_BODIES, "${kind.machineName}-$oLevel"))
 
-        // TODO: feet
+        this.width = this.body.width
+        this.height = this.body.height
+        this.centerX = this.width / 2f
+        this.centerY = this.height / 2f
+        this.footSideOffset = this.height * FEET_SPREAD
 
-        this.addActor(body.also {
-            this.width = it.width
-            this.height = it.height
+        // feet go below everything else
+        if (stats.footSprite > 0) {
+            stageAssetsManager.regionOrNull(StageAssetsManager.MACHINE_FEET, stats.footSprite.toString())?.let {
+                this.leftFoot = this.addFoot(it)
+                this.rightFoot = this.addFoot(it)
+            }
+        }
 
+        this.addActor(this.body.also {
             it.setPosition(0f, 0f)
+            it.setOrigin(this.centerX, this.centerY)
         })
 
         // Some machines (the tanker) have no weapon sprites at all.
@@ -68,23 +73,52 @@ class Machine(val kind: MachineKind, val level: Int) : Group() {
             stageAssetsManager.regionOrNull(StageAssetsManager.MACHINE_WEAPONS, "${kind.machineName}-$oLevel")
 
         if (weaponRegion != null) {
-            val weapon1 = Image(weaponRegion)
-            val weapon2 = Image(TextureRegion(weaponRegion).also { it.flip(false, true) })
+            val offsets = listOf(model.leftWeaponOffset, model.rightWeaponOffset)
+            val regions = listOf(weaponRegion, TextureRegion(weaponRegion).also { it.flip(false, true) })
 
-            this.addActor(weapon1.also {
-                it.setPosition(
-                    body.width / 2f + model.leftWeaponOffset.first - it.width / 2f,
-                    body.height / 2f + model.leftWeaponOffset.second - it.height / 2f
+            for ((offset, region) in offsets.zip(regions)) {
+                val weapon = Image(region)
+                weapon.setPosition(
+                    this.centerX + offset.first - weapon.width / 2f,
+                    this.centerY + offset.second - weapon.height / 2f
                 )
-                it.zIndex = 5000
-            })
-            this.addActor(weapon2.also {
-                it.setPosition(
-                    body.width / 2f + model.rightWeaponOffset.first - it.width / 2f,
-                    body.height / 2f + model.rightWeaponOffset.second - it.height / 2f
-                )
-                it.zIndex = 5000
-            })
+                this.addActor(weapon)
+                this.weapons.add(weapon)
+                this.weaponBaseY.add(weapon.y)
+            }
+        }
+
+        this.setWalkPose(0f, 0f, 0f, true, 0f)
+    }
+
+    private fun addFoot(region: TextureRegion): Image = Image(region).also {
+        it.setOrigin(it.width / 2f, it.height / 2f)
+        this.addActor(it)
+    }
+
+    /**
+     * Places the feet and body for one frame of the walk.
+     *
+     * @param leftFootX forward offset of the left foot from the middle of the body, in pixels
+     * @param rightFootX forward offset of the right foot
+     * @param lift 0 at the start and end of a step, 1 in the middle
+     * @param leftMoving whether the left foot is the one being moved
+     * @param sway sideways offset of the body and weapons, in pixels
+     */
+    fun setWalkPose(leftFootX: Float, rightFootX: Float, lift: Float, leftMoving: Boolean, sway: Float) {
+        this.leftFoot?.let {
+            it.setPosition(this.centerX + leftFootX - it.width / 2f, this.centerY + this.footSideOffset - it.height / 2f)
+            it.setScale(if (leftMoving) 1f + FOOT_LIFT * lift else 1f)
+        }
+        this.rightFoot?.let {
+            it.setPosition(this.centerX + rightFootX - it.width / 2f, this.centerY - this.footSideOffset - it.height / 2f)
+            it.setScale(if (leftMoving) 1f else 1f + FOOT_LIFT * lift)
+        }
+
+        this.body.setScale(1f + BODY_BOUNCE * lift)
+        this.body.y = sway
+        for ((weapon, baseY) in this.weapons.zip(this.weaponBaseY)) {
+            weapon.y = baseY + sway
         }
     }
 }

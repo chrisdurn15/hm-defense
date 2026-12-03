@@ -22,6 +22,7 @@ import fr.mesabloo.heavymachdefense.ui.stage.game.AllyBase
 import fr.mesabloo.heavymachdefense.ui.stage.slots.MachineBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.SpecialBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.TurretBuildSlot
+import fr.mesabloo.heavymachdefense.world.Battle
 import fr.mesabloo.heavymachdefense.world.GameWorld
 import fr.mesabloo.heavymachdefense.world.UI_HEIGHT
 import fr.mesabloo.heavymachdefense.world.UI_WIDTH
@@ -44,6 +45,7 @@ class StageScreen(
         const val TEMPORARY_CELL_UPGRADE_RATIO = 0.6f
         const val SLOT_MENU_WIDTH = 128f
         const val SLOT_MENU_HEIGHT = 710f
+        const val LIFE_SCALE = 1000L
     }
 
     private lateinit var buildQueue: BuildQueue
@@ -61,8 +63,11 @@ class StageScreen(
     private lateinit var title: Title
     private lateinit var terrain: Terrain
 
-    private var playerLife: Long = 100L
-    private var enemyLife: Long = 100L
+    // HP of both bases, out of LIFE_SCALE, for the HP gauges
+    private var playerLife: Long = LIFE_SCALE
+    private var enemyLife: Long = LIFE_SCALE
+
+    private lateinit var battle: Battle
 
     private val menuTweenManager = TweenManager()
 
@@ -309,14 +314,23 @@ class StageScreen(
 
         this.buildQueue.onItemBuilt = { item ->
             when (item) {
-                is BuildMachineItem -> this.gameWorld.spawnMachine(item.kind, item.level)
+                is BuildMachineItem -> this.battle.spawnMachine(item.kind, item.level)
                 else -> Gdx.app.debug(this.javaClass.simpleName, "TODO: place built turrets on the battlefield")
             }
         }
 
         createTerrainBody(this.gameWorld)
-        val (allyBase, _) = createBases(this.gameWorld, this.upgrades, this::save)
+        val (allyBase, enemyBase) = createBases(this.gameWorld, this.upgrades, this::save)
         this.allyBase = allyBase
+
+        this.battle = Battle(
+            this.terrain,
+            this.level,
+            allyBase,
+            enemyBase,
+            this.allyBaseHp().toFloat(),
+            this.allyBaseWeapon()
+        )
 
         this.background.addActor(Radar(scrollpane).also {
             it.setPosition(22f, 698f)
@@ -344,9 +358,25 @@ class StageScreen(
 
         super.render(delta)
 
-        if (!this.isLoading)
+        if (!this.isLoading) {
             this.gameWorld.render(delta)
+
+            if (!cellMiningTimer.isPaused && !cellMiningTimer.isStopped) {
+                this.battle.allyBase.changeMaxHp(this.allyBaseHp().toFloat())
+                this.battle.allyBase.changeWeapon(this.allyBaseWeapon())
+                this.battle.update(delta)
+            }
+
+            this.playerLife = (this.battle.allyBase.hp.coerceAtLeast(0f) / this.battle.allyBase.maxHp * LIFE_SCALE).toLong()
+            this.enemyLife = (this.battle.enemyBase.hp.coerceAtLeast(0f) / this.battle.enemyBase.maxHp * LIFE_SCALE).toLong()
+        }
     }
+
+    private fun allyBaseHp(): Int =
+        combatData.bases.allyHp[((this.save.mainUpgrades[UpgradeKind.BASE_DEFENSE] ?: 1) - 1).coerceIn(0, 6)]
+
+    private fun allyBaseWeapon(): WeaponStats =
+        combatData.bases.allyWeapons[((this.save.mainUpgrades[UpgradeKind.BASE_CANNON] ?: 1) - 1).coerceIn(0, 6)]
 
     override fun pause() {
         super.pause()

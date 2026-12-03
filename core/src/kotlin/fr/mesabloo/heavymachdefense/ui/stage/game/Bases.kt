@@ -48,6 +48,21 @@ class AllyBase(defLevel: Int, atkLevel: Int) : Group() {
         super.act(delta)
     }
 
+    /**
+     * Turns both cannons to face the given direction, in degrees (0 is right, 90 is up).
+     */
+    fun aimWeapons(angle: Float) {
+        this.weapon1.rotation = angle
+        this.weapon2.rotation = angle
+    }
+
+    /**
+     * Where the cannons' pivots are, in this base's coordinates.
+     */
+    fun weaponPivots(): List<Pair<Float, Float>> = listOf(this.weapon1, this.weapon2).map {
+        Pair(it.x + it.originX, it.y + it.originY)
+    }
+
     private fun updateDefenseSkin(newLevel: Int) {
         val oAtkLevel = atkLevel.coerceIn(1..7).toString().padStart(2, '0')
         val oDefLevel = newLevel.coerceIn(1..7).toString().padStart(2, '0')
