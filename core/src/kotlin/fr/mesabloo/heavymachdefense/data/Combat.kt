@@ -42,6 +42,8 @@ data class MachineStats(
     /** Driving speed in pixels per second, for vehicles (the tanker). */
     val speed: Float = 0f,
     val size: Float,
+    /** Cr needed to upgrade from this level to the next (0 at the last level). */
+    val upgradeCost: Long = 0L,
     val weapon: WeaponStats? = null,
 )
 

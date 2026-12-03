@@ -39,7 +39,8 @@ import kotlin.math.sin
  * - the tanker has no weapon: it stops just in front of the closest ally, to take hits for it;
  * - the ally base's cannons aim at the closest enemy, and fire when it is within range;
  * - explosive weapons (those with a splash range) damage every enemy around the impact point;
- * - the spawn tier goes up once enough time has passed AND enough troops have been built.
+ * - the spawn tier goes up once enough time has passed AND enough troops have been built;
+ * - the enemy earns cells like the player (at a multiple of the player's rate) and pays for its tanks.
  */
 
 enum class Team { ALLY, ENEMY }
@@ -77,6 +78,12 @@ private object BattleConstants {
     const val TIER_SECONDS = 60f
     const val TIER_TROOPS = 5
     const val MAX_TIER = 5
+
+    /**
+     * Cells an enemy costs per point of HP. The original's enemies have no cost; this prices them like
+     * the player's machines, which give about 4 HP per cell (a rifle is 300 HP for 60 cells).
+     */
+    const val ENEMY_CELLS_PER_HP = 0.25f
 
     /** Space the tanker leaves between itself and the ally it protects, in pixels. */
     const val TANKER_GAP = 8f
@@ -425,26 +432,48 @@ private class Bullet(
  * Picks enemy groups from the stage's spawn list, the same way as the original: an entry of the current
  * tier is chosen at random (weighted by its `weight`), `count` enemies appear, and the next pick comes
  * `delay` seconds later.
+ *
+ * Unlike the original, the enemy has a budget: it earns `income` cells per second, and a picked group
+ * only appears once the enemy can pay for it.
  */
-private class SpawnDirector(private val entries: List<SpawnEntry>) {
+private class SpawnDirector(private val entries: List<SpawnEntry>, private val income: Float, startingBudget: Float) {
     private var timer = 0f
+    private var pending: SpawnEntry? = null
+
+    var budget = startingBudget
+        private set
 
     fun update(delta: Float, battle: Battle, tier: Int) {
+        this.budget += this.income * delta
+
         this.timer -= delta
         if (this.timer > 0f) return
 
-        val pool = this.entries.filter { it.tier == tier && it.weight > 0f && it.enemy in combatData.enemies }
-        if (pool.isEmpty()) {
+        val entry = this.pending ?: this.pick(tier) ?: run {
             this.timer = BattleConstants.MIN_SPAWN_DELAY
             return
         }
+        this.pending = entry
 
-        var roll = MathUtils.random(pool.sumOf { it.weight.toDouble() }.toFloat())
-        val entry = pool.firstOrNull { roll -= it.weight; roll <= 0f } ?: pool.last()
+        val cost = entry.count * costOf(entry.enemy)
+        if (this.budget < cost) return
 
+        this.budget -= cost
+        this.pending = null
         battle.spawnEnemies(entry.enemy, entry.count)
         this.timer = max(entry.delay, BattleConstants.MIN_SPAWN_DELAY)
     }
+
+    private fun pick(tier: Int): SpawnEntry? {
+        val pool = this.entries.filter { it.tier == tier && it.weight > 0f && it.enemy in combatData.enemies }
+        if (pool.isEmpty()) return null
+
+        var roll = MathUtils.random(pool.sumOf { it.weight.toDouble() }.toFloat())
+        return pool.firstOrNull { roll -= it.weight; roll <= 0f } ?: pool.last()
+    }
+
+    private fun costOf(enemy: String): Float =
+        (combatData.enemies[enemy]?.hp ?: 0) * BattleConstants.ENEMY_CELLS_PER_HP
 }
 
 class Battle(
@@ -454,6 +483,10 @@ class Battle(
     enemyBaseActor: EnemyBase,
     allyBaseHp: Float,
     allyBaseWeapon: WeaponStats,
+    /** Cells the enemy earns per second. */
+    enemyIncome: Float,
+    /** Cells the enemy has at the start. */
+    enemyStartingCells: Float,
 ) {
     enum class Outcome { WON, LOST }
 
@@ -489,7 +522,7 @@ class Battle(
     private val combatants = mutableListOf<Combatant>(this.allyBase, this.enemyBase)
     private val newcomers = mutableListOf<Combatant>()
     private val bullets = mutableListOf<Bullet>()
-    private val spawner = SpawnDirector(combatData.spawns[stage.toString()] ?: listOf())
+    private val spawner = SpawnDirector(combatData.spawns[stage.toString()] ?: listOf(), enemyIncome, enemyStartingCells)
     private var nextLane = 0
 
     /** Returns the closest living combatant of the other team, or `null` if there is none. */

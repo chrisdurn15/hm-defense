@@ -12,8 +12,11 @@ import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.KProperty0
 
 class CellCounter(private val maxCells: KProperty0<Long>, private val currentCells: KMutableProperty0<Long>) : Group() {
-    private companion object {
+    companion object {
+        /** Seconds between two cells. */
         const val MINING_SPEED = 0.05f
+
+        const val CELLS_PER_SECOND = 1f / MINING_SPEED
     }
 
     private val current = Label("0", Label.LabelStyle().also {

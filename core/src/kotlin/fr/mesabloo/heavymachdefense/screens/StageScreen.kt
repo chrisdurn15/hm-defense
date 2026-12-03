@@ -4,6 +4,8 @@ import aurelienribon.tweenengine.TweenManager
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.InputEvent
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import fr.mesabloo.heavymachdefense.MainGame
@@ -20,6 +22,7 @@ import fr.mesabloo.heavymachdefense.ui.stage.*
 import fr.mesabloo.heavymachdefense.ui.stage.buttons.*
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.StageResult
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.SystemMenu
+import fr.mesabloo.heavymachdefense.ui.stage.dialog.UnitUpgradeMenu
 import fr.mesabloo.heavymachdefense.ui.stage.game.AllyBase
 import fr.mesabloo.heavymachdefense.ui.stage.slots.MachineBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.SpecialBuildSlot
@@ -56,6 +59,9 @@ class StageScreen(
 
         /** Chance (out of 40) of winning a new machine when clearing a stage for the first time. */
         const val NEW_MACHINE_CHANCE = 10
+
+        /** The enemy earns cells this many times faster than the player, and starts with this many times more. */
+        const val ENEMY_INCOME_RATIO = 1.5f
     }
 
     private lateinit var buildQueue: BuildQueue
@@ -103,6 +109,7 @@ class StageScreen(
     }
 
     private lateinit var systemMenu: SystemMenu
+    private lateinit var unitUpgradeMenu: UnitUpgradeMenu
 
     private var backgroundMusicVolume: Float = 1.0f
     private var effectsVolume: Float = 1.0f
@@ -256,8 +263,25 @@ class StageScreen(
             it.touchable = Touchable.disabled
         })
 
+        this.unitUpgradeMenu = UnitUpgradeMenu(this.save) {
+            // show the new levels in the build slots
+            this.machineSlots.children.filterIsInstance<MachineBuildSlot>().forEach { slot ->
+                slot.level = this.save.machineUpgrades[slot.kind] ?: 1
+            }
+        }
+
         this.background.addActor(UpgradeEquipment(this.currentMenuKind).also {
             this.upgradeEquipButton = it
+
+            it.addListener(object : ClickListener() {
+                override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                    val screen = this@StageScreen
+                    if (!screen.upgradeMenuShown && screen.currentMenuKind == StageAssetsManager.UI.TitleKind.BUILD_MACH) {
+                        screen.unitUpgradeMenu.zIndex = 500000000
+                        screen.unitUpgradeMenu.show(screen.ui)
+                    }
+                }
+            })
 
             it.setPosition(650f, 180f)
         })
@@ -340,7 +364,9 @@ class StageScreen(
             allyBase,
             enemyBase,
             this.allyBaseHp().toFloat(),
-            this.allyBaseWeapon()
+            this.allyBaseWeapon(),
+            CellCounter.CELLS_PER_SECOND * ENEMY_INCOME_RATIO,
+            this.currentCells * ENEMY_INCOME_RATIO
         )
         this.battle.onEnemyKilled = { enemy -> this.giveKillRewards(enemy) }
 

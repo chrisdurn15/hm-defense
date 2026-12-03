@@ -111,15 +111,18 @@ def main(tables_dir, mcb_path, out_dir):
                 "stepSize": num(foot["Param1"]),
                 "footSprite": int(parts_list[foot["strParam"]]["No"]) + 1,
                 "size": num(row["Size"]),
+                "upgradeCost": num(row["UpgCost"]),
                 "weapon": weapon_stats(weapons[weapon["strParam"]]),
             })
         machines[kind] = levels
+    tanker_builds = {r["MachName"]: r for r in tables["MachBuild_Name"]}
     machines["TANKER"] = [
         {
             "level": level,
             "hp": num(mach_list[f"Tanker_{level:02d}"]["HP"]),
             "speed": num(mach_list[f"Tanker_{level:02d}"]["Spd"]) * FRAMES_PER_SECOND,
             "size": num(mach_list[f"Tanker_{level:02d}"]["Rad"]),
+            "upgradeCost": num(tanker_builds[f"Tanker_{level:02d}"]["UpgCost"]),
         }
         for level in range(1, 11)
     ]

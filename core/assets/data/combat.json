@@ -7,6 +7,7 @@
     "stepSize": 16,
     "footSprite": 7,
     "size": 20,
+    "upgradeCost": 200,
     "weapon": {
      "name": "P_Wpn_Gun_401",
      "type": "Gun",
@@ -26,6 +27,7 @@
     "stepSize": 17,
     "footSprite": 8,
     "size": 20,
+    "upgradeCost": 500,
     "weapon": {
      "name": "P_Wpn_Gun_101",
      "type": "Gun",
@@ -45,6 +47,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 21,
+    "upgradeCost": 1000,
     "weapon": {
      "name": "P_Wpn_Gun_402",
      "type": "Gun",
@@ -64,6 +67,7 @@
     "stepSize": 19,
     "footSprite": 10,
     "size": 21,
+    "upgradeCost": 2000,
     "weapon": {
      "name": "P_Wpn_Gun_102",
      "type": "Gun",
@@ -83,6 +87,7 @@
     "stepSize": 20,
     "footSprite": 11,
     "size": 22,
+    "upgradeCost": 4000,
     "weapon": {
      "name": "P_Wpn_Gun_103",
      "type": "Gun",
@@ -102,6 +107,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 22,
+    "upgradeCost": 8000,
     "weapon": {
      "name": "P_Wpn_Gun_407",
      "type": "Gun",
@@ -121,6 +127,7 @@
     "stepSize": 22,
     "footSprite": 13,
     "size": 22,
+    "upgradeCost": 16000,
     "weapon": {
      "name": "P_Wpn_Gun_104",
      "type": "Gun",
@@ -140,6 +147,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 23,
+    "upgradeCost": 32000,
     "weapon": {
      "name": "P_Wpn_Gun_403",
      "type": "Gun",
@@ -159,6 +167,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 23,
+    "upgradeCost": 64000,
     "weapon": {
      "name": "P_Wpn_Gun_105",
      "type": "Gun",
@@ -178,6 +187,7 @@
     "stepSize": 25,
     "footSprite": 16,
     "size": 24,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Gun_106",
      "type": "Gun",
@@ -199,6 +209,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 20,
+    "upgradeCost": 2000,
     "weapon": {
      "name": "P_Wpn_HMG_01",
      "type": "Gun",
@@ -218,6 +229,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 22,
+    "upgradeCost": 5000,
     "weapon": {
      "name": "P_Wpn_HMG_02",
      "type": "Gun",
@@ -237,6 +249,7 @@
     "stepSize": 19,
     "footSprite": 10,
     "size": 24,
+    "upgradeCost": 10000,
     "weapon": {
      "name": "P_Wpn_HMG_03",
      "type": "Gun",
@@ -256,6 +269,7 @@
     "stepSize": 19,
     "footSprite": 10,
     "size": 26,
+    "upgradeCost": 20000,
     "weapon": {
      "name": "P_Wpn_HMG_04",
      "type": "Gun",
@@ -275,6 +289,7 @@
     "stepSize": 20,
     "footSprite": 11,
     "size": 28,
+    "upgradeCost": 40000,
     "weapon": {
      "name": "P_Wpn_HMG_05",
      "type": "Gun",
@@ -294,6 +309,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 30,
+    "upgradeCost": 75000,
     "weapon": {
      "name": "P_Wpn_HMG_06",
      "type": "Gun",
@@ -313,6 +329,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 32,
+    "upgradeCost": 150000,
     "weapon": {
      "name": "P_Wpn_HMG_07",
      "type": "Gun",
@@ -332,6 +349,7 @@
     "stepSize": 22,
     "footSprite": 13,
     "size": 35,
+    "upgradeCost": 300000,
     "weapon": {
      "name": "P_Wpn_HMG_08",
      "type": "Gun",
@@ -351,6 +369,7 @@
     "stepSize": 22,
     "footSprite": 13,
     "size": 38,
+    "upgradeCost": 500000,
     "weapon": {
      "name": "P_Wpn_HMG_09",
      "type": "Gun",
@@ -370,6 +389,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 40,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_HMG_10",
      "type": "Gun",
@@ -391,6 +411,7 @@
     "stepSize": 10,
     "footSprite": 1,
     "size": 20,
+    "upgradeCost": 400,
     "weapon": {
      "name": "P_Wpn_Msl_101",
      "type": "Missile",
@@ -410,6 +431,7 @@
     "stepSize": 10,
     "footSprite": 1,
     "size": 20,
+    "upgradeCost": 800,
     "weapon": {
      "name": "P_Wpn_Msl_108",
      "type": "Missile",
@@ -429,6 +451,7 @@
     "stepSize": 11,
     "footSprite": 2,
     "size": 21,
+    "upgradeCost": 1600,
     "weapon": {
      "name": "P_Wpn_Msl_102",
      "type": "Missile",
@@ -448,6 +471,7 @@
     "stepSize": 11,
     "footSprite": 2,
     "size": 21,
+    "upgradeCost": 3200,
     "weapon": {
      "name": "P_Wpn_Msl_105",
      "type": "Missile",
@@ -467,6 +491,7 @@
     "stepSize": 12,
     "footSprite": 3,
     "size": 22,
+    "upgradeCost": 7000,
     "weapon": {
      "name": "P_Wpn_Msl_106",
      "type": "Missile",
@@ -486,6 +511,7 @@
     "stepSize": 14,
     "footSprite": 5,
     "size": 22,
+    "upgradeCost": 14000,
     "weapon": {
      "name": "P_Wpn_Msl_302",
      "type": "Missile",
@@ -505,6 +531,7 @@
     "stepSize": 14,
     "footSprite": 5,
     "size": 23,
+    "upgradeCost": 30000,
     "weapon": {
      "name": "P_Wpn_Msl_303",
      "type": "Missile",
@@ -524,6 +551,7 @@
     "stepSize": 15,
     "footSprite": 6,
     "size": 23,
+    "upgradeCost": 60000,
     "weapon": {
      "name": "P_Wpn_Msl_304",
      "type": "Missile",
@@ -543,6 +571,7 @@
     "stepSize": 15,
     "footSprite": 6,
     "size": 24,
+    "upgradeCost": 120000,
     "weapon": {
      "name": "P_Wpn_Msl_305",
      "type": "Missile",
@@ -562,6 +591,7 @@
     "stepSize": 16,
     "footSprite": 7,
     "size": 24,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Msl_307",
      "type": "Missile",
@@ -583,6 +613,7 @@
     "stepSize": 14,
     "footSprite": 5,
     "size": 24,
+    "upgradeCost": 3000,
     "weapon": {
      "name": "P_Wpn_Msl_206",
      "type": "Missile",
@@ -602,6 +633,7 @@
     "stepSize": 14,
     "footSprite": 5,
     "size": 26,
+    "upgradeCost": 5000,
     "weapon": {
      "name": "P_Wpn_Msl_208",
      "type": "Missile",
@@ -621,6 +653,7 @@
     "stepSize": 15,
     "footSprite": 6,
     "size": 28,
+    "upgradeCost": 9000,
     "weapon": {
      "name": "P_Wpn_Msl_207",
      "type": "Missile",
@@ -640,6 +673,7 @@
     "stepSize": 15,
     "footSprite": 6,
     "size": 30,
+    "upgradeCost": 17000,
     "weapon": {
      "name": "P_Wpn_Msl_403",
      "type": "Missile",
@@ -659,6 +693,7 @@
     "stepSize": 16,
     "footSprite": 7,
     "size": 32,
+    "upgradeCost": 33000,
     "weapon": {
      "name": "P_Wpn_Msl_310",
      "type": "Missile",
@@ -678,6 +713,7 @@
     "stepSize": 16,
     "footSprite": 7,
     "size": 34,
+    "upgradeCost": 65000,
     "weapon": {
      "name": "P_Wpn_Msl_209",
      "type": "Missile",
@@ -697,6 +733,7 @@
     "stepSize": 17,
     "footSprite": 8,
     "size": 36,
+    "upgradeCost": 120000,
     "weapon": {
      "name": "P_Wpn_Msl_404",
      "type": "Missile",
@@ -716,6 +753,7 @@
     "stepSize": 17,
     "footSprite": 8,
     "size": 38,
+    "upgradeCost": 230000,
     "weapon": {
      "name": "P_Wpn_Msl_210",
      "type": "Missile",
@@ -735,6 +773,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 40,
+    "upgradeCost": 650000,
     "weapon": {
      "name": "P_Wpn_Msl_301",
      "type": "Missile",
@@ -754,6 +793,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 42,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Msl_405",
      "type": "Missile",
@@ -775,6 +815,7 @@
     "stepSize": 13,
     "footSprite": 4,
     "size": 20,
+    "upgradeCost": 900,
     "weapon": {
      "name": "P_Wpn_Shg_101",
      "type": "Shotgun",
@@ -794,6 +835,7 @@
     "stepSize": 14,
     "footSprite": 5,
     "size": 21,
+    "upgradeCost": 1800,
     "weapon": {
      "name": "P_Wpn_Shg_105",
      "type": "Shotgun",
@@ -813,6 +855,7 @@
     "stepSize": 15,
     "footSprite": 6,
     "size": 23,
+    "upgradeCost": 3500,
     "weapon": {
      "name": "P_Wpn_Shg_108",
      "type": "Shotgun",
@@ -832,6 +875,7 @@
     "stepSize": 16,
     "footSprite": 7,
     "size": 25,
+    "upgradeCost": 7000,
     "weapon": {
      "name": "P_Wpn_Shg_102",
      "type": "Shotgun",
@@ -851,6 +895,7 @@
     "stepSize": 17,
     "footSprite": 8,
     "size": 27,
+    "upgradeCost": 12000,
     "weapon": {
      "name": "P_Wpn_Shg_206",
      "type": "Shotgun",
@@ -870,6 +915,7 @@
     "stepSize": 18,
     "footSprite": 9,
     "size": 28,
+    "upgradeCost": 25000,
     "weapon": {
      "name": "P_Wpn_Shg_201",
      "type": "Shotgun",
@@ -889,6 +935,7 @@
     "stepSize": 19,
     "footSprite": 10,
     "size": 30,
+    "upgradeCost": 50000,
     "weapon": {
      "name": "P_Wpn_Shg_208",
      "type": "Shotgun",
@@ -908,6 +955,7 @@
     "stepSize": 20,
     "footSprite": 11,
     "size": 32,
+    "upgradeCost": 125000,
     "weapon": {
      "name": "P_Wpn_Shg_204",
      "type": "Shotgun",
@@ -927,6 +975,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 34,
+    "upgradeCost": 232000,
     "weapon": {
      "name": "P_Wpn_Shg_210",
      "type": "Shotgun",
@@ -946,6 +995,7 @@
     "stepSize": 22,
     "footSprite": 13,
     "size": 35,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Shg_203",
      "type": "Shotgun",
@@ -967,6 +1017,7 @@
     "stepSize": 20,
     "footSprite": 11,
     "size": 26,
+    "upgradeCost": 4000,
     "weapon": {
      "name": "P_Wpn_Rlg_106",
      "type": "Railgun",
@@ -986,6 +1037,7 @@
     "stepSize": 20,
     "footSprite": 11,
     "size": 28,
+    "upgradeCost": 7500,
     "weapon": {
      "name": "P_Wpn_Rlg_107",
      "type": "Railgun",
@@ -1005,6 +1057,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 30,
+    "upgradeCost": 14200,
     "weapon": {
      "name": "P_Wpn_Rlg_108",
      "type": "Railgun",
@@ -1024,6 +1077,7 @@
     "stepSize": 21,
     "footSprite": 12,
     "size": 32,
+    "upgradeCost": 27300,
     "weapon": {
      "name": "P_Wpn_Rlg_109",
      "type": "Railgun",
@@ -1043,6 +1097,7 @@
     "stepSize": 22,
     "footSprite": 13,
     "size": 34,
+    "upgradeCost": 54400,
     "weapon": {
      "name": "P_Wpn_Rlg_110",
      "type": "Railgun",
@@ -1062,6 +1117,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 36,
+    "upgradeCost": 112000,
     "weapon": {
      "name": "P_Wpn_Rlg_201",
      "type": "Railgun",
@@ -1081,6 +1137,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 38,
+    "upgradeCost": 225000,
     "weapon": {
      "name": "P_Wpn_Rlg_202",
      "type": "Railgun",
@@ -1100,6 +1157,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 40,
+    "upgradeCost": 424000,
     "weapon": {
      "name": "P_Wpn_Rlg_203",
      "type": "Railgun",
@@ -1119,6 +1177,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 42,
+    "upgradeCost": 847000,
     "weapon": {
      "name": "P_Wpn_Rlg_208",
      "type": "Railgun",
@@ -1138,6 +1197,7 @@
     "stepSize": 25,
     "footSprite": 16,
     "size": 44,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Rlg_209",
      "type": "Railgun",
@@ -1159,6 +1219,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 22,
+    "upgradeCost": 4300,
     "weapon": {
      "name": "P_Wpn_Lsr_101",
      "type": "Laser",
@@ -1178,6 +1239,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 24,
+    "upgradeCost": 7800,
     "weapon": {
      "name": "P_Wpn_Lsr_102",
      "type": "Laser",
@@ -1197,6 +1259,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 26,
+    "upgradeCost": 14500,
     "weapon": {
      "name": "P_Wpn_Lsr_103",
      "type": "Laser",
@@ -1216,6 +1279,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 28,
+    "upgradeCost": 30700,
     "weapon": {
      "name": "P_Wpn_Lsr_106",
      "type": "Laser",
@@ -1235,6 +1299,7 @@
     "stepSize": 25,
     "footSprite": 16,
     "size": 30,
+    "upgradeCost": 61400,
     "weapon": {
      "name": "P_Wpn_Lsr_107",
      "type": "Laser",
@@ -1254,6 +1319,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 32,
+    "upgradeCost": 125800,
     "weapon": {
      "name": "P_Wpn_Lsr_108",
      "type": "Laser",
@@ -1273,6 +1339,7 @@
     "stepSize": 23,
     "footSprite": 14,
     "size": 34,
+    "upgradeCost": 227000,
     "weapon": {
      "name": "P_Wpn_Lsr_109",
      "type": "Laser",
@@ -1292,6 +1359,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 36,
+    "upgradeCost": 458000,
     "weapon": {
      "name": "P_Wpn_Lsr_111",
      "type": "Laser",
@@ -1311,6 +1379,7 @@
     "stepSize": 24,
     "footSprite": 15,
     "size": 38,
+    "upgradeCost": 921000,
     "weapon": {
      "name": "P_Wpn_Lsr_210",
      "type": "Laser",
@@ -1330,6 +1399,7 @@
     "stepSize": 25,
     "footSprite": 16,
     "size": 40,
+    "upgradeCost": 0,
     "weapon": {
      "name": "P_Wpn_Lsr_110",
      "type": "Laser",
@@ -1349,61 +1419,71 @@
     "level": 1,
     "hp": 1000,
     "speed": 48.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 250
    },
    {
     "level": 2,
     "hp": 1200,
     "speed": 54.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 500
    },
    {
     "level": 3,
     "hp": 1400,
     "speed": 60,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 1000
    },
    {
     "level": 4,
     "hp": 1600,
     "speed": 66.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 2000
    },
    {
     "level": 5,
     "hp": 1900,
     "speed": 72.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 3000
    },
    {
     "level": 6,
     "hp": 2400,
     "speed": 78.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 4000
    },
    {
     "level": 7,
     "hp": 2800,
     "speed": 84.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 5000
    },
    {
     "level": 8,
     "hp": 3300,
     "speed": 90.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 6500
    },
    {
     "level": 9,
     "hp": 3900,
     "speed": 96.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 8000
    },
    {
     "level": 10,
     "hp": 4600,
     "speed": 102.0,
-    "size": 30
+    "size": 30,
+    "upgradeCost": 0
    }
   ]
  },
