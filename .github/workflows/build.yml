@@ -1,0 +1,44 @@
+# Builds the desktop version of the game on GitHub's servers.
+# Every push to main (and every pull request) produces a downloadable
+# "hm-defense-desktop" zip under the Actions tab, containing the game JAR
+# and the run scripts.
+
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: gradle
+
+      - name: Build the desktop JAR
+        run: |
+          chmod +x gradlew
+          ./gradlew :desktop:dist --no-daemon --stacktrace
+
+      - name: Package the game
+        run: |
+          mkdir -p package
+          cp desktop/build/libs/desktop-*.jar package/hm-defense.jar
+          cp run.sh run.bat package/
+
+      - name: Upload the game
+        uses: actions/upload-artifact@v4
+        with:
+          name: hm-defense-desktop
+          path: package/
