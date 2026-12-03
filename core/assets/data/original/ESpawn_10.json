@@ -1,0 +1,93 @@
+[
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_01",
+  "Rte": "70",
+  "Cnt": "8",
+  "Dly": "3"
+ },
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_02",
+  "Rte": "30",
+  "Cnt": "7",
+  "Dly": "4"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_01",
+  "Rte": "80",
+  "Cnt": "8",
+  "Dly": "3"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_02",
+  "Rte": "30",
+  "Cnt": "8",
+  "Dly": "4"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_01",
+  "Rte": "30",
+  "Cnt": "7",
+  "Dly": "2"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_02",
+  "Rte": "30",
+  "Cnt": "7",
+  "Dly": "3"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_03",
+  "Rte": "10",
+  "Cnt": "7",
+  "Dly": "4"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_01",
+  "Rte": "50",
+  "Cnt": "7",
+  "Dly": "3"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_02",
+  "Rte": "80",
+  "Cnt": "7",
+  "Dly": "4"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_03",
+  "Rte": "50",
+  "Cnt": "7",
+  "Dly": "3"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_01",
+  "Rte": "50",
+  "Cnt": "7",
+  "Dly": "3"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_02",
+  "Rte": "80",
+  "Cnt": "7",
+  "Dly": "4"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_03",
+  "Rte": "10",
+  "Cnt": "7",
+  "Dly": "3"
+ }
+]

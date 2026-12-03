@@ -1,0 +1,164 @@
+[
+ {
+  "AttackName": "AirStrike-Bomb_01",
+  "Cost": "150",
+  "UpgCost": "500",
+  "ItemId": "02001"
+ },
+ {
+  "AttackName": "AirStrike-Bomb_02",
+  "Cost": "200",
+  "UpgCost": "1000",
+  "ItemId": "02002"
+ },
+ {
+  "AttackName": "AirStrike-Bomb_03",
+  "Cost": "270",
+  "UpgCost": "2000",
+  "ItemId": "02003"
+ },
+ {
+  "AttackName": "AirStrike-Bomb_04",
+  "Cost": "350",
+  "UpgCost": "4000",
+  "ItemId": "02004"
+ },
+ {
+  "AttackName": "AirStrike-Bomb_05",
+  "Cost": "450",
+  "UpgCost": "8000",
+  "ItemId": "02005"
+ },
+ {
+  "AttackName": "AirStrike-Missile_01",
+  "Cost": "210",
+  "UpgCost": "500",
+  "ItemId": "02011"
+ },
+ {
+  "AttackName": "AirStrike-Missile_02",
+  "Cost": "270",
+  "UpgCost": "1000",
+  "ItemId": "02012"
+ },
+ {
+  "AttackName": "AirStrike-Missile_03",
+  "Cost": "440",
+  "UpgCost": "2000",
+  "ItemId": "02013"
+ },
+ {
+  "AttackName": "AirStrike-Missile_04",
+  "Cost": "620",
+  "UpgCost": "4000",
+  "ItemId": "02014"
+ },
+ {
+  "AttackName": "AirStrike-Missile_05",
+  "Cost": "710",
+  "UpgCost": "8000",
+  "ItemId": "02015"
+ },
+ {
+  "AttackName": "AirStrike-Nuclear_01",
+  "Cost": "300",
+  "UpgCost": "500",
+  "ItemId": "02021"
+ },
+ {
+  "AttackName": "AirStrike-Nuclear_02",
+  "Cost": "400",
+  "UpgCost": "1000",
+  "ItemId": "02022"
+ },
+ {
+  "AttackName": "AirStrike-Nuclear_03",
+  "Cost": "550",
+  "UpgCost": "2000",
+  "ItemId": "02023"
+ },
+ {
+  "AttackName": "AirStrike-Nuclear_04",
+  "Cost": "700",
+  "UpgCost": "4000",
+  "ItemId": "02024"
+ },
+ {
+  "AttackName": "AirStrike-Nuclear_05",
+  "Cost": "900",
+  "UpgCost": "8000",
+  "ItemId": "02025"
+ },
+ {
+  "AttackName": "AirStrike-EMP_01",
+  "Cost": "600",
+  "UpgCost": "500",
+  "ItemId": "02031"
+ },
+ {
+  "AttackName": "AirStrike-EMP_02",
+  "Cost": "800",
+  "UpgCost": "1000",
+  "ItemId": "02032"
+ },
+ {
+  "AttackName": "AirStrike-EMP_03",
+  "Cost": "1100",
+  "UpgCost": "2000",
+  "ItemId": "02033"
+ },
+ {
+  "AttackName": "AirStrike-EMP_04",
+  "Cost": "1500",
+  "UpgCost": "4000",
+  "ItemId": "02034"
+ },
+ {
+  "AttackName": "Crossfire-Missile_01",
+  "Cost": "450",
+  "UpgCost": "500",
+  "ItemId": "02101"
+ },
+ {
+  "AttackName": "Crossfire-Missile_02",
+  "Cost": "500",
+  "UpgCost": "1000",
+  "ItemId": "02102"
+ },
+ {
+  "AttackName": "Crossfire-Missile_03",
+  "Cost": "560",
+  "UpgCost": "1800",
+  "ItemId": "02103"
+ },
+ {
+  "AttackName": "Crossfire-Missile_04",
+  "Cost": "630",
+  "UpgCost": "3000",
+  "ItemId": "02104"
+ },
+ {
+  "AttackName": "Crossfire-Missile_05",
+  "Cost": "710",
+  "UpgCost": "5000",
+  "ItemId": "02105"
+ },
+ {
+  "AttackName": "Crossfire-Missile_06",
+  "Cost": "800",
+  "UpgCost": "8000",
+  "ItemId": "02106"
+ },
+ {
+  "AttackName": "Crossfire-Missile_07",
+  "Cost": "900",
+  "UpgCost": "13000",
+  "ItemId": "02107"
+ },
+ {
+  "AttackName": "Crossfire-Missile_08",
+  "Cost": "1200",
+  "UpgCost": "20000",
+  "ItemId": "02108"
+ }
+]

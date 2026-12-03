@@ -1,0 +1,114 @@
+[
+ {
+  "Key": "NotEnoughCr",
+  "Value": "Cr�씠 遺�議깊빀�땲�떎."
+ },
+ {
+  "Key": "TapToAttackPos",
+  "Value": "怨듦꺽�븷 吏��젏�쓣 �꺆 �븯�떗�떆�삤."
+ },
+ {
+  "Key": "TapToTurretPos",
+  "Value": "�쑀�떅�쓣 �꽕移섑븷 吏��젏�쓣 �꺆�븯�꽭�슂."
+ },
+ {
+  "Key": "NoMoreMach",
+  "Value": "���寃� 洹쇱쿂�뿉 怨듦꺽 媛��뒫�븳 留ㅽ겕媛� �뾾�뒿�땲�떎."
+ },
+ {
+  "Key": "VisitIndiean",
+  "Value": "IndieApps �솃�럹�씠吏�瑜� 諛⑸Ц�븯�뿬|�떎瑜� 寃뚯엫�뱾�쓣 援ш꼍�븯�떆寃좎뒿�땲源�?"
+ },
+ {
+  "Key": "DeleteSlot",
+  "Value": "�뒳濡��쓣 �궘�젣�븯硫� �빐�떦 �뒳濡��쓽 紐⑤뱺|寃뚯엫�뜲�씠�꽣媛� �궘�젣�맗�땲�떎."
+ },
+ {
+  "Key": "NotEmptySlot",
+  "Value": "�뒳濡���� 理쒕�� 5媛쒓퉴吏�|留뚮뱾 �닔 �엳�뒿�땲�떎.|湲곗〈�쓽 �뒳濡��쓣 �젣嫄고븯怨�|�깉濡쒖슫 �뒳濡��쓣 留뚮뱶�떗�떆�삤."
+ },
+ {
+  "Key": "IncorrectName",
+  "Value": "�씠由꾩�� 1~10湲��옄濡� �엯�젰�빐�빞�빀�땲�떎."
+ },
+ {
+  "Key": "KillCount",
+  "Value": "�뙆愿댄븳 �쟻 �쑀�떅"
+ },
+ {
+  "Key": "DeadCount",
+  "Value": "�뙆愿대맂 �븘援� �쑀�떅"
+ },
+ {
+  "Key": "MN_MachineGun",
+  "Value": "癒몄떊嫄�"
+ },
+ {
+  "Key": "MN_HMG",
+  "Value": "�뿤鍮꾨㉧�떊嫄�"
+ },
+ {
+  "Key": "MN_Missile",
+  "Value": "誘몄궗�씪"
+ },
+ {
+  "Key": "MN_HeavyMissile",
+  "Value": "�뿤鍮꾨�몄궗�씪"
+ },
+ {
+  "Key": "MN_ShotGun",
+  "Value": "�꺑嫄�"
+ },
+ {
+  "Key": "MN_PlasmaGun",
+  "Value": "�뵆�씪利덈쭏嫄�"
+ },
+ {
+  "Key": "MN_IonRifle",
+  "Value": "�씠�삩�씪�씠�뵆"
+ },
+ {
+  "Key": "MN_RifleTurret",
+  "Value": "�씪�씠�뵆�꽣�젢"
+ },
+ {
+  "Key": "MN_MissileTurret",
+  "Value": "誘몄궗�씪�꽣�젢"
+ },
+ {
+  "Key": "MN_Vulcan",
+  "Value": "踰뚯빻�룷"
+ },
+ {
+  "Key": "MN_IonCannon",
+  "Value": "�씠�삩�룷"
+ },
+ {
+  "Key": "MN_LaserTurret",
+  "Value": "�젅�씠����룷"
+ },
+ {
+  "Key": "MN_PlasmaCannon",
+  "Value": "�뵆�씪利덈쭏�룷"
+ },
+ {
+  "Key": "MN_Tanker",
+  "Value": "�꺊而�"
+ },
+ {
+  "Key": "Stat_Atk",
+  "Value": "怨듦꺽�젰"
+ },
+ {
+  "Key": "Stat_Rng",
+  "Value": "�궗嫄곕━"
+ },
+ {
+  "Key": "Stat_Def",
+  "Value": "諛⑹뼱�젰"
+ },
+ {
+  "Key": "Stat_Spd",
+  "Value": "湲곕룞�젰"
+ }
+]

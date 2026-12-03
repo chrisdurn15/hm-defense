@@ -1,0 +1,149 @@
+[
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_08",
+  "Rte": "120",
+  "Cnt": "10",
+  "Dly": "3"
+ },
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_09",
+  "Rte": "50",
+  "Cnt": "10",
+  "Dly": "3"
+ },
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_08",
+  "Rte": "70",
+  "Cnt": "10",
+  "Dly": "6"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_16",
+  "Rte": "120",
+  "Cnt": "9",
+  "Dly": "3"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_17",
+  "Rte": "90",
+  "Cnt": "4",
+  "Dly": "2"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_17",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_21",
+  "Rte": "99",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_15",
+  "Rte": "50",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_16",
+  "Rte": "80",
+  "Cnt": "4",
+  "Dly": "2"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_15",
+  "Rte": "70",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_18",
+  "Rte": "10",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_32",
+  "Rte": "99",
+  "Cnt": "1",
+  "Dly": "6"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_17",
+  "Rte": "50",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_16",
+  "Rte": "80",
+  "Cnt": "4",
+  "Dly": "2"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_19",
+  "Rte": "70",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_18",
+  "Rte": "10",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_18",
+  "Rte": "80",
+  "Cnt": "4",
+  "Dly": "5"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_16",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "2"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_17",
+  "Rte": "90",
+  "Cnt": "6",
+  "Dly": "2"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_19",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_26",
+  "Rte": "99",
+  "Cnt": "1",
+  "Dly": "6"
+ }
+]

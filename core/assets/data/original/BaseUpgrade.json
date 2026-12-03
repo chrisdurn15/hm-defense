@@ -1,0 +1,272 @@
+[
+ {
+  "UpgradeName": "BaseCannon_01",
+  "UpgCost": "600",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_02",
+  "UpgCost": "1200",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_03",
+  "UpgCost": "2400",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_04",
+  "UpgCost": "4800",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_05",
+  "UpgCost": "9600",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_06",
+  "UpgCost": "19200",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseCannon_07",
+  "UpgCost": "0",
+  "Param": "-"
+ },
+ {
+  "UpgradeName": "BaseDefense_01",
+  "UpgCost": "600",
+  "Param": "10000"
+ },
+ {
+  "UpgradeName": "BaseDefense_02",
+  "UpgCost": "1200",
+  "Param": "15000"
+ },
+ {
+  "UpgradeName": "BaseDefense_03",
+  "UpgCost": "2400",
+  "Param": "20000"
+ },
+ {
+  "UpgradeName": "BaseDefense_04",
+  "UpgCost": "4800",
+  "Param": "30000"
+ },
+ {
+  "UpgradeName": "BaseDefense_05",
+  "UpgCost": "9600",
+  "Param": "50000"
+ },
+ {
+  "UpgradeName": "BaseDefense_06",
+  "UpgCost": "19200",
+  "Param": "70000"
+ },
+ {
+  "UpgradeName": "BaseDefense_07",
+  "UpgCost": "0",
+  "Param": "100000"
+ },
+ {
+  "UpgradeName": "BuildTime_01",
+  "UpgCost": "700",
+  "Param": "1"
+ },
+ {
+  "UpgradeName": "BuildTime_02",
+  "UpgCost": "1400",
+  "Param": "0.96"
+ },
+ {
+  "UpgradeName": "BuildTime_03",
+  "UpgCost": "2800",
+  "Param": "0.92"
+ },
+ {
+  "UpgradeName": "BuildTime_04",
+  "UpgCost": "5600",
+  "Param": "0.88"
+ },
+ {
+  "UpgradeName": "BuildTime_05",
+  "UpgCost": "11200",
+  "Param": "0.84"
+ },
+ {
+  "UpgradeName": "BuildTime_06",
+  "UpgCost": "22400",
+  "Param": "0.8"
+ },
+ {
+  "UpgradeName": "BuildTime_07",
+  "UpgCost": "44800",
+  "Param": "0.76"
+ },
+ {
+  "UpgradeName": "BuildTime_08",
+  "UpgCost": "89600",
+  "Param": "0.72"
+ },
+ {
+  "UpgradeName": "BuildTime_09",
+  "UpgCost": "179200",
+  "Param": "0.68"
+ },
+ {
+  "UpgradeName": "BuildTime_10",
+  "UpgCost": "0",
+  "Param": "0.64"
+ },
+ {
+  "UpgradeName": "CrResearch_01",
+  "UpgCost": "500",
+  "Param": "1"
+ },
+ {
+  "UpgradeName": "CrResearch_02",
+  "UpgCost": "1000",
+  "Param": "1.2"
+ },
+ {
+  "UpgradeName": "CrResearch_03",
+  "UpgCost": "2000",
+  "Param": "1.4"
+ },
+ {
+  "UpgradeName": "CrResearch_04",
+  "UpgCost": "4000",
+  "Param": "1.6"
+ },
+ {
+  "UpgradeName": "CrResearch_05",
+  "UpgCost": "8000",
+  "Param": "1.8"
+ },
+ {
+  "UpgradeName": "CrResearch_06",
+  "UpgCost": "16000",
+  "Param": "2.0"
+ },
+ {
+  "UpgradeName": "CrResearch_07",
+  "UpgCost": "32000",
+  "Param": "2.2"
+ },
+ {
+  "UpgradeName": "CrResearch_08",
+  "UpgCost": "64000",
+  "Param": "2.4"
+ },
+ {
+  "UpgradeName": "CrResearch_09",
+  "UpgCost": "128000",
+  "Param": "2.7"
+ },
+ {
+  "UpgradeName": "CrResearch_10",
+  "UpgCost": "0",
+  "Param": "3.0"
+ },
+ {
+  "UpgradeName": "CellResearch_01",
+  "UpgCost": "800",
+  "Param": "1"
+ },
+ {
+  "UpgradeName": "CellResearch_02",
+  "UpgCost": "1600",
+  "Param": "1.1"
+ },
+ {
+  "UpgradeName": "CellResearch_03",
+  "UpgCost": "3200",
+  "Param": "1.2"
+ },
+ {
+  "UpgradeName": "CellResearch_04",
+  "UpgCost": "6400",
+  "Param": "1.3"
+ },
+ {
+  "UpgradeName": "CellResearch_05",
+  "UpgCost": "12800",
+  "Param": "1.4"
+ },
+ {
+  "UpgradeName": "CellResearch_06",
+  "UpgCost": "25600",
+  "Param": "1.5"
+ },
+ {
+  "UpgradeName": "CellResearch_07",
+  "UpgCost": "51200",
+  "Param": "1.6"
+ },
+ {
+  "UpgradeName": "CellResearch_08",
+  "UpgCost": "102400",
+  "Param": "1.8"
+ },
+ {
+  "UpgradeName": "CellResearch_09",
+  "UpgCost": "204800",
+  "Param": "2.0"
+ },
+ {
+  "UpgradeName": "CellResearch_10",
+  "UpgCost": "0",
+  "Param": "2.2"
+ },
+ {
+  "UpgradeName": "CellStorage_01",
+  "UpgCost": "700",
+  "Param": "500"
+ },
+ {
+  "UpgradeName": "CellStorage_02",
+  "UpgCost": "1400",
+  "Param": "700"
+ },
+ {
+  "UpgradeName": "CellStorage_03",
+  "UpgCost": "2800",
+  "Param": "1000"
+ },
+ {
+  "UpgradeName": "CellStorage_04",
+  "UpgCost": "5600",
+  "Param": "1400"
+ },
+ {
+  "UpgradeName": "CellStorage_05",
+  "UpgCost": "11200",
+  "Param": "1800"
+ },
+ {
+  "UpgradeName": "CellStorage_06",
+  "UpgCost": "22400",
+  "Param": "2300"
+ },
+ {
+  "UpgradeName": "CellStorage_07",
+  "UpgCost": "44800",
+  "Param": "2900"
+ },
+ {
+  "UpgradeName": "CellStorage_08",
+  "UpgCost": "89600",
+  "Param": "3400"
+ },
+ {
+  "UpgradeName": "CellStorage_09",
+  "UpgCost": "179200",
+  "Param": "4000"
+ },
+ {
+  "UpgradeName": "CellStorage_10",
+  "UpgCost": "0",
+  "Param": "4700"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "MachName": "Tanker",
+  "Rate": "100000"
+ },
+ {
+  "MachName": "ShotGun",
+  "Rate": "100000"
+ },
+ {
+  "MachName": "MissileTurret",
+  "Rate": "100000"
+ },
+ {
+  "MachName": "HMG",
+  "Rate": "20000"
+ },
+ {
+  "MachName": "Vulcan",
+  "Rate": "5000"
+ },
+ {
+  "MachName": "PlasmaGun",
+  "Rate": "500"
+ },
+ {
+  "MachName": "PlasmaCannon",
+  "Rate": "500"
+ },
+ {
+  "MachName": "IonRifle",
+  "Rate": "100"
+ },
+ {
+  "MachName": "IonCannon",
+  "Rate": "100"
+ }
+]

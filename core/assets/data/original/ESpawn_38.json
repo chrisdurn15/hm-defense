@@ -1,0 +1,149 @@
+[
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_13",
+  "Rte": "70",
+  "Cnt": "8",
+  "Dly": "3"
+ },
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_15",
+  "Rte": "50",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "1",
+  "MachName": "E_Tank_18",
+  "Rte": "30",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_14",
+  "Rte": "120",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_13",
+  "Rte": "90",
+  "Cnt": "4",
+  "Dly": "3"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_17",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ },
+ {
+  "Dif": "2",
+  "MachName": "E_Tank_28",
+  "Rte": "99",
+  "Cnt": "1",
+  "Dly": "6"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_14",
+  "Rte": "120",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_15",
+  "Rte": "90",
+  "Cnt": "4",
+  "Dly": "3"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_17",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ },
+ {
+  "Dif": "3",
+  "MachName": "E_Tank_21",
+  "Rte": "5",
+  "Cnt": "1",
+  "Dly": "6"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_12",
+  "Rte": "50",
+  "Cnt": "9",
+  "Dly": "3"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_12",
+  "Rte": "80",
+  "Cnt": "4",
+  "Dly": "3"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_14",
+  "Rte": "70",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_18",
+  "Rte": "10",
+  "Cnt": "2",
+  "Dly": "6"
+ },
+ {
+  "Dif": "4",
+  "MachName": "E_Tank_22",
+  "Rte": "99",
+  "Cnt": "1",
+  "Dly": "6"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_15",
+  "Rte": "50",
+  "Cnt": "2",
+  "Dly": "5"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_13",
+  "Rte": "80",
+  "Cnt": "4",
+  "Dly": "3"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_13",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_13",
+  "Rte": "90",
+  "Cnt": "6",
+  "Dly": "3"
+ },
+ {
+  "Dif": "5",
+  "MachName": "E_Tank_19",
+  "Rte": "10",
+  "Cnt": "4",
+  "Dly": "6"
+ }
+]

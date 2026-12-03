@@ -1,0 +1,402 @@
+[
+ {
+  "MachName": "RifleTurret_01",
+  "Cost": "200",
+  "UpgCost": "200",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Gun_01"
+ },
+ {
+  "MachName": "RifleTurret_02",
+  "Cost": "220",
+  "UpgCost": "500",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Gun_02"
+ },
+ {
+  "MachName": "RifleTurret_03",
+  "Cost": "240",
+  "UpgCost": "1000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Gun_03"
+ },
+ {
+  "MachName": "RifleTurret_04",
+  "Cost": "270",
+  "UpgCost": "2000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Gun_04"
+ },
+ {
+  "MachName": "RifleTurret_05",
+  "Cost": "300",
+  "UpgCost": "0",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P03",
+  "Turret": "Tur_Gun_05"
+ },
+ {
+  "MachName": "MissileTurret_01",
+  "Cost": "300",
+  "UpgCost": "300",
+  "Bld": "15",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Msl_01"
+ },
+ {
+  "MachName": "MissileTurret_02",
+  "Cost": "320",
+  "UpgCost": "700",
+  "Bld": "15",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Msl_02"
+ },
+ {
+  "MachName": "MissileTurret_03",
+  "Cost": "340",
+  "UpgCost": "1500",
+  "Bld": "15",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Msl_03"
+ },
+ {
+  "MachName": "MissileTurret_04",
+  "Cost": "370",
+  "UpgCost": "3000",
+  "Bld": "15",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Msl_04"
+ },
+ {
+  "MachName": "MissileTurret_05",
+  "Cost": "400",
+  "UpgCost": "0",
+  "Bld": "15",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Msl_05"
+ },
+ {
+  "MachName": "Vulcan_01",
+  "Cost": "600",
+  "UpgCost": "1000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_MG_01"
+ },
+ {
+  "MachName": "Vulcan_02",
+  "Cost": "700",
+  "UpgCost": "2000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_MG_02"
+ },
+ {
+  "MachName": "Vulcan_03",
+  "Cost": "800",
+  "UpgCost": "4000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_MG_03"
+ },
+ {
+  "MachName": "Vulcan_04",
+  "Cost": "900",
+  "UpgCost": "8000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_MG_04"
+ },
+ {
+  "MachName": "Vulcan_05",
+  "Cost": "1000",
+  "UpgCost": "0",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P03",
+  "Turret": "Tur_MG_05"
+ },
+ {
+  "MachName": "IonCannon_01",
+  "Cost": "800",
+  "UpgCost": "3000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Ion_01"
+ },
+ {
+  "MachName": "IonCannon_02",
+  "Cost": "1000",
+  "UpgCost": "6000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Ion_02"
+ },
+ {
+  "MachName": "IonCannon_03",
+  "Cost": "1200",
+  "UpgCost": "12000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Ion_03"
+ },
+ {
+  "MachName": "IonCannon_04",
+  "Cost": "1500",
+  "UpgCost": "24000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Ion_04"
+ },
+ {
+  "MachName": "IonCannon_05",
+  "Cost": "1800",
+  "UpgCost": "0",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P03",
+  "Turret": "Tur_Ion_05"
+ },
+ {
+  "MachName": "LaserTurret_01",
+  "Cost": "200",
+  "UpgCost": "200",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Lsr_01"
+ },
+ {
+  "MachName": "LaserTurret_02",
+  "Cost": "200",
+  "UpgCost": "500",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Lsr_02"
+ },
+ {
+  "MachName": "LaserTurret_03",
+  "Cost": "200",
+  "UpgCost": "1000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Lsr_03"
+ },
+ {
+  "MachName": "LaserTurret_04",
+  "Cost": "200",
+  "UpgCost": "2000",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Lsr_04"
+ },
+ {
+  "MachName": "LaserTurret_05",
+  "Cost": "200",
+  "UpgCost": "0",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P03",
+  "Turret": "Tur_Lsr_05"
+ },
+ {
+  "MachName": "PlasmaCannon_01",
+  "Cost": "400",
+  "UpgCost": "1600",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Pla_01"
+ },
+ {
+  "MachName": "PlasmaCannon_02",
+  "Cost": "430",
+  "UpgCost": "3200",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P01",
+  "Turret": "Tur_Pla_02"
+ },
+ {
+  "MachName": "PlasmaCannon_03",
+  "Cost": "470",
+  "UpgCost": "6400",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Pla_03"
+ },
+ {
+  "MachName": "PlasmaCannon_04",
+  "Cost": "520",
+  "UpgCost": "12800",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P02",
+  "Turret": "Tur_Pla_04"
+ },
+ {
+  "MachName": "PlasmaCannon_05",
+  "Cost": "580",
+  "UpgCost": "0",
+  "Bld": "12",
+  "Mul": "1",
+  "Type": "UNIT",
+  "Bot": "Bot_P03",
+  "Turret": "Tur_Pla_05"
+ },
+ {
+  "MachName": "Tanker_01",
+  "Cost": "200",
+  "UpgCost": "250",
+  "Bld": "6",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_01"
+ },
+ {
+  "MachName": "Tanker_02",
+  "Cost": "220",
+  "UpgCost": "500",
+  "Bld": "5.5",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_02"
+ },
+ {
+  "MachName": "Tanker_03",
+  "Cost": "240",
+  "UpgCost": "1000",
+  "Bld": "5",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_03"
+ },
+ {
+  "MachName": "Tanker_04",
+  "Cost": "280",
+  "UpgCost": "2000",
+  "Bld": "4.5",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_04"
+ },
+ {
+  "MachName": "Tanker_05",
+  "Cost": "330",
+  "UpgCost": "3000",
+  "Bld": "4",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_05"
+ },
+ {
+  "MachName": "Tanker_06",
+  "Cost": "380",
+  "UpgCost": "4000",
+  "Bld": "3.5",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_06"
+ },
+ {
+  "MachName": "Tanker_07",
+  "Cost": "430",
+  "UpgCost": "5000",
+  "Bld": "3",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_07"
+ },
+ {
+  "MachName": "Tanker_08",
+  "Cost": "490",
+  "UpgCost": "6500",
+  "Bld": "2.5",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_08"
+ },
+ {
+  "MachName": "Tanker_09",
+  "Cost": "550",
+  "UpgCost": "8000",
+  "Bld": "2",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_09"
+ },
+ {
+  "MachName": "Tanker_10",
+  "Cost": "640",
+  "UpgCost": "0",
+  "Bld": "2",
+  "Mul": "1",
+  "Type": "MACH",
+  "Bot": "-",
+  "Turret": "Tanker_10"
+ }
+]

@@ -1,0 +1,114 @@
+[
+ {
+  "Key": "NotEnoughCr",
+  "Value": "Not enough Cr."
+ },
+ {
+  "Key": "TapToAttackPos",
+  "Value": "Tap to attack."
+ },
+ {
+  "Key": "TapToTurretPos",
+  "Value": "Tap to build."
+ },
+ {
+  "Key": "NoMoreMach",
+  "Value": "Not enough Mach."
+ },
+ {
+  "Key": "VisitIndiean",
+  "Value": "Visit IndieApps.kr to check out more games."
+ },
+ {
+  "Key": "DeleteSlot",
+  "Value": "Deleting the slot will permanently destroy all game data in it."
+ },
+ {
+  "Key": "NotEmptySlot",
+  "Value": "Not enough empty slot."
+ },
+ {
+  "Key": "IncorrectName",
+  "Value": "Enter your name in 10 or less letters."
+ },
+ {
+  "Key": "KillCount",
+  "Value": "Kill count"
+ },
+ {
+  "Key": "DeadCount",
+  "Value": "Dead count"
+ },
+ {
+  "Key": "MN_MachineGun",
+  "Value": "MachineGun"
+ },
+ {
+  "Key": "MN_HMG",
+  "Value": "HMG"
+ },
+ {
+  "Key": "MN_Missile",
+  "Value": "Missile"
+ },
+ {
+  "Key": "MN_HeavyMissile",
+  "Value": "HeavyMissile"
+ },
+ {
+  "Key": "MN_ShotGun",
+  "Value": "ShotGun"
+ },
+ {
+  "Key": "MN_PlasmaGun",
+  "Value": "PlasmaGun"
+ },
+ {
+  "Key": "MN_IonRifle",
+  "Value": "IonRifle"
+ },
+ {
+  "Key": "MN_RifleTurret",
+  "Value": "RifleTurret"
+ },
+ {
+  "Key": "MN_MissileTurret",
+  "Value": "MissileTurret"
+ },
+ {
+  "Key": "MN_Vulcan",
+  "Value": "Vulcan"
+ },
+ {
+  "Key": "MN_IonCannon",
+  "Value": "IonCannon"
+ },
+ {
+  "Key": "MN_LaserTurret",
+  "Value": "LaserTurret"
+ },
+ {
+  "Key": "MN_PlasmaCannon",
+  "Value": "PlasmaCannon"
+ },
+ {
+  "Key": "MN_Tanker",
+  "Value": "Tanker"
+ },
+ {
+  "Key": "Stat_Atk",
+  "Value": "ATK."
+ },
+ {
+  "Key": "Stat_Rng",
+  "Value": "Range"
+ },
+ {
+  "Key": "Stat_Def",
+  "Value": "DEF."
+ },
+ {
+  "Key": "Stat_Spd",
+  "Value": "SPD."
+ }
+]
