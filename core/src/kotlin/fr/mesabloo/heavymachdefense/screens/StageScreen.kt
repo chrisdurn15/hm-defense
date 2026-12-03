@@ -2,6 +2,7 @@ package fr.mesabloo.heavymachdefense.screens
 
 import aurelienribon.tweenengine.TweenManager
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
@@ -17,6 +18,7 @@ import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
 import fr.mesabloo.heavymachdefense.timers.cellMiningTimer
 import fr.mesabloo.heavymachdefense.ui.stage.*
 import fr.mesabloo.heavymachdefense.ui.stage.buttons.*
+import fr.mesabloo.heavymachdefense.ui.stage.dialog.StageResult
 import fr.mesabloo.heavymachdefense.ui.stage.dialog.SystemMenu
 import fr.mesabloo.heavymachdefense.ui.stage.game.AllyBase
 import fr.mesabloo.heavymachdefense.ui.stage.slots.MachineBuildSlot
@@ -30,6 +32,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import ktx.actors.alpha
 import ktx.actors.setScrollFocus
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.properties.Delegates
 
@@ -46,6 +49,13 @@ class StageScreen(
         const val SLOT_MENU_WIDTH = 128f
         const val SLOT_MENU_HEIGHT = 710f
         const val LIFE_SCALE = 1000L
+
+        // From the original game's stage clear code (-[DlgSummary initWithClear:], onClearStage):
+        /** The stage clear bonus is this many Cr per stage number. */
+        const val CLEAR_BONUS_PER_STAGE = 25L
+
+        /** Chance (out of 40) of winning a new machine when clearing a stage for the first time. */
+        const val NEW_MACHINE_CHANCE = 10
     }
 
     private lateinit var buildQueue: BuildQueue
@@ -68,6 +78,7 @@ class StageScreen(
     private var enemyLife: Long = LIFE_SCALE
 
     private lateinit var battle: Battle
+    private var resultShown = false
 
     private val menuTweenManager = TweenManager()
 
@@ -331,6 +342,7 @@ class StageScreen(
             this.allyBaseHp().toFloat(),
             this.allyBaseWeapon()
         )
+        this.battle.onEnemyKilled = { enemy -> this.giveKillRewards(enemy) }
 
         this.background.addActor(Radar(scrollpane).also {
             it.setPosition(22f, 698f)
@@ -365,11 +377,80 @@ class StageScreen(
                 this.battle.allyBase.changeMaxHp(this.allyBaseHp().toFloat())
                 this.battle.allyBase.changeWeapon(this.allyBaseWeapon())
                 this.battle.update(delta)
+
+                this.battle.outcome?.let { outcome ->
+                    if (!this.resultShown) {
+                        this.resultShown = true
+                        this.showResult(outcome)
+                    }
+                }
             }
 
             this.playerLife = (this.battle.allyBase.hp.coerceAtLeast(0f) / this.battle.allyBase.maxHp * LIFE_SCALE).toLong()
             this.enemyLife = (this.battle.enemyBase.hp.coerceAtLeast(0f) / this.battle.enemyBase.maxHp * LIFE_SCALE).toLong()
         }
+    }
+
+    /**
+     * Each destroyed enemy has a chance (its `coinChance`, in %) of giving both cells and Cr, worth its
+     * `coin` value, raised by the cell and Cr research upgrades.
+     * (The original also adds some randomness to the amount, not decoded yet.)
+     */
+    private fun giveKillRewards(enemy: EnemyStats) {
+        if (MathUtils.random(99) >= enemy.coinChance) return
+
+        this.currentCells = min(this.maxCells, this.currentCells + (enemy.coin * this.cellResearchMultiplier).toLong())
+        this.save.credits += (enemy.coin * this.crResearchMultiplier).toLong()
+    }
+
+    private fun showResult(outcome: Battle.Outcome) {
+        val seconds = this.battle.playTime.toInt()
+        val lines = mutableListOf(
+            "Kill Count : ${this.battle.killCount}",
+            "Dead Count : ${this.battle.deadCount}",
+            "Play Time : ${seconds / 60}' ${(seconds % 60).toString().padStart(2, '0')}\"",
+        )
+
+        val title = if (outcome == Battle.Outcome.WON) {
+            val bonus = CLEAR_BONUS_PER_STAGE * this.level
+            this.save.credits += bonus
+            lines.add("Stage Clear Bonus! $bonus cr")
+
+            val firstClear = this.level > this.save.lastStageCompleted
+            if (firstClear) {
+                this.save.lastStageCompleted = this.level
+
+                if (MathUtils.random(39) < NEW_MACHINE_CHANCE) {
+                    this.pickNewMachine()?.let { kind ->
+                        this.save.buildSlots.add(MachineSlot(kind))
+                        lines.add("You've got a new Mach: ${kind.machineName}!")
+                    }
+                }
+            }
+
+            "Stage Clear"
+        } else {
+            "Stage Failed"
+        }
+
+        StageResult(this, title, lines).also {
+            it.zIndex = 500000000
+            it.show(this.ui)
+        }
+    }
+
+    /** Picks a machine the player does not have yet, weighted by the original's chances (MachRegen). */
+    private fun pickNewMachine(): MachineKind? {
+        val owned = this.save.buildSlots.filterIsInstance<MachineSlot>().map { it.kind }.toSet()
+        val candidates = combatData.newMachines.filterKeys { it !in owned }.filterValues { it > 0f }
+        if (candidates.isEmpty()) return null
+
+        var roll = MathUtils.random(candidates.values.sum())
+        for ((kind, weight) in candidates) {
+            roll -= weight
+            if (roll <= 0f) return kind
+        }
+        return candidates.keys.last()
     }
 
     private fun allyBaseHp(): Int =

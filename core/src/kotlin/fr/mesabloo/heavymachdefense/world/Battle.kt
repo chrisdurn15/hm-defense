@@ -36,7 +36,10 @@ import kotlin.math.sin
  * Behaviour decided for now (the original's own rules are not decoded yet):
  * - every unit goes for the closest enemy it can find (enemy base included), and stops as soon as
  *   that target is within range of its weapon, then fires;
- * - the ally base's cannons aim at the closest enemy, and fire when it is within range.
+ * - the tanker has no weapon: it stops just in front of the closest ally, to take hits for it;
+ * - the ally base's cannons aim at the closest enemy, and fire when it is within range;
+ * - explosive weapons (those with a splash range) damage every enemy around the impact point;
+ * - the spawn tier goes up once enough time has passed AND enough troops have been built.
  */
 
 enum class Team { ALLY, ENEMY }
@@ -69,11 +72,14 @@ private object BattleConstants {
     /** Spawn entries without a delay in the original tables would spawn every frame; wait at least this long. */
     const val MIN_SPAWN_DELAY = 1f
 
-    /**
-     * PLACEHOLDER: the spawn tier used for the whole stage.
-     * The original raises the tier during a stage, but how it decides when is not known yet.
-     */
-    const val PLACEHOLDER_SPAWN_TIER = 1
+    // Spawn tier: tier N + 1 is reached once N * TIER_SECONDS seconds have passed AND N * TIER_TROOPS
+    // troops have been built. (The original computes the tier differently; its formula is not decoded yet.)
+    const val TIER_SECONDS = 60f
+    const val TIER_TROOPS = 5
+    const val MAX_TIER = 5
+
+    /** Space the tanker leaves between itself and the ally it protects, in pixels. */
+    const val TANKER_GAP = 8f
 
     // Walk cycle, from the original game (-[GobHvMach setStepSize:] and processMove_Bipod):
     /** Each 1/60th of a second, the moving foot covers this fraction of what is left of its step. */
@@ -233,7 +239,10 @@ class WalkingMachine(kind: MachineKind, level: Int, private val stats: MachineSt
     }
 }
 
-/** A machine built by the player that drives (the tanker, which has no weapon). */
+/**
+ * A machine built by the player that drives and has no weapon (the tanker): it parks just in front of
+ * the closest ally (towards the enemy base) to take the hits meant for it.
+ */
 class DrivingMachine(kind: MachineKind, level: Int, private val stats: MachineStats, x: Float, y: Float) :
     Combatant(Team.ALLY, x, y, stats.hp.toFloat(), stats.size) {
     override val actor = Machine(kind, level).also {
@@ -243,21 +252,27 @@ class DrivingMachine(kind: MachineKind, level: Int, private val stats: MachineSt
     }
 
     override fun update(delta: Float, battle: Battle) {
-        val target = battle.closestTarget(this) ?: return
-        val angle = this.angleTo(target)
-        this.actor.rotation = angle
+        val ally = battle.closestAllyToProtect(this)
 
-        val distance = this.reachTo(target) - this.radius - BattleConstants.CONTACT_DISTANCE
-        if (distance > 0f) {
+        val goalX = ally.x
+        val goalY = ally.y + ally.radius + this.radius + BattleConstants.TANKER_GAP
+        val dx = goalX - this.x
+        val dy = goalY - this.y
+        val distance = hypot(dx, dy)
+
+        if (distance > BattleConstants.CONTACT_DISTANCE) {
             val step = min(distance, this.stats.speed * delta)
-            this.x += cos(angle * MathUtils.degreesToRadians) * step
-            this.y += sin(angle * MathUtils.degreesToRadians) * step
+            this.x += dx / distance * step
+            this.y += dy / distance * step
+            this.actor.rotation = atan2(dy, dx) * MathUtils.radiansToDegrees
+        } else {
+            this.actor.rotation = 90f
         }
     }
 }
 
 /** An enemy tank: a body and a turret that turns towards its target. */
-class EnemyTank(private val stats: EnemyStats, x: Float, y: Float) :
+class EnemyTank(val stats: EnemyStats, x: Float, y: Float) :
     Combatant(Team.ENEMY, x, y, stats.hp.toFloat(), stats.radius) {
     private val turret: Image?
 
@@ -367,10 +382,12 @@ class EnemyBaseCombatant(override val actor: EnemyBase, maxHp: Float) :
 }
 
 private class Bullet(
+    val team: Team,
     val target: Combatant,
     var x: Float,
     var y: Float,
     val damage: Float,
+    val splashRange: Float,
     region: TextureRegion,
 ) {
     val actor = Image(region).also {
@@ -381,23 +398,26 @@ private class Bullet(
     var done = false
         private set
 
-    fun update(delta: Float) {
+    /** Moves the bullet; returns `true` on the frame it hits. */
+    fun update(delta: Float): Boolean {
         val dx = this.target.x - this.x
         val dy = this.target.y - this.y
         val distance = hypot(dx, dy)
         val step = BattleConstants.PLACEHOLDER_BULLET_SPEED * delta
 
         if (distance <= step || distance <= this.target.radius / 2f) {
-            if (this.target.alive) this.target.hp -= this.damage
+            this.x = this.target.x
+            this.y = this.target.y
             this.done = true
             this.actor.remove()
-            return
+            return true
         }
 
         this.x += dx / distance * step
         this.y += dy / distance * step
         this.actor.rotation = atan2(dy, dx) * MathUtils.radiansToDegrees
         this.actor.setPosition(this.x - this.actor.width / 2f, this.y - this.actor.height / 2f)
+        return false
     }
 }
 
@@ -407,14 +427,13 @@ private class Bullet(
  * `delay` seconds later.
  */
 private class SpawnDirector(private val entries: List<SpawnEntry>) {
-    var tier = BattleConstants.PLACEHOLDER_SPAWN_TIER
     private var timer = 0f
 
-    fun update(delta: Float, battle: Battle) {
+    fun update(delta: Float, battle: Battle, tier: Int) {
         this.timer -= delta
         if (this.timer > 0f) return
 
-        val pool = this.entries.filter { it.tier == this.tier && it.weight > 0f && it.enemy in combatData.enemies }
+        val pool = this.entries.filter { it.tier == tier && it.weight > 0f && it.enemy in combatData.enemies }
         if (pool.isEmpty()) {
             this.timer = BattleConstants.MIN_SPAWN_DELAY
             return
@@ -444,6 +463,29 @@ class Battle(
     var outcome: Outcome? = null
         private set
 
+    /** Seconds of battle so far (pauses not included). */
+    var playTime = 0f
+        private set
+    var troopsBuilt = 0
+        private set
+    var killCount = 0
+        private set
+    var deadCount = 0
+        private set
+
+    /** Called with each enemy destroyed, to give its rewards. */
+    var onEnemyKilled: ((EnemyStats) -> Unit)? = null
+
+    val tier: Int
+        get() {
+            var tier = 1
+            while (tier < BattleConstants.MAX_TIER
+                && this.playTime >= tier * BattleConstants.TIER_SECONDS
+                && this.troopsBuilt >= tier * BattleConstants.TIER_TROOPS
+            ) tier += 1
+            return tier
+        }
+
     private val combatants = mutableListOf<Combatant>(this.allyBase, this.enemyBase)
     private val newcomers = mutableListOf<Combatant>()
     private val bullets = mutableListOf<Bullet>()
@@ -456,7 +498,19 @@ class Battle(
             .filter { it.team != from.team && it.alive }
             .minByOrNull { from.distanceTo(it) }
 
+    /**
+     * The ally a tanker should protect: the closest living ally that is neither a tanker nor a base,
+     * or the ally base when there is none.
+     */
+    fun closestAllyToProtect(from: Combatant): Combatant =
+        this.combatants
+            .filter { it.team == from.team && it.alive && !it.isBase && it !is DrivingMachine }
+            .minByOrNull { from.distanceTo(it) }
+            ?: this.allyBase
+
     fun spawnMachine(kind: MachineKind, level: Int) {
+        this.troopsBuilt += 1
+
         val stats = combatData.machine(kind, level)
         val x = 256f + BattleConstants.MACHINE_SPAWN_LANES[this.nextLane]
         this.nextLane = (this.nextLane + 1) % BattleConstants.MACHINE_SPAWN_LANES.size
@@ -483,7 +537,7 @@ class Battle(
     fun fire(from: Combatant, target: Combatant, weapon: WeaponStats, fromX: Float, fromY: Float) {
         val atlas = if (from.team == Team.ALLY) StageAssetsManager.ALLY_BULLETS else StageAssetsManager.ENEMY_BULLETS
         val region = stageAssetsManager.regionOrNull(atlas, "01") ?: return
-        val bullet = Bullet(target, fromX, fromY, weapon.damage, region)
+        val bullet = Bullet(from.team, target, fromX, fromY, weapon.damage, weapon.splashRange, region)
         this.bullets.add(bullet)
         this.terrain.addActor(bullet.actor)
     }
@@ -494,10 +548,27 @@ class Battle(
         this.terrain.addActor(combatant.actor)
     }
 
+    private fun hit(bullet: Bullet) {
+        if (bullet.splashRange <= 0f) {
+            if (bullet.target.alive) bullet.target.hp -= bullet.damage
+            return
+        }
+
+        // explosions hurt every enemy whose edge is within the splash range of the impact point
+        for (combatant in this.combatants) {
+            if (combatant.team != bullet.team && combatant.alive
+                && hypot(combatant.x - bullet.x, combatant.y - bullet.y) - combatant.radius <= bullet.splashRange
+            ) {
+                combatant.hp -= bullet.damage
+            }
+        }
+    }
+
     fun update(delta: Float) {
         if (this.outcome != null) return
 
-        this.spawner.update(delta, this)
+        this.playTime += delta
+        this.spawner.update(delta, this, this.tier)
 
         this.combatants.addAll(this.newcomers)
         this.newcomers.clear()
@@ -509,12 +580,22 @@ class Battle(
             }
         }
 
-        this.bullets.forEach { it.update(delta) }
+        for (bullet in this.bullets) {
+            if (bullet.update(delta)) this.hit(bullet)
+        }
         this.bullets.removeAll { it.done }
 
         // remove the dead (bases stay, to end the battle)
         val dead = this.combatants.filter { !it.alive && !it.isBase }
-        dead.forEach { it.actor.remove() }
+        for (combatant in dead) {
+            combatant.actor.remove()
+            if (combatant is EnemyTank) {
+                this.killCount += 1
+                this.onEnemyKilled?.invoke(combatant.stats)
+            } else if (combatant.team == Team.ALLY) {
+                this.deadCount += 1
+            }
+        }
         this.combatants.removeAll(dead)
 
         if (!this.enemyBase.alive) {

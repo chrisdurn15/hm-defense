@@ -14742,5 +14742,12 @@
    }
   ],
   "enemyHp": 2000
+ },
+ "newMachines": {
+  "TANKER": 100000,
+  "SHOTGUN": 100000,
+  "HMG": 20000,
+  "PLASMA": 500,
+  "ION": 100
  }
 }

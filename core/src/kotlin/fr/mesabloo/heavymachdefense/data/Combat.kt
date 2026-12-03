@@ -88,6 +88,8 @@ data class CombatData(
     /** Spawn entries for each stage number. */
     val spawns: Map<String, List<SpawnEntry>>,
     val bases: BaseStats,
+    /** Machines that can be won by clearing a stage for the first time, with their relative chances. */
+    val newMachines: Map<MachineKind, Float> = mapOf(),
 ) {
     fun machine(kind: MachineKind, level: Int): MachineStats =
         this.machines.getValue(kind)[level.coerceIn(1, 10) - 1]

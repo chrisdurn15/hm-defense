@@ -169,7 +169,23 @@ def main(tables_dir, mcb_path, out_dir):
         "enemyHp": num(mach_list["E_Base"]["HP"]),
     }
 
-    combat = {"machines": machines, "enemies": enemies, "spawns": spawns, "bases": bases}
+    # --- machines that can be won by clearing a stage, with their relative chances (MachRegen);
+    # turrets in that table are left out, since the remake cannot build turrets yet
+    regen_names = {prefix: kind for kind, prefix in MACHINE_PREFIXES.items()}
+    regen_names["Tanker"] = "TANKER"
+    new_machines = {
+        regen_names[r["MachName"]]: num(r["Rate"])
+        for r in tables["MachRegen"]
+        if r["MachName"] in regen_names
+    }
+
+    combat = {
+        "machines": machines,
+        "enemies": enemies,
+        "spawns": spawns,
+        "bases": bases,
+        "newMachines": new_machines,
+    }
     with open(os.path.join(out_dir, "combat.json"), "w", encoding="utf-8") as f:
         json.dump(combat, f, indent=1)
 
