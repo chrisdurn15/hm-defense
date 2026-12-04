@@ -53,7 +53,8 @@ class OWorld(
     val strikes = mutableListOf<OAirStrike>()
     private val spawners = mutableListOf<OSpawner>()
     val particles = List(PARTICLES) { OParticle(this) }
-    private val walls = mutableListOf<OColVector>()
+    // -[GobWorld addColVector:] registers each edge in a 4 x 16 collision grid.
+    private val collisionGrid = List(16) { List(4) { mutableListOf<OColVector>() } }
 
     lateinit var playerBase: OPlayerMach
         private set
@@ -171,17 +172,46 @@ class OWorld(
             val b = points[(i + 1) % points.size]
             val edge = OColVector(Vec(a[0], a[1]), Vec(b[0], b[1]))
             edge.setPrev(prev)
-            this.walls.add(edge)
+            this.registerWall(edge)
             prev = edge
         }
     }
 
-    /** -[GobWorld getColListFromPos:]: the map is a 4 x 16 grid of 128-pixel cells; outside it, no walls. */
+    /**
+     * -[GobWorld addColVector:] (v1.0.3, Thumb 0x18780).
+     * At the original 1x world scale each cell is 128 pixels wide. Register
+     * an edge if either endpoint is in the cell expanded by 64 pixels on
+     * each side, or if its collision test hits any of the four interior
+     * sample points (32 or 96 pixels along each axis), with radius 128.
+     * Preserve the original edge insertion order in every cell.
+     */
+    private fun registerWall(edge: OColVector) {
+        val endX = edge.origin.x + edge.dir.x * edge.length
+        val endY = edge.origin.y + edge.dir.y * edge.length
+        for (cx in 0..3) {
+            for (cy in 0..15) {
+                val x = cx * 128f - MAP_HALF_LEN * 0.25f
+                val y = cy * 128f - MAP_HALF_LEN
+                fun contains(px: Float, py: Float): Boolean =
+                    px >= x - 64f && px <= x + 192f &&
+                    py >= y - 64f && py <= y + 192f
+                val overlaps = contains(edge.origin.x, edge.origin.y) ||
+                    contains(endX, endY) ||
+                    edge.checkCollide(Vec(x + 32f, y + 32f), 128f) != 0f ||
+                    edge.checkCollide(Vec(x + 96f, y + 32f), 128f) != 0f ||
+                    edge.checkCollide(Vec(x + 96f, y + 96f), 128f) != 0f ||
+                    edge.checkCollide(Vec(x + 96f, y + 32f), 128f) != 0f
+                if (overlaps) this.collisionGrid[cy][cx].add(edge)
+            }
+        }
+    }
+
+    /** -[GobWorld getColListFromPos:] (Thumb 0x18708): truncate toward zero, then check the integer indices. */
     fun colListFromPos(pos: Vec): List<OColVector> {
         val cx = ((pos.x + MAP_HALF_LEN * 0.25f) / 128f).toInt()
         val cy = ((pos.y + MAP_HALF_LEN) / 128f).toInt()
-        if (cx !in 0..3 || cy !in 0..15 || pos.x + MAP_HALF_LEN * 0.25f < 0f || pos.y + MAP_HALF_LEN < 0f) return listOf()
-        return this.walls
+        if (cx !in 0..3 || cy !in 0..15) return listOf()
+        return this.collisionGrid[cy][cx]
     }
 
     /** -[GobWorld setStage:]: the enemy base at the top, the player's base at the bottom. */
