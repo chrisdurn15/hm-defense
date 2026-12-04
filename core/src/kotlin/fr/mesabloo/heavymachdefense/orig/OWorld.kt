@@ -262,7 +262,7 @@ class OWorld(
         val hp = body["Param1"]?.trim()?.toFloatOrNull()?.toInt() ?: 1
         mach.hpMax = hp
         mach.hp = hp
-        mach.setStepSize(foot["Param1"]?.trim()?.toFloatOrNull() ?: 10f)
+        mach.stepSize = foot["Param1"]?.trim()?.toFloatOrNull() ?: 10f
         mach.setParts("DummyParts", 0)
         mach.setParts(foot["strParam"]!!.trim(), 2)
         mach.setParts(body["strParam"]!!.trim(), 3)

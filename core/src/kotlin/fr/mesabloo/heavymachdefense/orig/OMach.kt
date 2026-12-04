@@ -213,11 +213,6 @@ abstract class OMach(val world: OWorld) {
         this.partsFootR?.rotate = dir
     }
 
-    /** -[GobHvMach setStepSize:] */
-    fun setStepSize(size: Float) {
-        this.stepSize = size
-    }
-
     fun setDashVel(x: Float, y: Float) {
         this.dashVel.set(x, y)
     }
@@ -528,16 +523,16 @@ abstract class OMach(val world: OWorld) {
 
     /** -[GobHvMach checkObjectCollide]: pushes the machine out of the map's walls. */
     open fun checkObjectCollide() {
-        this.setCurrentCol(null)
+        this.changeCurrentCol(null)
         for (col in this.world.colListFromPos(this.pos)) {
             val depth = col.checkCollide(this.pos, 16f)
             if (depth == 0f) continue
             this.subPos(col.normal.x * depth, col.normal.y * depth)
-            this.setCurrentCol(col)
+            this.changeCurrentCol(col)
         }
     }
 
-    fun setCurrentCol(col: OColVector?) {
+    fun changeCurrentCol(col: OColVector?) {
         this.prevCol = this.currentCol
         this.currentCol = col
     }
