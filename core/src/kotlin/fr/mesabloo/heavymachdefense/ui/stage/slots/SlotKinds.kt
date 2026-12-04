@@ -13,6 +13,9 @@ import fr.mesabloo.heavymachdefense.managers.FontManager
 import fr.mesabloo.heavymachdefense.managers.assets.StageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.fontManager
+import fr.mesabloo.heavymachdefense.orig.OMachModelActor
+import fr.mesabloo.heavymachdefense.orig.machinePicture
+import fr.mesabloo.heavymachdefense.orig.origData
 import fr.mesabloo.heavymachdefense.ui.stage.BuildQueue
 import kotlin.reflect.KProperty0
 
@@ -100,7 +103,7 @@ class MachineBuildSlot(
     private val cell: Actor
 
     init {
-        this.machine = buildMachineTemplate(this.slot.kind, this.level)
+        this.machine = machinePicture(this.slot.kind, this.level, 60f) ?: Group()
 
         this.addActor(Label(slot.kind.machineName, Label.LabelStyle().also {
             it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_11_WHITE]
@@ -125,14 +128,13 @@ class MachineBuildSlot(
         if (this.machine.hasParent()) {
             this.machine.remove()
 
-            this.machine = buildMachineTemplate(this.slot.kind, this.level)
+            this.machine = machinePicture(this.slot.kind, this.level, 60f) ?: Group()
         }
 
         this.addActor(this.machine)
 
         this.cellCost = builds.machines[Pair(this.slot.kind, level)]?.cellCost ?: 9999
 
-        this.machine.rotation = 90f
         this.machine.setPosition(80f - this.machine.width / 2f, 42f - this.machine.height / 2f)
         this.machine.touchable = Touchable.disabled
 
@@ -146,16 +148,72 @@ class MachineBuildSlot(
     }
 }
 
+/**
+ * A turret's build slot: its picture is the original's turret (MachBuild_Name's Turret column), and building
+ * it asks for the spot to build it on (-[DlgBuildMach buildMach:]).
+ */
 class TurretBuildSlot(
     slot: TurretSlot,
     save: GameSave,
-    builds: Builds,
+    private val builds: Builds,
     cellCounter: KProperty0<Long>,
     queue: BuildQueue
 ) :
-    BuildSlot(cellCounter, queue, 1) {
+    BuildSlot(cellCounter, queue, builds.turrets[slot.kind to (save.turretUpgrades[slot.kind] ?: 1)]?.maxAllowed ?: 1) {
+    val kind: TurretKind = slot.kind
+    var level: Int = (save.turretUpgrades[slot.kind] ?: 1).coerceIn(1..5)
+        set(value) {
+            field = value.coerceIn(1..5)
+            this.updateSlot()
+        }
+
+    private var picture: Actor? = null
+    private val cell: Label
+
+    init {
+        this.addActor(Label(slot.kind.turretName, Label.LabelStyle().also {
+            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_11_WHITE]
+            it.fontColor = Color.WHITE
+        }).also {
+            it.setPosition(33f - it.prefWidth / 2f, -17f)
+            it.touchable = Touchable.disabled
+        })
+        this.cell = Label("", Label.LabelStyle().also {
+            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_12_WHITE]
+            it.fontColor = Color.WHITE
+        })
+        this.addActor(this.cell)
+        this.updateSlot()
+    }
+
+    private fun updateSlot() {
+        this.picture?.remove()
+        val name = origData.machBuildName.firstOrNull {
+            it["MachName"]?.trim() == "%s_%02d".format(TURRET_ROW_NAMES[this.kind], this.level)
+        }?.get("Turret")?.trim()
+        this.picture = name?.let { OMachModelActor.fromName(it, 60f) }?.also {
+            it.setPosition(80f - it.width / 2f, 42f - it.height / 2f)
+            this.addActor(it)
+        }
+        this.cellCost = this.builds.turrets[this.kind to this.level]?.cellCost ?: 9999
+        this.cell.setText(this.cellCost.toString())
+        this.cell.setPosition(-28f - this.cell.prefWidth / 2f, 51f)
+        this.cell.touchable = Touchable.disabled
+    }
+
     override fun updateBuildingNumber() {
-        TODO("Not yet implemented")
+        this.building = super.queue.getNumberOf(this.kind)
+    }
+
+    companion object {
+        val TURRET_ROW_NAMES = mapOf(
+            TurretKind.RIFLE to "RifleTurret",
+            TurretKind.MISSILE to "MissileTurret",
+            TurretKind.VULCAN to "Vulcan",
+            TurretKind.PLASMA to "PlasmaCannon",
+            TurretKind.ION to "IonCannon",
+            TurretKind.LASER to "LaserTurret",
+        )
     }
 }
 

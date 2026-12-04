@@ -82,7 +82,8 @@ class StageAssetsManager : Disposable {
 
         enum class TitleKind(internal val str: String) {
             BUILD_MACH("build-mach"),
-            SPECIAL_ATTACK("special-attack")
+            SPECIAL_ATTACK("special-attack"),
+            FORMATION("formation")
         }
 
         fun button(kind: ButtonKind, isSelected: Boolean): TextureRegion =

@@ -32,8 +32,13 @@ import fr.mesabloo.heavymachdefense.ui.stage.game.AllyBase
 import fr.mesabloo.heavymachdefense.ui.stage.slots.MachineBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.SpecialBuildSlot
 import fr.mesabloo.heavymachdefense.ui.stage.slots.TurretBuildSlot
-import fr.mesabloo.heavymachdefense.world.Battle
-import fr.mesabloo.heavymachdefense.world.ProjectileSprites
+import fr.mesabloo.heavymachdefense.orig.OGfx
+import fr.mesabloo.heavymachdefense.orig.OSound
+import fr.mesabloo.heavymachdefense.orig.OWorld
+import fr.mesabloo.heavymachdefense.orig.OWorldActor
+import fr.mesabloo.heavymachdefense.orig.launchSpecial
+import fr.mesabloo.heavymachdefense.orig.origData
+import fr.mesabloo.heavymachdefense.orig.targetMarker
 import fr.mesabloo.heavymachdefense.world.GameWorld
 import fr.mesabloo.heavymachdefense.world.UI_HEIGHT
 import fr.mesabloo.heavymachdefense.world.UI_WIDTH
@@ -67,6 +72,15 @@ class StageScreen(
         /** Chance (out of 40) of winning a new machine when clearing a stage for the first time. */
         const val NEW_MACHINE_CHANCE = 10
 
+        val TURRET_BUILD_NAMES = mapOf(
+            TurretKind.RIFLE to "RifleTurret",
+            TurretKind.MISSILE to "MissileTurret",
+            TurretKind.VULCAN to "Vulcan",
+            TurretKind.PLASMA to "PlasmaCannon",
+            TurretKind.ION to "IonCannon",
+            TurretKind.LASER to "LaserTurret",
+        )
+
     }
 
     private lateinit var buildQueue: BuildQueue
@@ -88,8 +102,12 @@ class StageScreen(
     private var playerLife: Long = LIFE_SCALE
     private var enemyLife: Long = LIFE_SCALE
 
-    private lateinit var battle: Battle
+    /** The battle: a port of the original game's (see `fr.mesabloo.heavymachdefense.orig`). */
+    private lateinit var world: OWorld
     private var resultShown = false
+
+    /** A turret waiting for the player to tap where it should be built (-[DlgBuildMach buildMach:]). */
+    private var pendingTurret: TurretBuildSlot? = null
 
     private val menuTweenManager = TweenManager()
 
@@ -129,12 +147,15 @@ class StageScreen(
     private var currentMenuKind by Delegates.observable(StageAssetsManager.UI.TitleKind.BUILD_MACH) { _, old, new ->
         if (old != new) {
             this.upgradeEquipButton.kind = new
+            // the original hides the Upgrade & Equip button in formation mode
+            this.upgradeEquipButton.isVisible = new != StageAssetsManager.UI.TitleKind.FORMATION
             this.title.kind = new
         }
     }
 
     private lateinit var machineSlots: Group
     private lateinit var specialSlots: Group
+    private lateinit var formationSlots: Group
 
     init {
         this.maxCells = this.upgrades.cell_storage[this.save.mainUpgrades[UpgradeKind.CELL_STORAGE]?.minus(1)
@@ -163,6 +184,7 @@ class StageScreen(
             this.terrain = it
         }).also {
             scrollpane = it
+            this.scrollpane = it
 
             val yOffset = 180f
 
@@ -230,6 +252,13 @@ class StageScreen(
                 }.also {
                     it.setPosition(40f, currentY)
 
+                    if (it is TurretBuildSlot) {
+                        it.addListener(object : ClickListener() {
+                            override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                                (event?.listenerActor as? TurretBuildSlot)?.let { slot -> this@StageScreen.chooseTurretSpot(slot) }
+                            }
+                        })
+                    }
                     it.addListener(
                         BuildMachineIfPossible(
                             it,
@@ -283,6 +312,32 @@ class StageScreen(
             it.touchable = Touchable.disabled
         })
 
+        // Formation: one button that orders the walking units to regroup (-[GobWorld setOrder:] 0)
+        this.background.addActor(Group().also { group ->
+            this.formationSlots = group
+            group.addActor(Group().also { slot ->
+                slot.addActor(com.badlogic.gdx.scenes.scene2d.ui.Image(stageAssetsManager.get(StageAssetsManager.UI.BUILD_SLOT_BACKGROUND)))
+                OGfx.texture("FormationIcon_01")?.let { texture ->
+                    slot.addActor(com.badlogic.gdx.scenes.scene2d.ui.Image(texture).also {
+                        it.setPosition(80f - it.width / 2f, 42f - it.height / 2f)
+                        it.touchable = Touchable.disabled
+                    })
+                }
+                slot.setSize(128f, 96f)
+                slot.setPosition(40f, SLOT_MENU_HEIGHT - 76f)
+                slot.addListener(object : ClickListener() {
+                    override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                        if (this@StageScreen.upgradeMenuShown) return
+                        this@StageScreen.world.setOrder(0)
+                    }
+                })
+            })
+            group.setPosition(640f, 966f - SLOT_MENU_HEIGHT)
+            group.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
+            group.alpha = 0f
+            group.touchable = Touchable.disabled
+        })
+
         this.specialAttackMenu = SpecialAttackMenu(this.save)
         this.unitUpgradeMenu = UnitUpgradeMenu(this.save) {
             // show the new levels in the build slots
@@ -301,6 +356,7 @@ class StageScreen(
                     val menu = when (screen.currentMenuKind) {
                         StageAssetsManager.UI.TitleKind.BUILD_MACH -> screen.unitUpgradeMenu
                         StageAssetsManager.UI.TitleKind.SPECIAL_ATTACK -> screen.specialAttackMenu
+                        StageAssetsManager.UI.TitleKind.FORMATION -> return
                     }
                     menu.zIndex = 500000000
                     menu.show(screen.ui)
@@ -341,7 +397,7 @@ class StageScreen(
             it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
             it.addListener(ResetAnimationsForOthers(controlsGroup, it))
             it.addListener(PlayAnimation(it))
-            it.addListener(ShowBuildSideMenu(this::currentMenuKind, this.machineSlots, this.specialSlots))
+            it.addListener(ShowSideMenu(this::currentMenuKind, StageAssetsManager.UI.TitleKind.BUILD_MACH, this.machineSlots, this.specialSlots, this.formationSlots))
 
             animationManager.setCurrentKeyframe(it.animationId, 7)
         })
@@ -350,7 +406,16 @@ class StageScreen(
             it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
             it.addListener(ResetAnimationsForOthers(controlsGroup, it))
             it.addListener(PlayAnimation(it))
-            it.addListener(ShowSpecialSideMenu(this::currentMenuKind, this.machineSlots, this.specialSlots))
+            it.addListener(ShowSideMenu(this::currentMenuKind, StageAssetsManager.UI.TitleKind.SPECIAL_ATTACK, this.specialSlots, this.machineSlots, this.formationSlots))
+
+            animationManager.setCurrentKeyframe(it.animationId, 0)
+        })
+        controlsGroup.addActor(FormationMenuButton().also {
+            it.setPosition(UI_WIDTH / 2f - it.width / 2f + 94f, 47f + 512f)
+            it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
+            it.addListener(ResetAnimationsForOthers(controlsGroup, it))
+            it.addListener(PlayAnimation(it))
+            it.addListener(ShowSideMenu(this::currentMenuKind, StageAssetsManager.UI.TitleKind.FORMATION, this.formationSlots, this.machineSlots, this.specialSlots))
 
             animationManager.setCurrentKeyframe(it.animationId, 0)
         })
@@ -371,40 +436,49 @@ class StageScreen(
 
         this.gameWorld = GameWorld(this.terrain)
 
-        this.buildQueue.onItemBuilt = { item ->
-            when (item) {
-                is BuildMachineItem -> this.battle.spawnMachine(item.kind, item.level)
-                else -> Gdx.app.debug(this.javaClass.simpleName, "TODO: place built turrets on the battlefield")
-            }
-        }
+        this.buildQueue.onItemBuilt = { item -> this.onItemBuilt(item) }
 
         createTerrainBody(this.gameWorld)
         val (allyBase, enemyBase) = createBases(this.gameWorld, this.upgrades, this::save)
         this.allyBase = allyBase
+        // the bases are drawn by the battle from the original's parts; these actors only place the radar marks
+        allyBase.isVisible = false
+        enemyBase.isVisible = false
 
-        this.battle = Battle(
-            this.terrain,
-            this.level,
-            allyBase,
-            enemyBase,
-            this.allyBaseHp().toFloat(),
-            this.allyBaseWeapon(),
-            this.save.stageClears[this.level] ?: 0
+        this.world = OWorld(
+            this.level - 1,
+            this.save.stageClears[this.level] ?: 0,
+            (this.save.mainUpgrades[UpgradeKind.BASE_DEFENSE] ?: 1).coerceIn(1, 7),
+            (this.save.mainUpgrades[UpgradeKind.BASE_CANNON] ?: 1).coerceIn(1, 7),
+            this.allyBaseHp(),
         )
-        this.battle.onEnemyKilled = { enemy -> this.giveKillRewards(enemy) }
+        this.world.crResearch = this.crResearchMultiplier
+        this.world.onCredits = { count -> this.save.credits += count }
+        this.world.onMineral = { count -> this.currentCells = min(this.maxCells, this.currentCells + count) }
+        this.terrain.addActor(OWorldActor(this.world))
 
-        // an armed special attack fires where the player taps the map
+        // an armed special attack fires where the player taps the map, and a chosen turret is built there
         this.terrain.addListener(object : ClickListener() {
             override fun clicked(event: InputEvent?, x: Float, y: Float) {
                 val screen = this@StageScreen
+                if (screen.world.outcome != null) return
+                val worldX = x - OWorldActor.OFFSET_X
+                val worldY = y - OWorldActor.OFFSET_Y
+
+                screen.pendingTurret?.let { slot ->
+                    screen.pendingTurret = null
+                    screen.placeTurret(slot, worldX, worldY)
+                    return
+                }
+
                 val kind = screen.armedSpecial ?: return
                 val count = screen.save.specialCount[kind] ?: 0
                 screen.armedSpecial = null
-                if (count <= 0 || screen.battle.outcome != null) return
+                if (count <= 0) return
 
                 val level = (screen.save.specialUpgrades[kind] ?: 1).coerceIn(1, combatData.specialMaxLevel(kind))
                 screen.save.specialCount[kind] = count - 1
-                screen.battle.launchSpecial(kind, level, x, y)
+                screen.world.launchSpecial(kind.iconTilePrefix + level, worldX, worldY)
             }
         })
 
@@ -448,11 +522,18 @@ class StageScreen(
             this.gameWorld.render(delta)
 
             if (!cellMiningTimer.isPaused && !cellMiningTimer.isStopped) {
-                this.battle.allyBase.changeMaxHp(this.allyBaseHp().toFloat())
-                this.battle.allyBase.changeWeapon(this.allyBaseWeapon())
-                this.battle.update(delta)
+                this.world.changeBaseHp(this.allyBaseHp())
+                val cannon = (this.save.mainUpgrades[UpgradeKind.BASE_CANNON] ?: 1).coerceIn(1, 7)
+                if (cannon != this.worldCannonLevel) {
+                    this.worldCannonLevel = cannon
+                    this.world.changeBaseCannon(cannon)
+                }
+                this.world.crResearch = this.crResearchMultiplier
+                OSound.volume = this.effectsVolume
+                this.world.listenerY = this.scrollpane.scrollY.let { 2048f - it - this.scrollpane.height / 2f } - OWorldActor.OFFSET_Y
+                this.world.update(delta)
 
-                this.battle.outcome?.let { outcome ->
+                this.world.outcome?.let { outcome ->
                     if (!this.resultShown) {
                         this.resultShown = true
                         this.showResult(outcome)
@@ -460,35 +541,26 @@ class StageScreen(
                 }
             }
 
-            this.specialHint.isVisible = this.armedSpecial != null
+            this.specialHint.isVisible = this.armedSpecial != null || this.pendingTurret != null
+            this.specialHint.setText(if (this.pendingTurret != null) "Tap the map to place the turret" else "Tap the map to launch the attack")
             this.specialHint.toFront()
 
-            this.playerLife = (this.battle.allyBase.hp.coerceAtLeast(0f) / this.battle.allyBase.maxHp * LIFE_SCALE).toLong()
-            this.enemyLife = (this.battle.enemyBase.hp.coerceAtLeast(0f) / this.battle.enemyBase.maxHp * LIFE_SCALE).toLong()
+            val base = this.world.playerBase
+            val enemyBase = this.world.enemyBase
+            this.playerLife = (base.hp.coerceAtLeast(0).toFloat() / base.hpMax.coerceAtLeast(1) * LIFE_SCALE).toLong()
+            this.enemyLife = (enemyBase.hp.coerceAtLeast(0).toFloat() / enemyBase.hpMax.coerceAtLeast(1) * LIFE_SCALE).toLong()
         }
     }
 
-    /**
-     * Each destroyed enemy has a chance (its `coinChance`, in %) of giving both cells and Cr, worth its
-     * `coin` value, raised by the cell and Cr research upgrades.
-     * (The original also adds some randomness to the amount, not decoded yet.)
-     */
-    private fun giveKillRewards(enemy: EnemyStats) {
-        if (MathUtils.random(99) >= enemy.coinChance) return
-
-        this.currentCells = min(this.maxCells, this.currentCells + (enemy.coin * this.cellResearchMultiplier).toLong())
-        this.save.credits += (enemy.coin * this.crResearchMultiplier).toLong()
-    }
-
-    private fun showResult(outcome: Battle.Outcome) {
-        val seconds = this.battle.playTime.toInt()
+    private fun showResult(outcome: OWorld.Outcome) {
+        val seconds = this.world.time.toInt()
         val lines = mutableListOf(
-            "Kill Count : ${this.battle.killCount}",
-            "Dead Count : ${this.battle.deadCount}",
+            "Kill Count : ${this.world.killCount}",
+            "Dead Count : ${this.world.deadCount}",
             "Play Time : ${seconds / 60}' ${(seconds % 60).toString().padStart(2, '0')}\"",
         )
 
-        val title = if (outcome == Battle.Outcome.WON) {
+        val title = if (outcome == OWorld.Outcome.WON) {
             val bonus = CLEAR_BONUS_PER_STAGE * this.level
             this.save.credits += bonus
             lines.add("Stage Clear Bonus! $bonus cr")
@@ -535,8 +607,67 @@ class StageScreen(
     private fun allyBaseHp(): Int =
         combatData.bases.allyHp[((this.save.mainUpgrades[UpgradeKind.BASE_DEFENSE] ?: 1) - 1).coerceIn(0, 6)]
 
-    private fun allyBaseWeapon(): WeaponStats =
-        combatData.bases.allyWeapons[((this.save.mainUpgrades[UpgradeKind.BASE_CANNON] ?: 1) - 1).coerceIn(0, 6)]
+    private var worldCannonLevel = 0
+    private lateinit var scrollpane: ScrollPane
+
+    /**
+     * -[BuildItem tick]: a finished unit walks in from the bottom edge of the map, at a random spot up to
+     * 220 pixels either side of the middle; tankers come in at the middle; a turret's builder bot flies from
+     * there to the turret's spot.
+     */
+    private fun onItemBuilt(item: BuildItem) {
+        if (this.world.outcome != null) return
+        val bottom = -OWorld.MAP_HALF_LEN
+        when (item) {
+            is BuildMachineItem -> {
+                if (item.kind == MachineKind.TANKER) {
+                    this.world.addPlayerMachWithName("Tanker_%02d".format(item.level), 0f, bottom)
+                } else {
+                    val row = origData.machBuildParts.firstOrNull {
+                        it["MachName"]?.trim() == "%s_%02d".format(fr.mesabloo.heavymachdefense.orig.MACHINE_BUILD_NAMES[item.kind], item.level)
+                    } ?: return
+                    val body = origData.item(row["Armor"]!!.trim()) ?: return
+                    val weapon = origData.item(row["Weapon"]!!.trim()) ?: return
+                    val foot = origData.item(row["Foot"]!!.trim()) ?: return
+                    val size = row["Size"]?.trim()?.toFloatOrNull()?.toInt() ?: 20
+                    this.world.addPlayerMachWithParts(body, foot, weapon, size, fr.mesabloo.heavymachdefense.orig.ORandom.next01() * 440f - 220f, bottom)
+                }
+            }
+            is BuildTurretItem -> {
+                val row = origData.machBuildName.firstOrNull {
+                    it["MachName"]?.trim() == "%s_%02d".format(TURRET_BUILD_NAMES[item.kind], item.level)
+                } ?: return
+                val bot = row["Bot"]?.trim().orEmpty()
+                val turret = row["Turret"]?.trim().orEmpty()
+                if (bot.isEmpty() || bot == "-") {
+                    this.world.addPlayerMachWithName(turret, 0f, bottom)
+                } else {
+                    val builder = this.world.addPlayerMachWithName(bot, 0f, bottom)
+                    builder.postBuild = turret
+                    builder.setDestPos(item.x, item.y)
+                }
+            }
+        }
+        OSound.play(17)
+    }
+
+    /** -[DlgBuildMach setAttackPos:]: queues the turret for the tapped spot and marks it. */
+    private fun placeTurret(slot: TurretBuildSlot, x: Float, y: Float) {
+        if (slot.isDisabled || this.currentCells < slot.cellCost) return
+        this.currentCells -= slot.cellCost
+        this.buildQueue.build(BuildTurretItem(slot.kind, slot.level, this.builds).also {
+            it.x = x
+            it.y = y
+        })
+        targetMarker(this.world, x, y, 3f)
+    }
+
+    /** Asks for the spot of a turret whose build slot was tapped. */
+    fun chooseTurretSpot(slot: TurretBuildSlot) {
+        if (this.upgradeMenuShown || slot.isDisabled) return
+        this.armedSpecial = null
+        this.pendingTurret = if (this.pendingTurret === slot) null else slot
+    }
 
     override fun pause() {
         super.pause()
@@ -557,7 +688,8 @@ class StageScreen(
 
         animationManager.dispose()
         stageAssetsManager.dispose()
-        ProjectileSprites.dispose()
+        OGfx.dispose()
+        OSound.dispose()
 
         cellMiningTimer.clear()
     }

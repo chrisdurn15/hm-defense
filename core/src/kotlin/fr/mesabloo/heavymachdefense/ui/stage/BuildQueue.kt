@@ -16,6 +16,10 @@ import fr.mesabloo.heavymachdefense.managers.FontManager
 import fr.mesabloo.heavymachdefense.managers.assets.StageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.assets.stageAssetsManager
 import fr.mesabloo.heavymachdefense.managers.fontManager
+import fr.mesabloo.heavymachdefense.orig.OMachModelActor
+import fr.mesabloo.heavymachdefense.orig.machinePicture
+import fr.mesabloo.heavymachdefense.orig.origData
+import fr.mesabloo.heavymachdefense.ui.stage.slots.TurretBuildSlot
 import fr.mesabloo.heavymachdefense.timers.cellMiningTimer
 import fr.mesabloo.heavymachdefense.tweens.ActorAccessor
 import fr.mesabloo.heavymachdefense.tweens.ActorAccessor.Companion.POSITION
@@ -26,7 +30,11 @@ class BuildMachineItem(val kind: MachineKind, val level: Int, builds: Builds) :
     BuildItem(0f, builds.machines[kind to level]!!.time)
 
 class BuildTurretItem(val kind: TurretKind, val level: Int, builds: Builds) :
-    BuildItem(0f, builds.turrets[kind to level]!!.time)
+    BuildItem(0f, builds.turrets[kind to level]!!.time) {
+    /** Where the turret goes, in the original's world coordinates. */
+    var x = 0f
+    var y = 0f
+}
 
 private class BuildItemActor(val item: BuildItem) : Group() {
     private companion object {
@@ -49,21 +57,16 @@ private class BuildItemActor(val item: BuildItem) : Group() {
         })
 
         when (val item = this.item) {
-            is BuildMachineItem -> this.addActor(Machine(item.kind, item.level).also {
-                // shrink bigger machines so that they fit in the slot, and face them up like on the battlefield
-                val scale = minOf(1f, MACHINE_MAX_SIZE / maxOf(it.width, it.height))
-                it.setOrigin(it.width / 2f, it.height / 2f)
-                it.setScale(scale)
-                it.rotation = 90f
-                it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
-                it.touchable = Touchable.disabled
-            })
-            else -> this.addActor(Label("TODO", Label.LabelStyle().also {
-                it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_20_BLUE]
-                it.fontColor = Color.MAGENTA
-            }).also {
-                it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
-            })
+            is BuildMachineItem -> machinePicture(item.kind, item.level, MACHINE_MAX_SIZE)?.let { picture ->
+                this.addActor(picture.also { it.setPosition(32f - it.width / 2f, 32f - it.height / 2f) })
+            }
+            is BuildTurretItem -> origData.machBuildName.firstOrNull {
+                it["MachName"]?.trim() == "%s_%02d".format(TurretBuildSlot.TURRET_ROW_NAMES[item.kind], item.level)
+            }?.get("Turret")?.trim()?.let { name ->
+                this.addActor(OMachModelActor.fromName(name, MACHINE_MAX_SIZE).also {
+                    it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
+                })
+            }
         }
 
         this.addActor(Image(stageAssetsManager.get(StageAssetsManager.UI.BUILD_QUEUE_GAUGE)).also {

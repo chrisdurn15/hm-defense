@@ -19,6 +19,8 @@ class BuildMachineIfPossible(
 ) :
     ClickListener() {
     override fun clicked(event: InputEvent?, x: Float, y: Float) {
+        // turrets are queued once their spot is chosen (StageScreen.chooseTurretSpot)
+        if (this.slot is TurretBuildSlot) return
         if (!this.slot.isDisabled && !this.upgradeMenuShown.get()) {
             val currentCells = this.cells.get()
 
@@ -27,8 +29,7 @@ class BuildMachineIfPossible(
             this.buildQueue.build(
                 when (this.slot) {
                     is MachineBuildSlot -> BuildMachineItem(this.slot.kind, this.slot.level, this.builds)
-                    is TurretBuildSlot -> TODO()
-                    else -> TODO()
+                    else -> return
                 }
             )
         }
