@@ -101,7 +101,9 @@ abstract class OMach(val world: OWorld) {
         val partsInfo = origData.parts[node.part] ?: return
         val parts = this.addParts(node.part, partsInfo)
         parts.attachTo(base, node.socket)
-        if (base != null) parts.layer = base.layer + 1
+        // Original decodeChunk calls setZOrder: with payload byte 25 (0x14be2–0x14bf2).
+        // All 332 attachment records in v1.0.3 have this value set to zero.
+        parts.layer = node.flag
         if (partsInfo.type == 4) {
             origData.weapons[node.part]?.let { weapon ->
                 if (!this.uiModel) parts.controllers.add(OWeaponAI(this, parts, weapon))
