@@ -10,6 +10,27 @@ import zlib
 from PIL import Image
 
 
+def unfilter(raw, i, stride, prev):
+    """Undoes the PNG filter of one line starting at raw[i]; returns the line and the next position."""
+    f = raw[i]
+    line = bytearray(raw[i + 1:i + 1 + stride])
+    for x in range(stride):
+        a = line[x - 4] if x >= 4 else 0
+        b = prev[x]
+        c = prev[x - 4] if x >= 4 else 0
+        if f == 1:
+            line[x] = (line[x] + a) & 255
+        elif f == 2:
+            line[x] = (line[x] + b) & 255
+        elif f == 3:
+            line[x] = (line[x] + ((a + b) >> 1)) & 255
+        elif f == 4:
+            p = a + b - c
+            pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            line[x] = (line[x] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) & 255
+    return line, i + 1 + stride
+
+
 def uncrush(path_in, path_out):
     data = open(path_in, "rb").read()
     assert data[:8] == b"\x89PNG\r\n\x1a\n"
@@ -26,35 +47,30 @@ def uncrush(path_in, path_out):
         return
 
     ihdr = dict(chunks)[b"IHDR"]
-    width, height, depth, color = struct.unpack(">IIBB", ihdr[:10])
+    width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", ihdr[:13])
     assert depth == 8 and color == 6, "only 8-bit RGBA CgBI files are supported"
 
     raw = zlib.decompressobj(-15).decompress(b"".join(d for k, d in chunks if k == b"IDAT"))
-    stride = width * 4
-    out = bytearray(height * stride)
-    prev = bytearray(stride)
+    out = bytearray(height * width * 4)
+
+    # Adam7 passes: (x start, y start, x step, y step); a non-interlaced image is one full pass
+    passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)] \
+        if interlace else [(0, 0, 1, 1)]
     i = 0
-    for y in range(height):
-        f = raw[i]
-        line = bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - 4] if x >= 4 else 0
-            b = prev[x]
-            c = prev[x - 4] if x >= 4 else 0
-            if f == 1:
-                line[x] = (line[x] + a) & 255
-            elif f == 2:
-                line[x] = (line[x] + b) & 255
-            elif f == 3:
-                line[x] = (line[x] + ((a + b) >> 1)) & 255
-            elif f == 4:
-                p = a + b - c
-                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-                pr = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
-                line[x] = (line[x] + pr) & 255
-        out[y * stride:(y + 1) * stride] = line
-        prev = line
+    for x0, y0, dx, dy in passes:
+        pass_width = (width - x0 + dx - 1) // dx if width > x0 else 0
+        pass_height = (height - y0 + dy - 1) // dy if height > y0 else 0
+        if pass_width == 0 or pass_height == 0:
+            continue
+        stride = pass_width * 4
+        prev = bytearray(stride)
+        for py in range(pass_height):
+            line, i = unfilter(raw, i, stride, prev)
+            y = y0 + py * dy
+            for px in range(pass_width):
+                x = x0 + px * dx
+                out[(y * width + x) * 4:(y * width + x) * 4 + 4] = line[px * 4:px * 4 + 4]
+            prev = line
 
     # BGRA (premultiplied) -> RGBA (straight)
     for p in range(0, len(out), 4):
