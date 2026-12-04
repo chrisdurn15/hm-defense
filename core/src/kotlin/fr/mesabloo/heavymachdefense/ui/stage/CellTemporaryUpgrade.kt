@@ -51,7 +51,9 @@ class CellTemporaryUpgrade(
     }
 
     override fun act(delta: Float) {
-        if (this.currentCells.get() < this.tempUpgradeCost.get()) {
+        val atLimit = this.tempUpgradeCount.get() >= TemporaryCellUpgrade.MAX_TEMP_UPGRADES
+        this.upgradeFlash.touchable = if (atLimit) Touchable.disabled else Touchable.enabled
+        if (atLimit || this.currentCells.get() < this.tempUpgradeCost.get()) {
             this.upgradeFlash.alpha = 0f
 
             this.tweenManager.killAll()
@@ -75,7 +77,7 @@ class CellTemporaryUpgrade(
 
         this.tweenManager.update(delta)
 
-        this.upgradeCost.setText("${this.tempUpgradeCost.get()} cell")
+        this.upgradeCost.setText(if (atLimit) "" else "${this.tempUpgradeCost.get()} cell")
 
         super.act(delta)
     }
