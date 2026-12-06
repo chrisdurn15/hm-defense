@@ -36,11 +36,10 @@ play 8-bit).
 3. **Shell ejection side**: ±π/2 by weapon side — verify in `PartsController_Weapon tick`.
 4. **Shadow alpha**: drawn fully black; the original's shadow tile/alpha not read yet (`PartsTile shadowTile`,
    `PartsManager bakePartsTiles`).
-5. **`Efx_Dash`** is a `.jpg` in the original and was not converted, so dashes show nothing.
-6. **Cell regeneration**: the remake's `CellCounter` (in `StageScreen`) still produces cells; the original adds the
+5. **Cell regeneration**: the remake's `CellCounter` (in `StageScreen`) still produces cells; the original adds the
    CellResearch value every 0.08 s in `-[GobWorld processGameRule]` (empty in the port). Port it and drive the
    cell UI from the world.
-7. **Game clock**: `OWorld.update` caps a frame's catch-up at 0.25 s (the original has no catch-up; it just ticks once
+6. **Game clock**: `OWorld.update` caps a frame's catch-up at 0.25 s (the original has no catch-up; it just ticks once
    per display frame).
 
 ## Not ported yet (priority order)
@@ -60,12 +59,35 @@ play 8-bit).
 
 ## Decided: not in the original (do not add)
 
+- **`Efx_Dash.jpg` and `Efx_EMP.png`**: the code loads them, but neither file is in the 1.0.3 `.ipa`, so the
+  original draws nothing for dashes and EMP hits either. The port matches (`OGfx.tile` returns null).
 - **Bots** (items 04001–04203, `GobHvM_Bot`): `addBot:X:Y:` has no caller; they cannot be obtained in 1.0.3.
 - **Enemy turret AI** beyond aiming/firing: `processAI_Turret` is empty.
 - **Enemy planes**: code exists, no stage uses them.
 - `ItemRegen` / `MachRegen` tables and MachList `ItemRegen`: never read.
 - Point-hit bullets (`Range` 0) only damage enemies; enemy point-hit shots do not hurt the player. This is the
   original's behaviour (the tanker's DummyWeapon also deals 5 damage in the original).
+
+## Original assets not in the repo yet
+
+Checked against the `.ipa` by pixel content (renamed copies in Mesabloo's `gfx/` count as present). Battle data,
+battle images (every PartsInfo tile) and all 77 sounds are complete; all 94 `.tble` tables and the 3 `.mcb` files are
+decoded (`MachBuild_Parts.tbl` is an unused leftover: the game only loads `.tble`). Still only in the `.ipa`, needed
+when the original screens are ported:
+
+- Upgrade/equip screens: `CommonUI_*`, `UpgradeBtn_*`, `UpgradeEquip_*`, `UpgradeLine`, `UpgradeMachBG`,
+  `UpgradeTarget`, `Btn_BaseUpgrade_*`, `Btn_UpgradeBase_*`, `Btn_UpgradeEquip`, `InvenPage`, `Inven_BtnItem`,
+  `ItemBox`, and the 36 item icons `Icon02001`-`Icon02115` (`Icon%05d.png`).
+- HUD and dialogs: `NumSet01/01b/02/02b`, `NumSet_Cr/Level/Mineral/Stage` (bitmap digits), `MessageBox`,
+  `PlaceNameBG`, `EnemyGauge`, `RaderMark`, `MachButton`, `SelMach`, `Btn_MachBuild`, `Btn_BuildMachInd`,
+  `Ani_BuildMach/Formation/SpAttack`, `SysMenu_*`, `VolOption`, `Common_Btn_*` (13 buttons).
+- Result screen: `StageClear01/02`, `SummaryBtn_*`.
+- Menus: `UiTitle`, `Main_Copyright`, `Title_Main`, `SelSlot_Btn/Sel`, `SelStage_Btn_Stage`,
+  `SelStage_CompleteMark`, `Loading_*`, `NowLoading`, `Support`, `Banner_Portrait_HM1`.
+- Help screens: `HelpScrMain` and `HelpScr01`-`07`, English and Korean (iPhone, iPhone @2x and iPad).
+- 216 country flags (`ad.png`...`zw.png`) for the leaderboard.
+- Not needed: `P_Body_01/10/13/15/32`, `P_Wpn_32x16/64x16/64x32` (no PartsInfo or code uses them), launch images
+  (`Default*`), app icons (`nIcon*`), `Efx_LevelUp.jpg` (never loaded).
 
 ## Later
 

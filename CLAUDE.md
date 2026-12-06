@@ -36,7 +36,12 @@ Mesabloo/hm-defense. The owner (chrisdurn15) owns the original game and supplied
 
 ## Building
 
-- There is no local Gradle/network in Claude's sandbox. Build on GitHub Actions:
+- Local builds work with **JDK 11** (Gradle 6.7 fails on Java 16+ with "Unsupported class file major version"):
+  `apt-get install -y openjdk-11-jdk-headless`, then `JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 ./gradlew :desktop:dist`.
+  To play-test in a cloud container: `Xvfb :55 &`, run the jar from `core/assets` with `DISPLAY=:55`, drive it with
+  `xdotool`, screenshot with `import -window root`. Give OpenAL a null ALSA device (`~/.asoundrc`:
+  `pcm.!default { type null }`) or sounds are never loaded and sound bugs stay hidden.
+- Or build on GitHub Actions:
   `gh workflow run build.yml -R chrisdurn15/hm-defense --ref <branch>`, then `gh run watch <id>` and
   `gh run view <id> --log-failed` for errors. Working branch: `units-spawn` (merge to `main` when the owner is happy).
 - `.gitignore` excludes `*.png`, `*.wav` and `*.json`: add original assets/data with `git add -f`.
