@@ -163,7 +163,14 @@ object OSound : Disposable {
 
     private fun sound(file: String): Sound? = this.sounds.getOrPut(file) {
         val handle = Gdx.files.internal("sfx/orig/$file")
-        if (handle.exists()) Gdx.audio.newSound(handle) else null
+        if (!handle.exists()) return@getOrPut null
+        // a sound the backend cannot decode (libGDX only reads 16-bit WAV) is skipped, not fatal
+        try {
+            Gdx.audio.newSound(handle)
+        } catch (e: Exception) {
+            Gdx.app.error("OSound", "Cannot load sfx/orig/$file", e)
+            null
+        }
     }
 
     fun play(id: Int, gain: Float = 1f) {
