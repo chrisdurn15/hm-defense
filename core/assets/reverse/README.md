@@ -51,5 +51,18 @@ Worked out from the game's code; anything not listed here is not known yet.
 - Tank speeds (`MachList.Spd`) are in pixels per frame, at 60 frames per second.
 - Spawns (`ESpawn_NN`): rows are grouped by tier (`Dif`). The game picks a row of the current tier
   at random, weighted by `Rte`, spawns `Cnt` enemies, then waits `Dly` seconds.
-- `MachInfo.mcb`, `PartsInfo.mcb` and `MapInfo.mcb` are in a different binary format that is only
-  partly understood (`MachInfo.mcb` lists the parts each machine is made of).
+- `MachInfo.mcb`, `PartsInfo.mcb` and `MapInfo.mcb` are QChunk trees (`mcb.py`), fully decoded: see
+  `docs/original/GAME_SPEC.md` §2 for their layout.
+
+## More
+
+```sh
+# 4. the data the faithful battle port reads (data/orig/orig.json)
+python3 build_orig_data.py tables/ ipa/Payload/MachDefense.app ../data/orig/orig.json
+
+# 5. images: Apple-crushed PNGs to normal PNGs
+python3 uncrush_png.py ipa/Payload/MachDefense.app/SomeImage.png ../gfx/orig/SomeImage.png
+```
+
+Decoding the game's code (disassembly tools): `disasm/` and `docs/original/TOOLING.md`.
+Everything decoded so far: `docs/original/`.

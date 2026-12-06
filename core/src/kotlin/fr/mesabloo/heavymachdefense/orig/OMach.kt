@@ -1,6 +1,5 @@
 package fr.mesabloo.heavymachdefense.orig
 
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -662,10 +661,11 @@ abstract class OMach(val world: OWorld) {
     }
 
     companion object {
-        /** -[WeaponInfo calcAtkPoint] is only used for the UI; keep the damage per second. */
+        /** -[WeaponInfo calcAtkPoint]: damage per second, rounded: (int)(Dmg * ShtCnt / (ShtCnt * ShtDly + RldDly) + 0.5). */
         fun weaponAtkPoint(weapon: WeaponInfo): Int {
-            val cycle = max(0.001f, weapon.shotCnt * weapon.shotDly + weapon.reloadDly)
-            return (weapon.dmg * weapon.shotCnt / cycle).toInt()
+            // a zero cycle gives infinity (Int.MAX_VALUE) or NaN (0), as the ARM conversion does
+            val cycle = weapon.shotCnt * weapon.shotDly + weapon.reloadDly
+            return (weapon.dmg * weapon.shotCnt * (1f / cycle) + 0.5f).toInt()
         }
     }
 }
