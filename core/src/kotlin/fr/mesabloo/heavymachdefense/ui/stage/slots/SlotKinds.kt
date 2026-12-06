@@ -135,7 +135,8 @@ class MachineBuildSlot(
 
         this.cellCost = builds.machines[Pair(this.slot.kind, level)]?.cellCost ?: 9999
 
-        this.machine.setPosition(80f - this.machine.width / 2f, 42f - this.machine.height / 2f)
+        // centred on the 64 x 64 slot background
+        this.machine.setPosition(32f - this.machine.width / 2f, 32f - this.machine.height / 2f)
         this.machine.touchable = Touchable.disabled
 
         (this.cell as Label).setText(this.cellCost.toString())
@@ -192,7 +193,7 @@ class TurretBuildSlot(
             it["MachName"]?.trim() == "%s_%02d".format(TURRET_ROW_NAMES[this.kind], this.level)
         }?.get("Turret")?.trim()
         this.picture = name?.let { OMachModelActor.fromName(it, 60f) }?.also {
-            it.setPosition(80f - it.width / 2f, 42f - it.height / 2f)
+            it.setPosition(32f - it.width / 2f, 32f - it.height / 2f)
             this.addActor(it)
         }
         this.cellCost = this.builds.turrets[this.kind to this.level]?.cellCost ?: 9999
