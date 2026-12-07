@@ -45,6 +45,13 @@ for l in open(WORK + '/ann2.txt'):
     if start <= a < end:
         lines.append((a, m.group(2), m.group(3)))
 
+# HMD_PATH: a file of addresses (one hex per line, from devpath.py) to decode in that order instead of the
+# whole range: one device's path through code that branches on deviceType.
+if _os.environ.get('HMD_PATH'):
+    _order = [int(x, 16) for x in open(_os.environ['HMD_PATH']).read().split()]
+    _byaddr = {l[0]: l for l in lines}
+    lines = [_byaddr[a] for a in _order if a in _byaddr]
+
 targets = set()
 for a, op, args in lines:
     m = re.match(r'(b|b\w\w|cbz|cbnz|b\.w|b\w\w\.w)$', op)
