@@ -33,39 +33,36 @@ the ported battle code is reproduced; the screen is 640 × 960 and the battle HU
 `-[GuiGame init]`. Setting `ODevice.type = ODevice.IPAD` switches the simulation and drawing back to iPad sizes,
 but the screens (UI_WIDTH/UI_HEIGHT, StageScreen positions) are only laid out for iPhone now.
 
-## Approximations still in the port (fix these to be fully faithful)
+## Done in the latest pass
 
-1. **Sound falloff**: `OWorld.soundGain` fades by distance from the screen centre; the original uses 3D audio
-   (OpenAL positions). Decode `SoundManager`/`SoundEffect` play calls to match.
-2. **Trail wind and diffuse** (`GobTrailEffect tick`): the settings are exact now (`setFire:`), but how
-   `OTrail.tick` applies them is approximated. Decode `-[GobTrailEffect tick]` and `addValidPosX:Y:IsAdd:`.
-3. **Shell ejection side**: ±π/2 by weapon side — verify in `PartsController_Weapon tick`.
-4. **Shadow alpha**: drawn fully black; the original's shadow tile/alpha not read yet (`PartsTile shadowTile`,
-   `PartsManager bakePartsTiles`).
-5. **Cell regeneration**: the remake's `CellCounter` (in `StageScreen`) still produces cells; the original adds the
-   CellResearch value every 0.08 s in `-[GobWorld processGameRule]` (empty in the port). Port it and drive the
-   cell UI from the world.
-6. **Game clock**: `OWorld.update` caps a frame's catch-up at 0.25 s (the original has no catch-up; it just ticks once
-   per display frame).
+Install / Uninstall and ownership (`data/Equipment.kt`, the unit and special menus), the original starting
+loadout, stage-clear rewards (`addNewMach` / `addNewItem`, bonus Cr, score), cell income in the world
+(`processGameRule`), the linear cell cap, BaseDefense full repair and upgrade sounds, the battle message box,
+crossfire keeping its use on failure, `GobTrailEffect` (exact), sound volumes (only hit sounds positional), the
+HUD bar's rest position and the map's bottom margin, the upgrade slide distance, the help screens, and the menu
+screens' iPhone button rows. Checked exact (no change needed): spent-shell sides, shadows (black alpha copy),
+the stage 80 boss.
 
-## Not ported yet (priority order)
+## Approximations still in the port
 
-1. **Install / Uninstall** of build sets and specials (decoded, see GAME_SPEC §11): add Install/Uninstall buttons
-   to the upgrade screen; the battle build menu should list only installed sets. Sounds 21/22.
-2. **Upgrade screens** as in the original: `DlgUpgradeEquip`, `DlgUpgradeItem`, `DlgUpgradeBase` (with
-   `drawLineFromButton:To:` tree lines), `DlgSpecialAttack` buy/upgrade. The remake has its own versions.
-3. **Stage result** `DlgSummary` (`addNewMach`, `addNewItem`, `GlobalInfo reward:`): which machines/items unlock per
-   stage, bonus Cr formula.
-4. **Boss_01 on stage 80**: confirm how it spawns (ESpawn_80 / MapInfo) and its MachList type, then check the port
-   handles it.
-5. **HUD (iPhone)**: positions of the bar, right column, gauges, radar and build queue are from the iPhone branch;
-   still to port: the bar's slide animations (`setUiType:`, `-[GobWorld setUIPos:]` camBottomMargin changes), the
-   score number, `CellUpgrade` icon, message box, the HP-gauge fill positions (the remake keeps its own fill
-   offsets), the menu screens' iPhone layouts (`GuiTitle`, `GuiSelectSlot`, `GuiSelectStage` and dialogs: run
-   `devpath.py` on them; only their background art was switched so far). Also `GuiGame` (messages `setMessage:BG:AutoHide:`, gauges, `refreshCellUpgradeCost`), `DlgRadar`,
-   `DlgSystemMenu`, camera (`processCamera`, `validCamPos`, `onTap_ControlCam`).
-6. **Save data** (`GlobalInfo openDataFile`/`saveDataFile`, slots) — only needed to import original saves.
-7. Remaining uncited methods: see `TODO` rows in METHOD_INDEX.md.
+1. **Hit sound volume when the original's maths is NaN**: `onDamage:From:` positions the sound at
+   sqrt(pos − camera) / 10, the square root of a signed difference; for hits left of or below the camera that is
+   NaN, and what Apple's OpenAL did then is unknown. Those hits play at full volume.
+2. **Game clock**: `OWorld.update` runs fixed 1/60 s steps with at most 0.25 s of catch-up; the original ticks
+   once per display frame (identical at 60 frames a second).
+3. **Animations driven by tweens** rather than the original's per-frame easing: the base-upgrade bar slide
+   (original: a fifth of the way per frame) and the build/special/formation menu switches (`setUiType:`).
+4. **Menus' list layouts**: the stage list window and the save-slot rows keep the remake's own row layout (the
+   buttons, backgrounds and window are the original's iPhone ones). `-[GuiSelectSlot refreshSlot:]` and
+   `GuiSelectStage` rows are decoded only for their text offsets.
+5. **Dialog looks**: the equipment, special and result dialogs are the remake's own panels, with the original's
+   rules and texts; the original's DlgUpgradeEquip / DlgUpgradeItem / DlgSummary art and layouts are not used.
+6. **Score**: counted (first clears) but not shown in the HUD (`numScore`).
+
+## Not ported (not needed to play)
+
+- Save import from the original app (`GlobalInfo openDataFile`), Game Center, banners/ads, the web reward
+  request in `-[GlobalInfo reward:]`.
 
 ## Decided: not in the original (do not add)
 

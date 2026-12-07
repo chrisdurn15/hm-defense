@@ -94,8 +94,8 @@ category: `00xxx` Cr pickups (Type `Coin`), `001xx` cell pickups (`Mineral`), `0
   code (`processMove_Train`, `processAI_Train`) but no machine uses it.
 - `Refer`: BOT_A 0, BOT_D 1, BOT_P 2, BOT_R 3, else −1. `Rad` = collision radius.
 - `Coin%` = chance (out of 100) to drop on death; `Coin` = drop value (§7).
-- **[code]** `ItemRegen` is stored (`setItemGen:`) but never read. The `ItemRegen` and `MachRegen` tables are never
-  loaded by the 1.0.3 code.
+- **[code]** `ItemRegen` is stored (`setItemGen:`) but never read, and the `ItemRegen` table is never loaded.
+  The `MachRegen` table *is* used: it is what stage clears give (§12).
 
 ### MachInfo.mcb — the part tree of each machine
 A QChunk tree (`mcb.py`). Per machine: name (24 bytes), u32 HP, u32 EXP, then child chunks of type 4, each
@@ -242,11 +242,45 @@ enemy machines (the turrets and objects in the middle of some maps). Type 3 chil
 
 ## 10. Economy
 
-- **[code]** Cells regenerate in `processGameRule`: every 0.08 s, mineral += the CellResearch value, capped by the
-  storage. **[unknown]** exact cap/upgrade interplay — the remake still uses its own `CellCounter` (see PORT_STATUS).
+- **[code]** Cells (a float): `-[GobWorld processGameRule]` adds CellResearch's Param every 0.08 s while cells <
+  cap (no clamp, so the last step can overshoot). The battle starts with 40% of the cap. Cell pickups add their
+  value and clamp at the cap.
+- **[code]** Cap (`-[GlobalInfo updateBaseUpgrade]`): CellStorage's Param × (1 + temporary cell upgrades); the
+  in-battle cell upgrade can be bought 5 times and costs `(int)(cap × 0.6)` cells.
+- **[code]** Base upgrades (`-[DlgUpgradeBase setUpgrade]`) cost the current level row's UpgCost in Cr, sound 24;
+  BaseDefense sets the base's HP *and* max HP to the new value (a full repair); BaseCannon swaps `BaseWpn%02d`.
 - Build costs/upgrade costs: §2 tables. Special attacks are bought, upgraded, and installed into slots.
 
+## 12. Equipment and stage clears
+
+- A save owns build sets (GlobalInfo listBuyBuildSet) and special attacks (listBuyAttackSet), each with a level and
+  an `onSlot` (installed) flag. A new save (`-[GlobalInfo selectSlot:]`) owns and installs MachineGun, Tanker,
+  Missile, RifleTurret, and AirStrike-Bomb ×2, AirStrike-Missile ×2, AirStrike-Nuclear ×1.
+- The battle's build and special buttons list the installed sets; at most 7 of each. Install / Uninstall: sounds
+  21 / 22. Unit upgrade: the current level row's UpgCost in Cr (sound 25), up to the set's row count (10 units,
+  5 turrets). Specials: buy one use for the row's Cost (sound 23), upgrade for UpgCost (sound 26); a use is spent
+  when the attack goes off.
+- **Stage clear** (`-[DlgSummary initWithClear:]`, stage n from 0): +`n × 25 + 500` Cr. First clear: score +=
+  `n × 1000 + 1000`; with `random() % 40 ≤ 9`, `addNewMach` (MachRegen: a weighted pick among unowned sets,
+  `random() % total`; installed if < 7), and if that gives nothing, or otherwise, `addNewItem`. Later clears:
+  `addNewItem` (one of Bomb, Missile, Nuclear, EMP, Crossfire with `random() % 5`, `random() % 4 + 1` uses;
+  installed if < 7). HeavyMissile and LaserTurret are commented out of MachRegen: unobtainable in 1.0.3.
+- **Stage 80**: `Boss_01` is a MapInfo object (a 0.4-speed tank) at (23, 988); nothing in the code is boss-specific.
+
 ## 11. UI flows and sounds
+
+- **Messages** (`-[GuiGame setMessage:BG:AutoHide:]`): `MessageBox.png` (2 backgrounds) at msgPos (216 points above
+  the centre on iPhone), sound 6; y = msgPos + |sin(t/0.6 × 3π) × (0.6 − t) × 16| for the first 0.6 s; auto-hide
+  after 10 s; hiding flattens it (scaleY += (0.09 − scaleY) × 0.25 per frame until ≤ 0.1). Texts from
+  `Description_us`: "Tap to attack." while a special is armed, "Tap to build." for a turret, "Not enough Mach." when
+  a crossfire finds no unit (the use is then kept).
+- **Bar** (`-[GuiGame tick]`): rests at uiDefaultPos − 4 (−182 points on iPhone); the camera's bottom margin is the
+  bar's y + uiWorldMargin (240 on iPhone: 58 points). The base-upgrade menu slides it to destUiPos 82 (iPhone) /
+  128 (iPad), easing a fifth of the way per frame.
+- **Help** (`GuiHelp`): opened by `setStage:` while the save's help counter ≤ 4 (then +5: the first battle only),
+  paused; HelpScrMain then pages HelpScr01–07; taps by screen quarter (bottom: exit, left/right: previous/next).
+- **Sound volume**: everything plays at full volume except the hit sounds of `onDamage:From:` (OpenAL, see
+  `OWorld.hitSoundGain`).
 
 - **Install / Uninstall** (`-[DlgBuildMach installMach:]` / `uninstallMach:`): sets the build set's `onSlot` to
   true/false, refreshes the build buttons (type 1) and the upgrade dialog, plays sound 21 / 22. No slot-count check

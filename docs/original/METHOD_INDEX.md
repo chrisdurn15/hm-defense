@@ -14,7 +14,7 @@ Status values:
 - `DEAD CODE` / `data:` — notes from decoding.
 - `TODO` — game code not cited by any Kotlin file yet. Either not ported, or ported without a citation comment. Check before assuming.
 
-Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data 22, DEAD 1, only 1
+Totals: engine 526, accessor 269, TODO 200, ported 133, EMPTY 83, class 66, data 22, DEAD 1, only 1
 
 ## EAGLViewController
 
@@ -136,9 +136,9 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 |---|---|---|---|
 | 5ef4-5fbc | 200 | `init` | TODO |
 | 5fbc-6028 | 108 | `dealloc` | TODO |
-| 6028-67e4 | 1980 | `start` | TODO |
+| 6028-67e4 | 1980 | `start` | ported: orig/OWorld.kt |
 | 67e4-7568 | 3460 | `tick` | TODO |
-| 7568-768c | 292 | `clearAllScreen` | TODO |
+| 7568-768c | 292 | `clearAllScreen` | ported: orig/OWorld.kt |
 | 768c-76d4 | 72 | `changeScreen:` | TODO |
 | 76d4-7744 | 112 | `refreshScreen` | TODO |
 | 7744-7840 | 252 | `setScreen_Title` | TODO |
@@ -294,7 +294,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 13dc8-13de0 | 24 | `setDashVel:` | class ported in orig/OMach.kt (method not cited: check) |
 | 13de0-13e84 | 164 | `setStepSize:` | class ported in orig/OMach.kt (method not cited: check) |
 | 13e84-13fd0 | 332 | `useRepairItem:` | class ported in orig/OMach.kt (method not cited: check) |
-| 13fd0-1422c | 604 | `onDamage:From:` | ported: orig/OMach.kt |
+| 13fd0-1422c | 604 | `onDamage:From:` | ported: orig/OMach.kt, orig/OWorld.kt |
 | 1422c-143e0 | 436 | `onCrash` | ported: orig/OMach.kt |
 | 143e0-143f8 | 24 | `onDestroy` | class ported in orig/OMach.kt (method not cited: check) |
 | 143f8-1442c | 52 | `setMoveVel:` | class ported in orig/OMach.kt (method not cited: check) |
@@ -351,12 +351,12 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 1596c-15c64 | 760 | `processEnemyGen` | ported: orig/OWorld.kt |
 | 15c64-15cd4 | 112 | `GetSpawnInfo:` | class ported in orig/OWorld.kt (method not cited: check) |
 | 15cd4-15e14 | 320 | `validCamPos` | class ported in orig/OWorld.kt (method not cited: check) |
-| 15e14-15f5c | 328 | `setUIPos:` | class ported in orig/OWorld.kt (method not cited: check) |
+| 15e14-15f5c | 328 | `setUIPos:` | ported: screens/StageScreen.kt |
 | 15f5c-160ec | 400 | `processCamera` | class ported in orig/OWorld.kt (method not cited: check) |
-| 160ec-1616c | 128 | `processGameRule` | ported: orig/OWorld.kt |
+| 160ec-1616c | 128 | `processGameRule` | ported: orig/OWorld.kt, screens/StageScreen.kt, ui/stage/CellCounter.kt |
 | 1616c-16244 | 216 | `tick` | ported: orig/OCore.kt, orig/OWorld.kt |
 | 16244-1627c | 56 | `setGameState:` | class ported in orig/OWorld.kt (method not cited: check) |
-| 1627c-169b8 | 1852 | `setStage:` | ported: orig/OWorld.kt, screens/StageScreen.kt |
+| 1627c-169b8 | 1852 | `setStage:` | ported: data/GameSave.kt, orig/OWorld.kt, screens/StageScreen.kt, ui/stage/HelpOverlay.kt |
 | 169b8-16b74 | 444 | `onClearStage` | class ported in orig/OWorld.kt (method not cited: check) |
 | 16b74-16c88 | 276 | `setNextStage` | class ported in orig/OWorld.kt (method not cited: check) |
 | 16c88-16e44 | 444 | `setGameOver` | class ported in orig/OWorld.kt (method not cited: check) |
@@ -426,10 +426,10 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 1a44c-1a468 | 28 | `sfxID:` | TODO |
 | 1a468-1a528 | 192 | `setLocaleCode:` | TODO |
 | 1a528-1a53c | 20 | `runCount` | accessor |
-| 1a53c-1a67c | 320 | `updateBaseUpgrade` | TODO |
+| 1a53c-1a67c | 320 | `updateBaseUpgrade` | ported: orig/OWorld.kt, screens/StageScreen.kt |
 | 1a67c-1a6e0 | 100 | `existEmptySlot` | TODO |
 | 1a6e0-1a7c0 | 224 | `initSlotWithName:Country:` | TODO |
-| 1a7c0-1afa0 | 2016 | `selectSlot:` | TODO |
+| 1a7c0-1afa0 | 2016 | `selectSlot:` | ported: data/Equipment.kt, data/GameSave.kt |
 | 1afa0-1b328 | 904 | `reward:` | TODO |
 | 1b328-1b3e0 | 184 | `deleteSlot:` | TODO |
 | 1b3e0-1b404 | 36 | `slotData:` | TODO |
@@ -670,13 +670,13 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | range | size | method | status |
 |---|---|---|---|
 | 232d0-23320 | 80 | `init` | class ported in orig/OBullet.kt (method not cited: check) |
-| 23320-23460 | 320 | `setTrailWidth:Len:BlockCnt:FadeDelay:FadeTime:` | class ported in orig/OBullet.kt (method not cited: check) |
+| 23320-23460 | 320 | `setTrailWidth:Len:BlockCnt:FadeDelay:FadeTime:` | ported: orig/OBullet.kt |
 | 23460-234e8 | 136 | `dealloc` | class ported in orig/OBullet.kt (method not cited: check) |
-| 234e8-23a18 | 1328 | `addValidPosX:Y:IsAdd:` | class ported in orig/OBullet.kt (method not cited: check) |
+| 234e8-23a18 | 1328 | `addValidPosX:Y:IsAdd:` | ported: orig/OBullet.kt |
 | 23a18-23b70 | 344 | `addTrailPosX:Y:` | ported: orig/OBullet.kt |
-| 23b70-23e8c | 796 | `tick` | class ported in orig/OBullet.kt (method not cited: check) |
+| 23b70-23e8c | 796 | `tick` | ported: orig/OBullet.kt |
 | 23e8c-23e90 | 4 | `isInCam` | EMPTY |
-| 23e90-23fac | 284 | `draw` | class ported in orig/OBullet.kt (method not cited: check) |
+| 23e90-23fac | 284 | `draw` | ported: orig/OWorldActor.kt |
 | 23fac-23fbc | 16 | `windEffect` | accessor |
 | 23fbc-23fcc | 16 | `setWindEffect:` | accessor |
 | 23fcc-23fdc | 16 | `diffuseEffect` | accessor |
@@ -708,7 +708,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 |---|---|---|---|
 | 25748-27668 | 7968 | `init` | ported: screens/StageScreen.kt, ui/stage/HpGauges.kt |
 | 27668-276c4 | 92 | `dealloc` | TODO |
-| 276c4-2817c | 2744 | `tick` | TODO |
+| 276c4-2817c | 2744 | `tick` | ported: listeners/stage/ShowUpgradeMenu.kt, screens/StageScreen.kt, ui/stage/MessageBox.kt |
 | 2817c-282e4 | 360 | `turnOffButtons:` | TODO |
 | 282e4-2836c | 136 | `turnOnButtons` | TODO |
 | 2836c-283b0 | 68 | `onClearStage` | TODO |
@@ -716,8 +716,8 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 28570-28728 | 440 | `setUiType:` | ported: ui/stage/buttons/FormationMenuButton.kt |
 | 28728-28780 | 88 | `setAttackPos:` | TODO |
 | 28780-287bc | 60 | `refreshBuildMachDlg` | TODO |
-| 287bc-28994 | 472 | `setMessage:BG:AutoHide:` | TODO |
-| 28994-289d0 | 60 | `hideMessage` | TODO |
+| 287bc-28994 | 472 | `setMessage:BG:AutoHide:` | ported: ui/stage/MessageBox.kt |
+| 28994-289d0 | 60 | `hideMessage` | ported: ui/stage/MessageBox.kt |
 | 289d0-28a8c | 188 | `refreshEnemyGauge:` | TODO |
 | 28a8c-28b48 | 188 | `refreshMyGauge:` | TODO |
 | 28b48-28b84 | 60 | `refreshMaxMineral` | TODO |
@@ -737,8 +737,8 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 |---|---|---|---|
 | 2a550-2a834 | 740 | `initWithLocale:Page:` | TODO |
 | 2a834-2a8a8 | 116 | `dealloc` | TODO |
-| 2a8a8-2a950 | 168 | `setPage:` | TODO |
-| 2a950-2acb4 | 868 | `onTap:State:ID:` | TODO |
+| 2a8a8-2a950 | 168 | `setPage:` | ported: ui/stage/HelpOverlay.kt |
+| 2a950-2acb4 | 868 | `onTap:State:ID:` | ported: ui/stage/HelpOverlay.kt |
 
 ## GuiMapLoading
 
@@ -754,7 +754,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 
 | range | size | method | status |
 |---|---|---|---|
-| 2b180-2b6e8 | 1384 | `init` | TODO |
+| 2b180-2b6e8 | 1384 | `init` | ported: screens/SavesSelectionScreen.kt |
 | 2b6e8-2b778 | 144 | `dealloc` | TODO |
 | 2b778-2b7a4 | 44 | `tick` | TODO |
 | 2b7a4-2c31c | 2936 | `refreshSlot:` | TODO |
@@ -770,7 +770,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 
 | range | size | method | status |
 |---|---|---|---|
-| 2ca6c-2ce08 | 924 | `init` | TODO |
+| 2ca6c-2ce08 | 924 | `init` | ported: ui/start/TapToStart.kt |
 | 2ce08-2ce68 | 96 | `dealloc` | TODO |
 | 2ce68-2cecc | 100 | `tick` | TODO |
 | 2cecc-2d050 | 388 | `processTitle` | TODO |
@@ -807,20 +807,20 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 |---|---|---|---|
 | 2de70-2e010 | 416 | `init` | TODO |
 | 2e010-2e090 | 128 | `removeAllButtons` | TODO |
-| 2e090-2ef14 | 3716 | `refreshButtonsWithType:` | TODO |
+| 2e090-2ef14 | 3716 | `refreshButtonsWithType:` | ported: screens/StageScreen.kt |
 | 2ef14-2ef70 | 92 | `dealloc` | TODO |
 | 2ef70-2f270 | 768 | `tick` | TODO |
 | 2f270-2f3a8 | 312 | `buildMach:` | ported: screens/StageScreen.kt, ui/stage/slots/SlotKinds.kt |
-| 2f3a8-2f580 | 472 | `upgradeMach:` | TODO |
-| 2f580-2f680 | 256 | `installMach:` | TODO |
-| 2f680-2f780 | 256 | `uninstallMach:` | TODO |
+| 2f3a8-2f580 | 472 | `upgradeMach:` | ported: data/Equipment.kt, ui/stage/dialog/UnitUpgradeMenu.kt |
+| 2f580-2f680 | 256 | `installMach:` | ported: data/Equipment.kt |
+| 2f680-2f780 | 256 | `uninstallMach:` | ported: data/Equipment.kt |
 | 2f780-2f89c | 284 | `setAttackPos:` | ported: screens/StageScreen.kt |
 | 2f89c-2fd60 | 1220 | `handleButton:` | TODO |
 | 2fd60-2fd74 | 20 | `GetTBuildButton:` | accessor |
 | 2fd74-2fd8c | 24 | `GetTBuildSet:` | TODO |
 | 2fd8c-2fda4 | 24 | `GetTBuildParts:` | TODO |
 | 2fda4-2fdb4 | 16 | `buildMachType` | accessor |
-| 2fdb4-2fdc4 | 16 | `buildBtnCnt` | accessor |
+| 2fdb4-2fdc4 | 16 | `buildBtnCnt` | ported: data/Equipment.kt |
 
 ## WndBuildSlot
 
@@ -847,21 +847,21 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 
 | range | size | method | status |
 |---|---|---|---|
-| 309b0-30aa8 | 248 | `setSelAttack:` | TODO |
+| 309b0-30aa8 | 248 | `setSelAttack:` | ported: screens/StageScreen.kt |
 | 30aa8-30cf8 | 592 | `init` | TODO |
 | 30cf8-30d54 | 92 | `dealloc` | TODO |
 | 30d54-30dc8 | 116 | `tick` | TODO |
 | 30dc8-30de0 | 24 | `initDialog` | TODO |
 | 30de0-318ec | 2828 | `refreshButtonsWithType:` | TODO |
-| 318ec-31bc4 | 728 | `setAttack` | TODO |
-| 31bc4-31d60 | 412 | `upgradeAttack:Cost:` | TODO |
-| 31d60-31eb8 | 344 | `buyAttack:Cost:` | TODO |
-| 31eb8-31f8c | 212 | `installAttack:` | TODO |
-| 31f8c-32060 | 212 | `uninstallAttack:` | TODO |
+| 318ec-31bc4 | 728 | `setAttack` | ported: orig/OSpecials.kt, screens/StageScreen.kt |
+| 31bc4-31d60 | 412 | `upgradeAttack:Cost:` | ported: ui/stage/dialog/SpecialAttackMenu.kt |
+| 31d60-31eb8 | 344 | `buyAttack:Cost:` | ported: ui/stage/dialog/SpecialAttackMenu.kt |
+| 31eb8-31f8c | 212 | `installAttack:` | ported: data/Equipment.kt, ui/stage/dialog/SpecialAttackMenu.kt |
+| 31f8c-32060 | 212 | `uninstallAttack:` | ported: data/Equipment.kt |
 | 32060-320a0 | 64 | `setAttackPos:` | TODO |
 | 320a0-3253c | 1180 | `handleButton:` | TODO |
 | 3253c-3254c | 16 | `uiType` | accessor |
-| 3254c-3255c | 16 | `buildBtnCnt` | accessor |
+| 3254c-3255c | 16 | `buildBtnCnt` | ported: data/Equipment.kt |
 
 ## MachBuildSet
 
@@ -894,7 +894,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 337e4-33da0 | 1468 | `refreshDlg` | TODO |
 | 33da0-3431c | 1404 | `drawLineFromButton:To:` | TODO |
 | 3431c-344cc | 432 | `setSelUpgrade:` | TODO |
-| 344cc-347f4 | 808 | `setUpgrade` | TODO |
+| 344cc-347f4 | 808 | `setUpgrade` | ported: listeners/stage/UpgradeSelectedItem.kt, orig/OWorld.kt |
 | 347f4-349c8 | 468 | `handleButton:` | TODO |
 
 ## DlgSummary
@@ -903,8 +903,8 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 |---|---|---|---|
 | 349c8-35600 | 3128 | `initWithClear:` | ported: screens/StageScreen.kt |
 | 35600-3565c | 92 | `dealloc` | TODO |
-| 3565c-35b30 | 1236 | `addNewMach` | TODO |
-| 35b30-35e64 | 820 | `addNewItem` | TODO |
+| 3565c-35b30 | 1236 | `addNewMach` | ported: data/Equipment.kt |
+| 35b30-35e64 | 820 | `addNewItem` | ported: data/Equipment.kt, screens/StageScreen.kt |
 | 35e64-35ff8 | 404 | `handleButton:` | TODO |
 
 ## SpDamageInfo
@@ -940,7 +940,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 | 3682c-369b4 | 392 | `init` | TODO |
 | 369b4-36a10 | 92 | `dealloc` | TODO |
 | 36a10-36a84 | 116 | `tick` | TODO |
-| 36a84-3778c | 3336 | `refreshMachButtons` | TODO |
+| 36a84-3778c | 3336 | `refreshMachButtons` | ported: ui/stage/dialog/UnitUpgradeMenu.kt |
 | 3778c-38308 | 2940 | `refreshAttackButtons` | TODO |
 | 38308-383fc | 244 | `setUpgradeMachItem:` | TODO |
 | 383fc-384f0 | 244 | `setUpgradeAttackItem:` | TODO |
@@ -1031,7 +1031,7 @@ Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data
 
 | range | size | method | status |
 |---|---|---|---|
-| 3bc90-3ccd8 | 4168 | `init` | TODO |
+| 3bc90-3ccd8 | 4168 | `init` | ported: screens/StageSelectionScreen.kt |
 | 3ccd8-3cd68 | 144 | `dealloc` | TODO |
 | 3cd68-3d078 | 784 | `tick` | TODO |
 | 3d078-3d670 | 1528 | `handleButton:` | TODO |
