@@ -14,6 +14,9 @@ Mesabloo/hm-defense. The owner (chrisdurn15) owns the original game and supplied
   `core/assets/reverse/disasm/gen_coverage.py` builds `docs/original/METHOD_INDEX.md` from these citations.
 - The owner is new to GitHub. Explain git/GitHub steps simply when they are involved.
 - iPhone builds are for the owner's own TestFlight only (WeMade owns the assets). Never submit to the App Store.
+- **Target the iPhone version**, not the iPad one: the remake plays as a retina iPhone (`orig/ODevice.kt`), the screen
+  is 640 × 960 (retina pixels = 2 per original point), and layouts come from the iPhone (`deviceType` 3) branches.
+  Use `devpath.py` to read them (see TOOLING.md).
 
 ## Read these before working
 

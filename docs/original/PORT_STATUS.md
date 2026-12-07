@@ -28,11 +28,17 @@ drops; unit pictures from parts in slots and the build queue; railgun burn, EMP 
 MachInfo.mcb; the five-purchase limit on temporary cell upgrades; 8-bit WAVs converted to 16-bit (libGDX cannot
 play 8-bit).
 
+Device: the remake plays as a **retina iPhone** (`orig/ODevice.kt`, see GAME_SPEC §0). Every deviceScale use in
+the ported battle code is reproduced; the screen is 640 × 960 and the battle HUD uses the iPhone positions of
+`-[GuiGame init]`. Setting `ODevice.type = ODevice.IPAD` switches the simulation and drawing back to iPad sizes,
+but the screens (UI_WIDTH/UI_HEIGHT, StageScreen positions) are only laid out for iPhone now.
+
 ## Approximations still in the port (fix these to be fully faithful)
 
 1. **Sound falloff**: `OWorld.soundGain` fades by distance from the screen centre; the original uses 3D audio
    (OpenAL positions). Decode `SoundManager`/`SoundEffect` play calls to match.
-2. **Trail wind and diffuse** (`GobTrailEffect tick`, `windEffect`, `diffuseEffect`): scaling approximated in `OTrail`.
+2. **Trail wind and diffuse** (`GobTrailEffect tick`): the settings are exact now (`setFire:`), but how
+   `OTrail.tick` applies them is approximated. Decode `-[GobTrailEffect tick]` and `addValidPosX:Y:IsAdd:`.
 3. **Shell ejection side**: ±π/2 by weapon side — verify in `PartsController_Weapon tick`.
 4. **Shadow alpha**: drawn fully black; the original's shadow tile/alpha not read yet (`PartsTile shadowTile`,
    `PartsManager bakePartsTiles`).
@@ -52,7 +58,11 @@ play 8-bit).
    stage, bonus Cr formula.
 4. **Boss_01 on stage 80**: confirm how it spawns (ESpawn_80 / MapInfo) and its MachList type, then check the port
    handles it.
-5. **HUD**: `GuiGame` (messages `setMessage:BG:AutoHide:`, gauges, `refreshCellUpgradeCost`), `DlgRadar`,
+5. **HUD (iPhone)**: positions of the bar, right column, gauges, radar and build queue are from the iPhone branch;
+   still to port: the bar's slide animations (`setUiType:`, `-[GobWorld setUIPos:]` camBottomMargin changes), the
+   score number, `CellUpgrade` icon, message box, the HP-gauge fill positions (the remake keeps its own fill
+   offsets), the menu screens' iPhone layouts (`GuiTitle`, `GuiSelectSlot`, `GuiSelectStage` and dialogs: run
+   `devpath.py` on them; only their background art was switched so far). Also `GuiGame` (messages `setMessage:BG:AutoHide:`, gauges, `refreshCellUpgradeCost`), `DlgRadar`,
    `DlgSystemMenu`, camera (`processCamera`, `validCamPos`, `onTap_ControlCam`).
 6. **Save data** (`GlobalInfo openDataFile`/`saveDataFile`, slots) — only needed to import original saves.
 7. Remaining uncited methods: see `TODO` rows in METHOD_INDEX.md.

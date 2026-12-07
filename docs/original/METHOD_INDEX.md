@@ -14,7 +14,7 @@ Status values:
 - `DEAD CODE` / `data:` — notes from decoding.
 - `TODO` — game code not cited by any Kotlin file yet. Either not ported, or ported without a citation comment. Check before assuming.
 
-Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 22, DEAD 1, only 1
+Totals: engine 526, accessor 271, TODO 226, ported 100, EMPTY 83, class 71, data 22, DEAD 1, only 1
 
 ## EAGLViewController
 
@@ -99,7 +99,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | range | size | method | status |
 |---|---|---|---|
 | 4d04-4d28 | 36 | `layerClass` | engine |
-| 4d28-5028 | 768 | `initWithCoder:` | engine |
+| 4d28-5028 | 768 | `initWithCoder:` | ported: orig/ODevice.kt, world/UIWorld.kt |
 | 5028-52d8 | 688 | `_createSurface` | engine |
 | 52d8-53b0 | 216 | `_destroySurface` | engine |
 | 53b0-5414 | 100 | `dealloc` | engine |
@@ -197,7 +197,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 
 | range | size | method | status |
 |---|---|---|---|
-| bdc8-c224 | 1116 | `initWithItem:` | class ported in orig/OUnits.kt (method not cited: check) |
+| bdc8-c224 | 1116 | `initWithItem:` | ported: orig/OUnits.kt |
 | c224-c270 | 76 | `dealloc` | class ported in orig/OUnits.kt (method not cited: check) |
 | c270-c938 | 1736 | `tick` | ported: orig/OWorldActor.kt |
 | c938-c950 | 24 | `pickerDead:` | ported: orig/OUnits.kt |
@@ -346,7 +346,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 
 | range | size | method | status |
 |---|---|---|---|
-| 15164-158e0 | 1916 | `init` | ported: orig/OGfx.kt |
+| 15164-158e0 | 1916 | `init` | ported: orig/ODevice.kt, orig/OGfx.kt, orig/OWorld.kt, screens/StageScreen.kt |
 | 158e0-1596c | 140 | `dealloc` | class ported in orig/OWorld.kt (method not cited: check) |
 | 1596c-15c64 | 760 | `processEnemyGen` | ported: orig/OWorld.kt |
 | 15c64-15cd4 | 112 | `GetSpawnInfo:` | class ported in orig/OWorld.kt (method not cited: check) |
@@ -356,7 +356,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | 160ec-1616c | 128 | `processGameRule` | ported: orig/OWorld.kt |
 | 1616c-16244 | 216 | `tick` | ported: orig/OCore.kt, orig/OWorld.kt |
 | 16244-1627c | 56 | `setGameState:` | class ported in orig/OWorld.kt (method not cited: check) |
-| 1627c-169b8 | 1852 | `setStage:` | ported: orig/OWorld.kt |
+| 1627c-169b8 | 1852 | `setStage:` | ported: orig/OWorld.kt, screens/StageScreen.kt |
 | 169b8-16b74 | 444 | `onClearStage` | class ported in orig/OWorld.kt (method not cited: check) |
 | 16b74-16c88 | 276 | `setNextStage` | class ported in orig/OWorld.kt (method not cited: check) |
 | 16c88-16e44 | 444 | `setGameOver` | class ported in orig/OWorld.kt (method not cited: check) |
@@ -379,15 +379,15 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | 18708-18780 | 120 | `getColListFromPos:` | ported: orig/OWorld.kt |
 | 18780-18b00 | 896 | `addColVector:` | ported: orig/OWorld.kt |
 | 18b00-18d18 | 536 | `readColBox:` | ported: orig/OWorld.kt |
-| 18d18-18d88 | 112 | `readSpawner:` | class ported in orig/OWorld.kt (method not cited: check) |
+| 18d18-18d88 | 112 | `readSpawner:` | ported: orig/OWorld.kt |
 | 18d88-196d0 | 2376 | `openMap:` | ported: orig/OWorld.kt |
 | 196d0-196e0 | 16 | `tileResMgr` | accessor |
 | 196e0-19734 | 84 | `clearTileResMgr` | class ported in orig/OWorld.kt (method not cited: check) |
 | 19734-19768 | 52 | `time` | class ported in orig/OWorld.kt (method not cited: check) |
 | 19768-19778 | 16 | `state` | accessor |
 | 19778-19788 | 16 | `stageStartTime` | accessor |
-| 19788-19798 | 16 | `deviceScale` | accessor |
-| 19798-197a8 | 16 | `mapHalfLen` | accessor |
+| 19788-19798 | 16 | `deviceScale` | ported: orig/ODevice.kt, orig/OWorld.kt |
+| 19798-197a8 | 16 | `mapHalfLen` | ported: orig/OWorld.kt |
 | 197a8-197bc | 20 | `pause` | accessor |
 | 197bc-197cc | 16 | `setPause:` | accessor |
 | 197cc-197e0 | 20 | `isSave` | accessor |
@@ -546,7 +546,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | 1fa00-1fa68 | 104 | `setTileName:` | TODO |
 | 1fa68-1fa78 | 16 | `getTileName` | accessor |
 | 1fa78-1fab0 | 56 | `setSocketCnt:` | TODO |
-| 1fab0-1fb6c | 188 | `setSocket:X:Y:` | TODO |
+| 1fab0-1fb6c | 188 | `setSocket:X:Y:` | ported: orig/OData.kt |
 | 1fb6c-1fb98 | 44 | `getSocket:` | TODO |
 | 1fb98-1fbac | 20 | `useCommonTile` | accessor |
 | 1fbac-1fbbc | 16 | `setUseCommonTile:` | accessor |
@@ -611,7 +611,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 |---|---|---|---|
 | 1ff88-200a0 | 280 | `init` | class ported in orig/OParts.kt (method not cited: check) |
 | 200a0-20144 | 164 | `setHvMach:` | class ported in orig/OParts.kt (method not cited: check) |
-| 20144-2084c | 1800 | `setPartsInfo:` | ported: orig/OData.kt, orig/OParts.kt, orig/OWorldActor.kt |
+| 20144-2084c | 1800 | `setPartsInfo:` | ported: orig/OData.kt, orig/OGfx.kt, orig/OParts.kt, orig/OWorldActor.kt |
 | 2084c-2085c | 16 | `getPartsInfo` | accessor |
 | 2085c-208ac | 80 | `getScale` | class ported in orig/OParts.kt (method not cited: check) |
 | 208ac-20960 | 180 | `setChildParts:Socket:` | class ported in orig/OParts.kt (method not cited: check) |
@@ -706,7 +706,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 
 | range | size | method | status |
 |---|---|---|---|
-| 25748-27668 | 7968 | `init` | TODO |
+| 25748-27668 | 7968 | `init` | ported: screens/StageScreen.kt, ui/stage/HpGauges.kt |
 | 27668-276c4 | 92 | `dealloc` | TODO |
 | 276c4-2817c | 2744 | `tick` | TODO |
 | 2817c-282e4 | 360 | `turnOffButtons:` | TODO |
@@ -1472,7 +1472,7 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | 47168-471a8 | 64 | `vector:SetAngle:Len:` | engine |
 | 471a8-471d0 | 40 | `vector:Add:` | engine |
 | 471d0-471f8 | 40 | `vector:Sub:` | engine |
-| 471f8-4721c | 36 | `vector:Mul:` | engine |
+| 471f8-4721c | 36 | `vector:Mul:` | ported: orig/OWorld.kt |
 | 4721c-4723c | 32 | `vector:Div:` | engine |
 | 4723c-4726c | 48 | `vector:Length:` | engine |
 | 4726c-47298 | 44 | `vector:LengthSq:` | engine |
@@ -1499,8 +1499,8 @@ Totals: engine 530, accessor 273, TODO 228, ported 90, EMPTY 83, class 73, data 
 | 47778-478f8 | 384 | `makeTileWithImageAttacher:` | engine |
 | 478f8-47a34 | 316 | `makeAttachTile:FileName:FileCount:TileW:TileH:ImgW:ImgH:` | engine |
 | 47a34-47c80 | 588 | `getUniTile:` | engine |
-| 47c80-47f38 | 696 | `getTile:` | engine |
-| 47f38-47f7c | 68 | `getTileForRetina:` | engine |
+| 47c80-47f38 | 696 | `getTile:` | ported: orig/OGfx.kt |
+| 47f38-47f7c | 68 | `getTileForRetina:` | ported: orig/OGfx.kt |
 | 47f7c-48074 | 248 | `getTileWithURL:` | engine |
 | 48074-48210 | 412 | `getAlphaTile:` | engine |
 | 48210-482e8 | 216 | `getImage:` | engine |

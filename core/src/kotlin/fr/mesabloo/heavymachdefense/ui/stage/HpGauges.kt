@@ -64,7 +64,7 @@ class EnemyGauge(private val life: KProperty0<Long>) :
  */
 class HpGauges(playerLife: KProperty0<Long>, enemyLife: KProperty0<Long>, gap: Float = 0f) : Group() {
     init {
-        val texture = stageAssetsManager.get(StageAssetsManager.UI.HP_GAUGE)
+        val texture: com.badlogic.gdx.graphics.Texture = stageAssetsManager.get(StageAssetsManager.UI.HP_GAUGE)
         val half = texture.width / 2
         this.addActor(Image(com.badlogic.gdx.graphics.g2d.TextureRegion(texture, 0, 0, half, texture.height)))
         this.addActor(Image(com.badlogic.gdx.graphics.g2d.TextureRegion(texture, half, 0, half, texture.height)).also {

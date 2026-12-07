@@ -10,12 +10,61 @@ decoded yet.
 
 ---
 
+## 0. Devices: the remake plays as a retina iPhone
+
+The original runs on iPad and iPhone with different sizes. `-[EAGLView initWithCoder:]` sets `deviceType`:
+**1 iPad, 2 iPhone, 3 retina iPhone** (content scale 2). The remake plays as **3** (`orig/ODevice.kt`); its screen is
+640 × 960 retina pixels = the iPhone's 320 × 480 points.
+
+`-[GobWorld init]` sizes by device **[code]**:
+
+| field | iPad | iPhone |
+|---|---|---|
+| deviceScale | 1 | 0.5 |
+| mapLen / mapHalfLen | 2048 / 1024 | 1024 / 512 |
+| leftUIPos / rightUIPos (screen x of the map's edges) | 128 / 640 | 0 / 256 |
+| camCenter (half the screen height) | 512 | 240 |
+| radarPos / radarSize | (55, 824) / (32, 128) | (18, 398) / (16, 64) |
+| colUnitSize | 128 | 64 (128 × deviceScale) |
+| camera x (`setStage:`) | 0 | 32 |
+| camBottomMargin (`setStage:`) | 178 | 178 |
+
+So on iPhone the whole world is half size in points. **What is and is not scaled matters**: the original multiplies
+by deviceScale in specific places only, and every other literal keeps the same number, which on iPhone means points
+(twice as big relative to the map). The remake reproduces this exactly. Scaled on iPhone:
+- data loading: MachList speed and radius (`openMachInfo`), weapon speed, blast range and shot range
+  (`openWeaponInfo`), part sockets (`setSocket:X:Y:`, after truncating to whole pixels on every device);
+- world: map objects, walls, collision grid, spawner x (±220) and y (+32), base (84) and attack line (50), unit step
+  size and radius, unit spawn x (±220, `BuildItem tick`);
+- AI: player `aiMove` (jitter 16, limits ±110, step 160), `checkMoveAhead:` look distance (160), enemy
+  `processAI_Vehicle` limits (±110) and step (160), pickup search range (100 to 400, +10);
+- effects: wreck smoke speed, air strike path (1200, 4/frame) and spread, trail width/length/diffusion (and wind
+  divided by it), laser lightning and tracer thickness, recoil (5), shadow offset.
+
+Not scaled (so different on iPhone): enemy side jitter (±16), pickup burst speed (3 to 7), damage smoke, bipod and
+vehicle arrival (4), collision radius against walls (16), chase thresholds, every speed/angle constant not listed above.
+
+**Images**: `-[QobImage tick]` draws an image flagged for retina at half scale. `-[ResMgr_Tile getTileForRetina:]`
+sets the flag (never on iPad); images are cached by name, so the first load decides unless a later
+`getTileForRetina:` flags it. On iPhone every world image is flagged except `Efx_BulletTrail` and `Efx_Lightning`
+(whose callers scale them by deviceScale themselves). On a retina iPhone `getTile:` prefers `name@2x.ext`.
+Backgrounds: a non-retina iPhone (type 2) uses `iPon_BG_*`; a retina iPhone uses the iPad `BG_*` images.
+
+**HUD (iPhone, points from the screen centre)** **[code]** `-[GuiGame init]`: bottom bar `GameUI_BG`
+(`iPon_GameUI_BG@2x`) at (0, −178); on it: stage number (−96, −28), Cr (−88, −49, right-aligned), score (−154, −5),
+menu button (124, −28), base-upgrade button (124, −51), mode buttons (−89, −50)·ds, (2, −50)·ds, (97, −50)·ds,
+upgrade panels `GameUI_BtmL`/`BtmR` at (−256, −384)·ds / (128, −384)·ds. HP gauge halves at (−102, 231) and
+(32, 231). Right column (`baseBuildSlot`) at (96, 12): cell-upgrade icon (22, 411)·ds, cells (60, 438)·ds,
+upgrade-equipment button (74, −356)·ds; the build-slot column (`DlgBuildMach`) is the same image and offsets as on
+iPad. Build queue (`WndBuildSlot`) at (68, 188), items 36 points tall. Message box y = 216. iPad-only: the left
+column `GameUI_BuildSlot` and the title `UiTitle`. Use `devpath.py` (TOOLING.md) to read any other device branch.
+
 ## 1. Time, space, randomness
 
 - **[code]** The game runs at 60 frames a second and the world clock (`GobWorld time`) gains exactly `0.0166`
   per frame, so game time runs ~0.4% slower than real time. All "seconds" below are this clock.
-- **[code]** World coordinates: x from −256 to 256, y from −1024 (bottom, player side) to 1024 (top, enemy side).
-  `mapHalfLen` = 1024. Angles are radians, 0 = facing right, π/2 = up the map. `deviceScale` = 1 on iPhone.
+- **[code]** World coordinates (iPad; halve everything on iPhone, see §0): x from −256 to 256, y from −1024
+  (bottom, player side) to 1024 (top, enemy side). `mapHalfLen` = 1024. Angles are radians, 0 = facing right, π/2 = up the map. `deviceScale` = 1 on iPhone.
 - **[code]** The player's base stands at y = −1024 + 84. The enemy base stands at y = 1024 − 50; that y is also the
   **attack line** (`-[GobWorld setStage:]`).
 - **[code]** Randomness is C `random()`; a 0..1 value is `random() * 4.65661e-10`.
@@ -65,7 +114,8 @@ Socket 0 is the pivot; for weapons sockets 1..n−1 are muzzles, cycled per shot
 `Parts | Type | Grd | Dmg | Range | ShtRng | ShtCnt | ShtDly | RldDly | Speed | AimRt | sp1 | sp2 | UiTile | BltTile | EffType | EffTile | Shell | FireEff | ExplodeEff | ExplScl | FireSound`
 - `Type` → wpnType: Gun 0, Shotgun 1, Laser 2, Railgun 3, EMP 4, Bomb 5, Missile 6, Sniper 7, Nuclear 8, Bullet 9.
 - `EffType` → effect: none 0, Flame 2, Ion 3, Smoke 4, Trail 5, Laser 6, Rail 7, Shotgun 8.
-- `Dmg` damage per hit; `Range` = splash radius (0 = no splash); `ShtRng` = targeting range.
+- `Dmg` damage per hit; `Range` = splash radius (0 = no splash); `ShtRng` = targeting range — the game uses
+  **`(int)(ShtRng × 1.5)`** (`openWeaponInfo`, every device).
 - A burst is `ShtCnt` shots `ShtDly` s apart, then `RldDly` s reload. `Speed` = bullet speed (÷0.0166 per frame).
 - `AimRt` = spread/aim factor; `sp1`/`sp2` per type: Railgun/EMP: duration and damage of the lasting effect;
   Laser: chain radius.

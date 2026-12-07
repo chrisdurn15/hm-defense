@@ -32,6 +32,20 @@ python3 who.py 'sel installMach:' # which methods reference a pattern (callers o
 python3 clsref.py 0x<classref>    # class name behind a classref address
 ```
 
+### Device branches
+
+Much of the UI and world setup branches on `deviceType` (1 iPad, 2 iPhone, 3 retina iPhone). `devpath.py` follows
+one device's path through a method and `dec.py` decodes just that path:
+
+```sh
+python3 devpath.py 25748 27668 3 > /tmp/p3.txt     # -[GuiGame init], retina iPhone
+HMD_PATH=/tmp/p3.txt python3 dec.py 0x25748 0x27668
+python3 devpath.py 25748 27668 1 > /tmp/p1.txt     # same for iPad, then diff the two decodes
+```
+
+Only branches on the deviceType result are decided; other conditionals fall through and loops are not followed.
+`dec.py` sometimes loses a selector on a path (`CALL [r0 r1] 68f 188f`): read those spots with `dump_fn.py`.
+
 ## 3. Reading tips (learned the hard way)
 
 - `objc_msgSend` is the stub at `0x5cf8c`: `r0` = receiver, `r1` = selector, `r2`, `r3`, then stack = arguments.
