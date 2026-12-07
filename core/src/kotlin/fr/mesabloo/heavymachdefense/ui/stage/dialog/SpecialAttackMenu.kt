@@ -1,5 +1,11 @@
 package fr.mesabloo.heavymachdefense.ui.stage.dialog
 
+import fr.mesabloo.heavymachdefense.orig.OSound
+
+import fr.mesabloo.heavymachdefense.data.SpecialSlot
+
+import fr.mesabloo.heavymachdefense.data.Equipment
+
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.scenes.scene2d.InputEvent
@@ -28,7 +34,7 @@ import ktx.graphics.color
  * purchase), and upgrade them with Cr. Prices come from the original's tables. The game is paused while
  * it is open.
  */
-class SpecialAttackMenu(private val save: GameSave) :
+class SpecialAttackMenu(private val save: GameSave, private val onChanged: () -> Unit = {}) :
     Dialog("        ", WindowStyle().also {
         it.background = null
         it.titleFont = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
@@ -55,7 +61,7 @@ class SpecialAttackMenu(private val save: GameSave) :
         this.isModal = true
 
         this.addActor(this.bg.also {
-            it.width = 512f
+            it.width = 600f
         })
 
         this.buttonTable.also {
@@ -106,7 +112,8 @@ class SpecialAttackMenu(private val save: GameSave) :
         table.add(Label("Credits : ${this.save.credits} cr", this.style(FontManager.TREBUCHET_MS_BOLD_16_WHITE)))
             .colspan(3).padBottom(20f).row()
 
-        for (kind in SpecialKind.values()) {
+        // only the special attacks the save owns (GlobalInfo listBuyAttackSet), in the order they were got
+        for (kind in this.save.ownedSpecials) {
             if (combatData.specials[kind] == null) continue
             this.addRow(table, kind)
         }
@@ -139,6 +146,20 @@ class SpecialAttackMenu(private val save: GameSave) :
         val isMax = level >= maxLevel || stats.upgradeCost <= 0L
         table.add(this.button(if (isMax) "MAX" else "Up ${stats.upgradeCost} cr", !isMax && this.save.credits >= stats.upgradeCost) {
             this.upgrade(kind)
+        }).width(120f).padBottom(10f).padRight(4f)
+
+        // -[DlgSpecialAttack installAttack:] / uninstallAttack: (sounds 21 and 22)
+        val slot = SpecialSlot(kind)
+        val installed = Equipment.isInstalled(this.save, slot)
+        table.add(this.button(if (installed) "Uninstall" else "Install", installed || Equipment.canInstall(this.save, slot)) {
+            if (installed) {
+                Equipment.uninstall(this.save, slot)
+                OSound.play(22)
+            } else {
+                Equipment.install(this.save, slot)
+                OSound.play(21)
+            }
+            this.refresh()
         }).width(120f).padBottom(10f).row()
     }
 
@@ -148,6 +169,7 @@ class SpecialAttackMenu(private val save: GameSave) :
 
         this.save.credits -= cost
         this.save.specialCount[kind] = (this.save.specialCount[kind] ?: 0) + 1
+        OSound.play(23) // -[DlgSpecialAttack buyAttack:Cost:]
         this.refresh()
     }
 
@@ -158,13 +180,15 @@ class SpecialAttackMenu(private val save: GameSave) :
 
         this.save.credits -= cost
         this.save.specialUpgrades[kind] = level + 1
+        OSound.play(26) // -[DlgSpecialAttack upgradeAttack:Cost:]
         this.refresh()
     }
 
     private fun refresh() {
+        this.onChanged()
         this.rebuild()
         this.pack()
-        this.width = 512f
+        this.width = 600f
     }
 
     override fun act(delta: Float) {
@@ -184,7 +208,7 @@ class SpecialAttackMenu(private val save: GameSave) :
 
         this.rebuild()
         val dialog = super.show(stage, null)
-        dialog.width = 512f
+        dialog.width = 600f
         dialog.setPosition(stage.width / 2f - dialog.width / 2f, stage.height * 3f / 5f - dialog.height / 2f)
 
         return dialog

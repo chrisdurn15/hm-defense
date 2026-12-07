@@ -1,5 +1,11 @@
 package fr.mesabloo.heavymachdefense.ui.stage.dialog
 
+import fr.mesabloo.heavymachdefense.orig.OSound
+
+import fr.mesabloo.heavymachdefense.data.Slot
+
+import fr.mesabloo.heavymachdefense.data.Equipment
+
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.scenes.scene2d.InputEvent
@@ -25,18 +31,19 @@ import fr.mesabloo.heavymachdefense.ui.common.CloseButton
 import ktx.graphics.color
 
 /**
- * Lets the player spend Cr to upgrade each machine they own, one level at a time (up to level 10),
- * at the original game's prices. The game is paused while it is open.
+ * The original's equipment for build sets (-[DlgUpgradeEquip refreshMachButtons], -[DlgUpgradeItem
+ * initWithBuildSet:], -[DlgBuildMach upgradeMach:] / installMach: / uninstallMach:): every owned unit and turret
+ * set, its level, an upgrade for Cr (the current level's UpgCost, up to the set's last level, sound 25) and an
+ * Install / Uninstall button (sounds 21 and 22; at most 7 sets installed). The game is paused while it is open.
  *
- * @param onUpgraded called after each upgrade, so the build slots can show the new level
+ * @param onChanged called after each change, so the battle's build slots can follow
  */
-class UnitUpgradeMenu(private val save: GameSave, private val onUpgraded: () -> Unit) :
+class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> Unit) :
     Dialog("        ", WindowStyle().also {
         it.background = null
         it.titleFont = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
     }) {
     private companion object {
-        const val MAX_LEVEL = 10
         const val CLOSE = "close"
     }
 
@@ -50,7 +57,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onUpgraded: () -> 
         this.isModal = true
 
         this.addActor(this.bg.also {
-            it.width = 512f
+            it.width = 600f
         })
 
         this.buttonTable.also {
@@ -67,7 +74,27 @@ class UnitUpgradeMenu(private val save: GameSave, private val onUpgraded: () -> 
         it.fontColor = color
     }
 
-    /** Fills the menu with one row per owned machine. */
+    private fun button(text: String, enabled: Boolean, onClick: () -> Unit): TextButton =
+        TextButton(text, TextButton.TextButtonStyle().also {
+            it.down = TextureRegionDrawable(
+                StageAssetsManager.Dialog.unsafeTexture(StageAssetsManager.Dialog.SYSTEM_MENU_BUTTONS, "selected")
+            )
+            it.up = TextureRegionDrawable(
+                StageAssetsManager.Dialog.unsafeTexture(StageAssetsManager.Dialog.SYSTEM_MENU_BUTTONS, "normal")
+            )
+            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_16_WHITE]
+            it.fontColor = color(0.478f, 1.000f, 0.933f)
+            it.disabledFontColor = Color.GRAY
+        }).also {
+            it.isDisabled = !enabled
+            it.addListener(object : ClickListener() {
+                override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                    if (!it.isDisabled) onClick()
+                }
+            })
+        }
+
+    /** Fills the menu with one row per owned build set. */
     private fun rebuild() {
         val table = this.contentTable
         table.clear()
@@ -75,76 +102,63 @@ class UnitUpgradeMenu(private val save: GameSave, private val onUpgraded: () -> 
         table.pad(70f, 16f, 0f, 16f)
 
         table.add(Label("Upgrade Mach", this.font(FontManager.TREBUCHET_MS_BOLD_28_BLUE)))
-            .colspan(2).padBottom(8f).row()
-        table.add(Label("Credits : ${this.save.credits} cr", this.font(FontManager.TREBUCHET_MS_BOLD_16_WHITE)))
-            .colspan(2).padBottom(20f).row()
+            .colspan(3).padBottom(8f).row()
+        table.add(Label("Credits : ${this.save.credits} cr    Installed : ${this.save.buildSlots.size}/${Equipment.MAX_INSTALLED}",
+            this.font(FontManager.TREBUCHET_MS_BOLD_16_WHITE)))
+            .colspan(3).padBottom(20f).row()
 
-        val owned = this.save.buildSlots.filterIsInstance<MachineSlot>().map { it.kind }.distinct()
-        for (kind in owned) {
-            this.addRow(table, kind)
+        for (slot in Equipment.ownedBuilds(this.save)) {
+            this.addRow(table, slot)
         }
 
         table.add().padBottom(30f).row()
     }
 
-    private fun addRow(table: Table, kind: MachineKind) {
-        val level = (this.save.machineUpgrades[kind] ?: 1).coerceIn(1, MAX_LEVEL)
-        val current = combatData.machine(kind, level)
-        val isMax = level >= MAX_LEVEL || current.upgradeCost <= 0L
+    private fun addRow(table: Table, slot: Slot) {
+        val name = Equipment.nameOf(slot) ?: return
+        val maxLevel = Equipment.maxLevel(name)
+        val level = Equipment.level(this.save, slot).coerceIn(1, maxLevel.coerceAtLeast(1))
+        val cost = Equipment.upgradeCost(name, level)
+        val isMax = level >= maxLevel
 
-        val description = Table()
-        description.add(Label("${kind.machineName}  Lv.$level", this.font(FontManager.TREBUCHET_MS_BOLD_18))).left().row()
+        table.add(Label("$name  Lv.$level/$maxLevel", this.font(FontManager.TREBUCHET_MS_BOLD_16_WHITE)))
+            .left().expandX().fillX().padBottom(10f)
 
-        val changes = if (isMax) {
-            "Max level"
-        } else {
-            val next = combatData.machine(kind, level + 1)
-            val hp = "HP ${current.hp} > ${next.hp}"
-            val damage = if (current.weapon != null && next.weapon != null) {
-                "   DMG ${current.weapon.damage.toInt()} > ${next.weapon.damage.toInt()}"
+        table.add(this.button(if (isMax) "MAX" else "Up $cost cr", !isMax && this.save.credits >= cost) {
+            this.upgrade(slot)
+        }).width(130f).padBottom(10f).padRight(4f)
+
+        val installed = Equipment.isInstalled(this.save, slot)
+        table.add(this.button(if (installed) "Uninstall" else "Install", installed || Equipment.canInstall(this.save, slot)) {
+            if (installed) {
+                Equipment.uninstall(this.save, slot)
+                OSound.play(22)
             } else {
-                ""
+                Equipment.install(this.save, slot)
+                OSound.play(21)
             }
-            hp + damage
-        }
-        description.add(Label(changes, this.font(FontManager.TREBUCHET_MS_BOLD_12_WHITE))).left()
-
-        table.add(description).left().expandX().fillX().padBottom(10f)
-
-        val canAfford = this.save.credits >= current.upgradeCost
-        val button = TextButton(if (isMax) "MAX" else "${current.upgradeCost} cr", TextButton.TextButtonStyle().also {
-            it.down = TextureRegionDrawable(
-                StageAssetsManager.Dialog.unsafeTexture(StageAssetsManager.Dialog.SYSTEM_MENU_BUTTONS, "selected")
-            )
-            it.up = TextureRegionDrawable(
-                StageAssetsManager.Dialog.unsafeTexture(StageAssetsManager.Dialog.SYSTEM_MENU_BUTTONS, "normal")
-            )
-            it.font = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
-            it.fontColor = color(0.478f, 1.000f, 0.933f)
-            it.disabledFontColor = Color.GRAY
-        })
-        button.isDisabled = isMax || !canAfford
-        button.addListener(object : ClickListener() {
-            override fun clicked(event: InputEvent?, x: Float, y: Float) {
-                this@UnitUpgradeMenu.upgrade(kind)
-            }
-        })
-        table.add(button).width(160f).padBottom(10f).row()
+            this.changed()
+        }).width(130f).padBottom(10f).row()
     }
 
-    private fun upgrade(kind: MachineKind) {
-        val level = (this.save.machineUpgrades[kind] ?: 1).coerceIn(1, MAX_LEVEL)
-        val cost = combatData.machine(kind, level).upgradeCost
+    /** -[DlgBuildMach upgradeMach:] */
+    private fun upgrade(slot: Slot) {
+        val name = Equipment.nameOf(slot) ?: return
+        val level = Equipment.level(this.save, slot)
+        val cost = Equipment.upgradeCost(name, level)
+        if (level >= Equipment.maxLevel(name) || this.save.credits < cost) return
 
-        if (level >= MAX_LEVEL || cost <= 0L || this.save.credits < cost) return
-
+        Equipment.setLevel(this.save, slot, level + 1)
         this.save.credits -= cost
-        this.save.machineUpgrades[kind] = level + 1
-        this.onUpgraded()
+        OSound.play(25)
+        this.changed()
+    }
 
+    private fun changed() {
+        this.onChanged()
         this.rebuild()
         this.pack()
-        this.width = 512f
+        this.width = 600f
     }
 
     override fun act(delta: Float) {
@@ -164,7 +178,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onUpgraded: () -> 
 
         this.rebuild()
         val dialog = super.show(stage, null)
-        dialog.width = 512f
+        dialog.width = 600f
         dialog.setPosition(stage.width / 2f - dialog.width / 2f, stage.height * 3f / 5f - dialog.height / 2f)
 
         return dialog

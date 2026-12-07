@@ -41,7 +41,7 @@ class SavesSelectionScreen(game: MainGame, isLoading: Boolean = false) : Abstrac
         for (i in 0 until numberOfSaves) {
             this.saves.add(
                 i,
-                this.prefs.get<String>("$i")?.let { Json.decodeFromString(it) } ?: GameSave(
+                this.prefs.get<String>("$i")?.let { Json.decodeFromString<GameSave>(it).also { save -> fr.mesabloo.heavymachdefense.data.Equipment.normalize(save) } } ?: GameSave(
                     creationDate = Date(),
                     lastAccessedDate = Date()
                 )

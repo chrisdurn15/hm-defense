@@ -69,9 +69,8 @@ class CellCounter(
     }
 
     override fun act(delta: Float) {
-        if (!this.addCellsTask.isScheduled) {
-            cellMiningTimer.scheduleTask(this.addCellsTask, 0f, MINING_SPEED)
-        }
+        // the cells are produced by the battle (-[GobWorld processGameRule]); this only shows them
+
 
         this.current.setText(this.currentCells.get().toString())
         this.max.setText(this.maxCells.get().toString())

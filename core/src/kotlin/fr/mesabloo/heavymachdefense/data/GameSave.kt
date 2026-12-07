@@ -54,23 +54,40 @@ data class GameSave(
         SpecialKind.AIRSTRIKE_EMP to 1,
         SpecialKind.CROSSFIRE_MISSILE to 1
     ),
+    /**
+     * The installed build sets, in the battle's order. -[GlobalInfo selectSlot:] starts a new save with
+     * MachineGun, Tanker, Missile and RifleTurret, all installed.
+     */
     var buildSlots: MutableList<Slot> = mutableListOf(
-        MachineSlot(MachineKind.RIFLE)
+        MachineSlot(MachineKind.RIFLE),
+        MachineSlot(MachineKind.TANKER),
+        MachineSlot(MachineKind.MISSILE),
+        TurretSlot(TurretKind.RIFLE),
     ),
+    /** The installed special attacks: a new save has AirStrike-Bomb, -Missile and -Nuclear installed. */
     var specialSlots: MutableList<Slot> = mutableListOf(
         SpecialSlot(SpecialKind.AIRSTRIKE_BOMB),
         SpecialSlot(SpecialKind.AIRSTRIKE_MISSILE),
         SpecialSlot(SpecialKind.AIRSTRIKE_NUKE),
-        SpecialSlot(SpecialKind.AIRSTRIKE_EMP),
-        SpecialSlot(SpecialKind.CROSSFIRE_MISSILE)
     ),
+    /** Uses of each special attack: a new save has 2 bombs, 2 missiles and 1 nuclear strike. */
     var specialCount: HashMap<SpecialKind, Int> = hashMapOf(
-        SpecialKind.AIRSTRIKE_BOMB to 0,
-        SpecialKind.AIRSTRIKE_MISSILE to 0,
-        SpecialKind.AIRSTRIKE_NUKE to 0,
+        SpecialKind.AIRSTRIKE_BOMB to 2,
+        SpecialKind.AIRSTRIKE_MISSILE to 2,
+        SpecialKind.AIRSTRIKE_NUKE to 1,
         SpecialKind.AIRSTRIKE_EMP to 0,
         SpecialKind.CROSSFIRE_MISSILE to 0
-    )
+    ),
+    /** The build sets owned (GlobalInfo listBuyBuildSet), by original name, in the order they were bought. */
+    var ownedSets: MutableList<String> = mutableListOf("MachineGun", "Tanker", "Missile", "RifleTurret"),
+    /** The special attacks owned (GlobalInfo listBuyAttackSet), in the order they were bought. */
+    var ownedSpecials: MutableList<SpecialKind> = mutableListOf(
+        SpecialKind.AIRSTRIKE_BOMB,
+        SpecialKind.AIRSTRIKE_MISSILE,
+        SpecialKind.AIRSTRIKE_NUKE,
+    ),
+    /** The score (the original's slot data 0x2054): a first clear of stage n (from 0) adds n * 1000 + 1000. */
+    var score: Long = 0L
 ) {
     companion object {
         @Transient

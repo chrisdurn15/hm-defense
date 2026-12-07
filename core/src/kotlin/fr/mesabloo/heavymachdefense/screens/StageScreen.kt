@@ -1,5 +1,8 @@
 package fr.mesabloo.heavymachdefense.screens
 
+import fr.mesabloo.heavymachdefense.data.Equipment
+import fr.mesabloo.heavymachdefense.orig.ORandom
+
 import aurelienribon.tweenengine.TweenManager
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
@@ -120,7 +123,13 @@ class StageScreen(
     private val menuTweenManager = TweenManager()
 
     private var maxCells: Long
+    /** Cells before the battle exists; afterwards the battle's own count (-[GobWorld processGameRule]). */
+    private var startCells: Long = 0
     private var currentCells: Long
+        get() = if (this::world.isInitialized) this.world.mineral.toLong() else this.startCells
+        set(value) {
+            if (this::world.isInitialized) this.world.mineral = value.toFloat() else this.startCells = value
+        }
     private var temporaryCellUpgradesCount: Long = 0
     private var temporaryCellUpgradeCost: Long
 
@@ -166,10 +175,9 @@ class StageScreen(
     private lateinit var formationSlots: Group
 
     init {
-        this.maxCells = this.upgrades.cell_storage[this.save.mainUpgrades[UpgradeKind.CELL_STORAGE]?.minus(1)
-            ?: 0].storage * 2f.pow(this.temporaryCellUpgradesCount.toFloat()).toLong()
-        this.temporaryCellUpgradeCost = (this.maxCells * TEMPORARY_CELL_UPGRADE_RATIO).toLong()
-        this.currentCells = this.maxCells * 2 / 5
+        this.maxCells = this.cellCap().toLong()
+        this.temporaryCellUpgradeCost = (this.cellCap() * TEMPORARY_CELL_UPGRADE_RATIO).toInt().toLong()
+        this.currentCells = (this.cellCap() * 0.4f).toLong()
 
         this.cellResearchMultiplier =
             this.upgrades.cell_research[this.save.mainUpgrades[UpgradeKind.CELL_RESEARCH]?.minus(1) ?: 0].multiplier
@@ -245,48 +253,7 @@ class StageScreen(
 
         this.background.addActor(Group().also {
             this.machineSlots = it
-
-            var currentY = SLOT_MENU_HEIGHT - 76f
-            for (slot in this.save.buildSlots) {
-                it.addActor(when (slot) {
-                    is MachineSlot -> MachineBuildSlot(
-                        slot,
-                        this.save,
-                        this.builds,
-                        this::currentCells,
-                        this.buildQueue
-                    )
-                    is TurretSlot -> TurretBuildSlot(
-                        slot,
-                        this.save,
-                        this.builds,
-                        this::currentCells,
-                        this.buildQueue
-                    )
-                    else -> TODO()
-                }.also {
-                    it.setPosition(40f, currentY)
-
-                    if (it is TurretBuildSlot) {
-                        it.addListener(object : ClickListener() {
-                            override fun clicked(event: InputEvent?, x: Float, y: Float) {
-                                (event?.listenerActor as? TurretBuildSlot)?.let { slot -> this@StageScreen.chooseTurretSpot(slot) }
-                            }
-                        })
-                    }
-                    it.addListener(
-                        BuildMachineIfPossible(
-                            it,
-                            this::currentCells,
-                            this.buildQueue,
-                            this.builds,
-                            this::upgradeMenuShown
-                        )
-                    )
-                })
-
-                currentY -= 102f
-            }
+            this.fillMachineSlots(it)
 
             it.setPosition(640f + RIGHT_COLUMN_X, 966f + RIGHT_COLUMN_Y - SLOT_MENU_HEIGHT)
             it.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
@@ -296,29 +263,7 @@ class StageScreen(
         })
         this.background.addActor(Group().also {
             this.specialSlots = it
-
-            var currentY = SLOT_MENU_HEIGHT - 76f
-            for (slot in this.save.specialSlots) {
-                it.addActor(when (slot) {
-                    is SpecialSlot -> SpecialBuildSlot(slot, this.save, this.specials)
-                    else -> TODO()
-                }.also {
-                    it.setPosition(40f, currentY)
-
-                    // tap a special attack to arm it (tap again to cancel), then tap the map to fire it
-                    it.addListener(object : ClickListener() {
-                        override fun clicked(event: InputEvent?, x: Float, y: Float) {
-                            val screen = this@StageScreen
-                            val slot = event?.listenerActor as? SpecialBuildSlot ?: return
-                            if (screen.upgradeMenuShown || slot.isDisabled) return
-                            screen.armedSpecial = if (screen.armedSpecial == slot.kind) null else slot.kind
-                        }
-                    })
-
-                })
-
-                currentY -= 102f
-            }
+            this.fillSpecialSlots(it)
 
             it.setPosition(640f + RIGHT_COLUMN_X, 966f + RIGHT_COLUMN_Y - SLOT_MENU_HEIGHT)
             it.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
@@ -353,12 +298,12 @@ class StageScreen(
             group.touchable = Touchable.disabled
         })
 
-        this.specialAttackMenu = SpecialAttackMenu(this.save)
+        // the equipment menus change installed sets and levels: the battle's buttons follow
+        this.specialAttackMenu = SpecialAttackMenu(this.save) {
+            this.fillSpecialSlots(this.specialSlots)
+        }
         this.unitUpgradeMenu = UnitUpgradeMenu(this.save) {
-            // show the new levels in the build slots
-            this.machineSlots.children.filterIsInstance<MachineBuildSlot>().forEach { slot ->
-                slot.level = this.save.machineUpgrades[slot.kind] ?: 1
-            }
+            this.fillMachineSlots(this.machineSlots)
         }
 
         this.background.addActor(UpgradeEquipment(this.currentMenuKind).also {
@@ -480,7 +425,10 @@ class StageScreen(
         )
         this.world.crResearch = this.crResearchMultiplier
         this.world.onCredits = { count -> this.save.credits += count }
-        this.world.onMineral = { count -> this.currentCells = min(this.maxCells, this.currentCells + count) }
+        // -[GobWorld setStage:]: the battle starts with 40% of the cell cap; cells then come from the battle
+        this.world.maxMineral = this.cellCap()
+        this.world.mineralInc = this.cellResearchMultiplier
+        this.world.mineral = this.world.maxMineral * 0.4f
         this.terrain.addActor(OWorldActor(this.world))
 
         // an armed special attack fires where the player taps the map, and a chosen turret is built there
@@ -528,11 +476,9 @@ class StageScreen(
     override fun render(delta: Float) {
         this.menuTweenManager.update(delta)
 
-        // update cell storage capacity
-        this.maxCells =
-            this.upgrades.cell_storage[this.save.mainUpgrades[UpgradeKind.CELL_STORAGE]?.minus(1)
-                ?: 0].storage * 2f.pow(this.temporaryCellUpgradesCount.toFloat()).toLong()
-        this.temporaryCellUpgradeCost = (this.maxCells * TEMPORARY_CELL_UPGRADE_RATIO).toLong()
+        // update cell storage capacity (-[GlobalInfo updateBaseUpgrade])
+        this.maxCells = this.cellCap().toLong()
+        this.temporaryCellUpgradeCost = (this.cellCap() * TEMPORARY_CELL_UPGRADE_RATIO).toInt().toLong()
 
         this.cellResearchMultiplier =
             this.upgrades.cell_research[this.save.mainUpgrades[UpgradeKind.CELL_RESEARCH]?.minus(1) ?: 0].multiplier
@@ -557,6 +503,8 @@ class StageScreen(
                     this.world.changeBaseCannon(cannon)
                 }
                 this.world.crResearch = this.crResearchMultiplier
+                this.world.maxMineral = this.cellCap()
+                this.world.mineralInc = this.cellResearchMultiplier
                 OSound.volume = this.effectsVolume
                 this.world.listenerY = (this.scrollpane.scrollY.let { 2048f - it - this.scrollpane.height / 2f } - OWorldActor.OFFSET_Y) /
                     fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
@@ -590,23 +538,31 @@ class StageScreen(
         )
 
         val title = if (outcome == OWorld.Outcome.WON) {
-            val bonus = CLEAR_BONUS_PER_STAGE * this.level
+            // -[DlgSummary initWithClear:] with the stage index n (from 0)
+            val stage = this.level - 1
+            val bonus = stage * 25L + 500L
             this.save.credits += bonus
             lines.add("Stage Clear Bonus! $bonus cr")
 
             val previousClears = this.save.stageClears[this.level] ?: 0
+            if (previousClears <= 0) {
+                // a first clear adds to the score, and gives a new build set one time in four (random() % 40
+                // at most 9), or else (or when every set is owned) a special attack
+                this.save.score += stage * 1000L + 1000L
+                val newSet = if (ORandom.next() % 40 <= 9) Equipment.addNewMach(this.save) else null
+                if (newSet != null) {
+                    lines.add("You've got a new Mach. ($newSet)")
+                } else {
+                    this.addNewItemLine(lines)
+                }
+            } else {
+                this.addNewItemLine(lines)
+            }
+            this.fillMachineSlots(this.machineSlots)
+            this.fillSpecialSlots(this.specialSlots)
+
             this.save.stageClears[this.level] = previousClears + 1
             this.save.lastStageCompleted = max(this.save.lastStageCompleted, this.level)
-
-            if (previousClears == 0) {
-
-                if (MathUtils.random(39) < NEW_MACHINE_CHANCE) {
-                    this.pickNewMachine()?.let { kind ->
-                        this.save.buildSlots.add(MachineSlot(kind))
-                        lines.add("You've got a new Mach: ${kind.machineName}!")
-                    }
-                }
-            }
 
             "Stage Clear"
         } else {
@@ -619,24 +575,101 @@ class StageScreen(
         }
     }
 
-    /** Picks a machine the player does not have yet, weighted by the original's chances (MachRegen). */
-    private fun pickNewMachine(): MachineKind? {
-        val owned = this.save.buildSlots.filterIsInstance<MachineSlot>().map { it.kind }.toSet()
-        val candidates = combatData.newMachines.filterKeys { it !in owned }.filterValues { it > 0f }
-        if (candidates.isEmpty()) return null
-
-        var roll = MathUtils.random(candidates.values.sum())
-        for ((kind, weight) in candidates) {
-            roll -= weight
-            if (roll <= 0f) return kind
-        }
-        return candidates.keys.last()
+    /** -[DlgSummary addNewItem]: some uses of a special attack. */
+    private fun addNewItemLine(lines: MutableList<String>) {
+        val (kind, count) = Equipment.addNewItem(this.save)
+        lines.add("You've got ${Equipment.SPECIAL_SETS[kind]} x$count")
     }
 
     private fun allyBaseHp(): Int =
         combatData.bases.allyHp[((this.save.mainUpgrades[UpgradeKind.BASE_DEFENSE] ?: 1) - 1).coerceIn(0, 6)]
 
+    /** The battle's build buttons: the installed build sets (-[DlgBuildMach refreshButtonsWithType:]). */
+    private fun fillMachineSlots(group: Group) {
+        group.clearChildren()
+        val it = group
+        var currentY = SLOT_MENU_HEIGHT - 76f
+        for (slot in this.save.buildSlots) {
+            it.addActor(when (slot) {
+                is MachineSlot -> MachineBuildSlot(
+                    slot,
+                    this.save,
+                    this.builds,
+                    this::currentCells,
+                    this.buildQueue
+                )
+                is TurretSlot -> TurretBuildSlot(
+                    slot,
+                    this.save,
+                    this.builds,
+                    this::currentCells,
+                    this.buildQueue
+                )
+                else -> TODO()
+            }.also {
+                it.setPosition(40f, currentY)
+
+                if (it is TurretBuildSlot) {
+                    it.addListener(object : ClickListener() {
+                        override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                            (event?.listenerActor as? TurretBuildSlot)?.let { slot -> this@StageScreen.chooseTurretSpot(slot) }
+                        }
+                    })
+                }
+                it.addListener(
+                    BuildMachineIfPossible(
+                        it,
+                        this::currentCells,
+                        this.buildQueue,
+                        this.builds,
+                        this::upgradeMenuShown
+                    )
+                )
+            })
+
+            currentY -= 102f
+        }
+    }
+
+    /** The battle's special attack buttons: the installed special attacks. */
+    private fun fillSpecialSlots(group: Group) {
+        group.clearChildren()
+        val it = group
+        var currentY = SLOT_MENU_HEIGHT - 76f
+        for (slot in this.save.specialSlots) {
+            it.addActor(when (slot) {
+                is SpecialSlot -> SpecialBuildSlot(slot, this.save, this.specials)
+                else -> TODO()
+            }.also {
+                it.setPosition(40f, currentY)
+
+                // tap a special attack to arm it (tap again to cancel), then tap the map to fire it
+                it.addListener(object : ClickListener() {
+                    override fun clicked(event: InputEvent?, x: Float, y: Float) {
+                        val screen = this@StageScreen
+                        val slot = event?.listenerActor as? SpecialBuildSlot ?: return
+                        if (screen.upgradeMenuShown || slot.isDisabled) return
+                        screen.armedSpecial = if (screen.armedSpecial == slot.kind) null else slot.kind
+                    }
+                })
+
+            })
+
+            currentY -= 102f
+        }
+    }
+
     private var worldCannonLevel = 0
+
+    /**
+     * -[GlobalInfo updateBaseUpgrade]: the cell cap is CellStorage's Param plus that much again for each
+     * temporary cell upgrade bought in this battle (and the next upgrade costs 60% of the cap, cut to a whole
+     * number).
+     */
+    private fun cellCap(): Float {
+        val storage = this.upgrades.cell_storage[this.save.mainUpgrades[UpgradeKind.CELL_STORAGE]?.minus(1) ?: 0].storage.toFloat()
+        return storage + this.temporaryCellUpgradesCount.toFloat() * storage
+    }
     private lateinit var scrollpane: ScrollPane
 
     /**

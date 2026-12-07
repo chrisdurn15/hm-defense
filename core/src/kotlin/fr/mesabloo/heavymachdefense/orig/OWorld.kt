@@ -383,8 +383,24 @@ class OWorld(
         this.strikes.removeAll { it.done }
     }
 
-    /** -[GobWorld processGameRule]: cells are produced by the screen's own counter (see StageScreen). */
-    private fun processGameRule() {}
+    // the game state the original keeps in a global (0x6c7c8): cells, the cell cap and the cells added per step
+    /** Cells (a float, like the original's mineral). */
+    var mineral = 0f
+    /** The cell cap: CellStorage's Param times (1 + temporary cell upgrades) (-[GlobalInfo updateBaseUpgrade]). */
+    var maxMineral = 0f
+    /** Cells added every 0.08 s: CellResearch's Param. */
+    var mineralInc = 0f
+    private var mineralTime = 0f
+
+    /**
+     * -[GobWorld processGameRule]: every 0.08 s, while the cells are below the cap, add mineralInc (the original
+     * does not clamp, so the last step can go a little over the cap).
+     */
+    private fun processGameRule() {
+        if (this.time < this.mineralTime) return
+        if (this.mineral < this.maxMineral) this.mineral += this.mineralInc
+        this.mineralTime = this.time + 0.08f
+    }
 
     /**
      * -[GobWorld processEnemyGen]: two slow random waves set a difficulty between 0 and 1; every 10 to 45

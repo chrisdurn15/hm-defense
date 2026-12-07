@@ -192,7 +192,11 @@ class OPlayerMach(world: OWorld) : OMach(world) {
     fun pickupItem(item: Map<String, String>, count: Int) {
         when (item["Type"]) {
             "Coin" -> this.world.onCredits(count)
-            "Mineral" -> this.world.onMineral(count)
+            "Mineral" -> {
+                // cells: added, then cut back to the cap
+                this.world.mineral += count.toFloat()
+                if (this.world.mineral > this.world.maxMineral) this.world.mineral = this.world.maxMineral
+            }
         }
         this.pickupTime = this.world.time
         this.pickupText = item["Name"]
