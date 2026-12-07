@@ -595,7 +595,7 @@ abstract class OMach(val world: OWorld) {
         } else if (this.target?.isBase == true) {
             this.setTarget(from)
         }
-        OSound.play(8 + ORandom.next() % 3, this.world.soundGain(this.pos))
+        OSound.play(8 + ORandom.next() % 3, this.world.hitSoundGain(this.pos))
     }
 
     /** -[GobHvMach onCrash] */

@@ -26,7 +26,7 @@ class ShowUpgradeMenu(
     }
 
     override fun clicked(event: InputEvent?, x: Float, y: Float) {
-        if ((this.controlsPane.y < -1f).also { this.upgradeMenuShown.set(it) }) {
+        if ((this.controlsPane.y < -256f).also { this.upgradeMenuShown.set(it) }) {
             // menu is closed, open it
             this.open()
         } else {
@@ -43,17 +43,17 @@ class ShowUpgradeMenu(
         Timeline.createParallel()
             .push(
                 Tween.to(this.controlsPane, POSITION, OPEN_CLOSE_DURATION)
-                    .target(0f, 0f)
+                    .target(0f, UPGRADE_SLIDE - 512f)
                     .ease(Circ.OUT)
             )
             .push(
                 Tween.to(this.scrollPane, SIZE, OPEN_CLOSE_DURATION)
-                    .target(this.scrollPane.width, this.scrollPane.height - 512f)
+                    .target(this.scrollPane.width, this.scrollPane.height - UPGRADE_SLIDE)
                     .ease(Circ.OUT)
             )
             .push(
                 Tween.to(this.scrollPane, POSITION, OPEN_CLOSE_DURATION)
-                    .target(this.scrollPane.x, this.scrollPane.y + 512f)
+                    .target(this.scrollPane.x, this.scrollPane.y + UPGRADE_SLIDE)
                     .ease(Circ.OUT)
             )
             .start(this.tweenManager)
@@ -76,12 +76,12 @@ class ShowUpgradeMenu(
             )
             .push(
                 Tween.to(this.scrollPane, SIZE, OPEN_CLOSE_DURATION)
-                    .target(this.scrollPane.width, this.scrollPane.height + 512f)
+                    .target(this.scrollPane.width, this.scrollPane.height + UPGRADE_SLIDE)
                     .ease(Circ.OUT)
             )
             .push(
                 Tween.to(this.scrollPane, POSITION, OPEN_CLOSE_DURATION)
-                    .target(this.scrollPane.x, this.scrollPane.y - 512f)
+                    .target(this.scrollPane.x, this.scrollPane.y - UPGRADE_SLIDE)
                     .ease(Circ.OUT)
             )
             .setCallbackTriggers(TweenCallback.COMPLETE)
@@ -89,3 +89,9 @@ class ShowUpgradeMenu(
             .start(this.tweenManager)
     }
 }
+
+/**
+ * How far the bar slides up for the base upgrade menu: -[GuiGame tick] moves GameUI_BG from uiDefaultPos (-178
+ * points) to destUiPos (82 points on iPhone): 260 points, 520 pixels.
+ */
+const val UPGRADE_SLIDE = 520f

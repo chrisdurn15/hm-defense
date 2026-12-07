@@ -72,9 +72,12 @@ class StageScreen(
         const val RIGHT_COLUMN_X = -128f
         const val RIGHT_COLUMN_Y = -64f
 
-        /** The centre of the bottom bar (GameUI_BG at (0, -178) points from the screen centre), in pixels. */
+        /**
+         * The centre of the bottom bar, in pixels: -[GuiGame tick] keeps GameUI_BG at uiDefaultPos - 4 =
+         * -182 points from the screen centre.
+         */
         const val BAR_X = 320f
-        const val BAR_Y = 124f
+        const val BAR_Y = 116f
         const val SLOT_MENU_HEIGHT = 710f
         const val LIFE_SCALE = 1000L
 
@@ -207,9 +210,10 @@ class StageScreen(
             this.scrollpane = it
 
             // -[GobWorld setStage:] / -[GobWorld init] on iPhone: the camera sits at x = 32 points, so the
-            // 256-point-wide map fills the screen from x = 0 to 256 points (0 to 512 pixels); the map's
-            // bottom stops camBottomMargin = 178 points (356 pixels) above the bottom of the screen
-            val yOffset = 356f
+            // 256-point-wide map fills the screen from x = 0 to 256 points (0 to 512 pixels). -[GuiGame tick] sets
+            // the camera's bottom margin (-[GobWorld setUIPos:]) to the bar's y plus uiWorldMargin:
+            // -182 + 240 = 58 points, so the map's bottom stops 116 pixels above the bottom of the screen
+            val yOffset = 116f
 
             it.setBounds(0f, yOffset, 512f, UI_HEIGHT - yOffset)
             it.setSmoothScrolling(true)
@@ -400,7 +404,7 @@ class StageScreen(
             ).also {
                 // GameUI_BtmL at (-256, -384) * deviceScale points from the bar (and BtmR 256 pixels right of it):
                 // its bottom left is 64 pixels left of and 4 below the iPad place
-                it.setPosition(-64f, -4f)
+                it.setPosition(-64f, -12f)
             })
 
         controlsGroup.setPosition(0f, -512f)

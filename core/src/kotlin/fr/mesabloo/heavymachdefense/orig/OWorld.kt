@@ -476,10 +476,29 @@ class OWorld(
     fun onCredits(count: Int) = this.onCredits.invoke(count)
     fun onMineral(count: Int) = this.onMineral.invoke(count)
 
-    /** Sounds fade with their distance from the middle of the screen (the original plays them in 3D). */
-    fun soundGain(pos: Vec): Float {
-        val distance = kotlin.math.abs(pos.y - this.listenerY)
-        return (1f - (distance - 400f * this.deviceScale) / (600f * this.deviceScale)).coerceIn(0f, 1f)
+    /**
+     * The original plays every sound at full volume (SoundManager play:), except the hit sounds of
+     * -[GobHvMach onDamage:From:] (see [hitSoundGain]).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun soundGain(pos: Vec): Float = 1f
+
+    /**
+     * -[GobHvMach onDamage:From:] plays its hit sound with SoundManager play:X:Y: at
+     * (sqrt(pos.x - cam.x) / 10, sqrt(pos.y - cam.y) / 10), heard by a listener fixed at (0, 0)
+     * (-[GameMain clearAllScreen]) with OpenAL's default inverse distance model (reference distance 1, rolloff 1)
+     * and a maximum distance of 800 (-[GameMain start]): gain = 1 / clamp(distance, 1, 800). The camera's x is
+     * 32 points on iPhone (0 on iPad); its y is the screen's centre ([listenerY]). The square roots of negative
+     * differences are NaN in the original (a hit left of or below the camera); what Apple's OpenAL did with a NaN
+     * position is not known, so such hits play at full volume here.
+     */
+    fun hitSoundGain(pos: Vec): Float {
+        val camX = if (ODevice.isPad) 0.0 else 32.0
+        val x = kotlin.math.sqrt((pos.x - camX)) / 10.0
+        val y = kotlin.math.sqrt((pos.y - this.listenerY).toDouble()) / 10.0
+        if (x.isNaN() || y.isNaN()) return 1f
+        val d = kotlin.math.sqrt(x * x + y * y).coerceIn(1.0, 800.0)
+        return (1.0 / d).toFloat()
     }
 
     /**
