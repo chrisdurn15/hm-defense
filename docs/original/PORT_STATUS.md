@@ -78,12 +78,10 @@ but the screens (UI_WIDTH/UI_HEIGHT, StageScreen positions) are only laid out fo
 - Point-hit bullets (`Range` 0) only damage enemies; enemy point-hit shots do not hurt the player. This is the
   original's behaviour (the tanker's DummyWeapon also deals 5 damage in the original).
 
-## Original assets not in the repo yet
+## Original assets
 
-Checked against the `.ipa` by pixel content (renamed copies in Mesabloo's `gfx/` count as present). Battle data,
-battle images (every PartsInfo tile) and all 77 sounds are complete; all 94 `.tble` tables and the 3 `.mcb` files are
-decoded (`MachBuild_Parts.tbl` is an unused leftover: the game only loads `.tble`). Still only in the `.ipa`, needed
-when the original screens are ported:
+All original art, sounds and data are now in the repo (`core/assets/gfx/orig`, `sfx/orig`, `data/`), including the
+screens below that are not ported yet; they are listed so the next port knows what to use:
 
 - Upgrade/equip screens: `CommonUI_*`, `UpgradeBtn_*`, `UpgradeEquip_*`, `UpgradeLine`, `UpgradeMachBG`,
   `UpgradeTarget`, `Btn_BaseUpgrade_*`, `Btn_UpgradeBase_*`, `Btn_UpgradeEquip`, `InvenPage`, `Inven_BtnItem`,
@@ -96,7 +94,7 @@ when the original screens are ported:
   `SelStage_CompleteMark`, `Loading_*`, `NowLoading`, `Support`, `Banner_Portrait_HM1`.
 - Help screens: `HelpScrMain` and `HelpScr01`-`07`, English and Korean (iPhone, iPhone @2x and iPad).
 - 216 country flags (`ad.png`...`zw.png`) for the leaderboard.
-- Not needed: `P_Body_01/10/13/15/32`, `P_Wpn_32x16/64x16/64x32` (no PartsInfo or code uses them), launch images
+- Never used by 1.0.3 (not needed): `P_Body_01/10/13/15/32`, `P_Wpn_32x16/64x16/64x32` (no PartsInfo or code uses them), launch images
   (`Default*`), app icons (`nIcon*`), `Efx_LevelUp.jpg` (never loaded).
 
 ## Later
