@@ -48,4 +48,7 @@ Mesabloo/hm-defense. The owner (chrisdurn15) owns the original game and supplied
   `gh workflow run build.yml -R chrisdurn15/hm-defense --ref <branch>`, then `gh run watch <id>` and
   `gh run view <id> --log-failed` for errors. Working branch: `units-spawn` (merge to `main` when the owner is happy).
 - `.gitignore` excludes `*.png`, `*.wav` and `*.json`: add original assets/data with `git add -f`.
+- iPhone build (MobiVM, TestFlight only): `ios/` module, `.github/workflows/ios.yml`, setup in `docs/IPHONE.md`.
+  Only built with `-Pios` on Java 17 + Gradle 7.6; core must stay free of desktop-only classes (LWJGL3, gdx-dialogs):
+  platform services go through interfaces set by each launcher (e.g. `ui/GDXDialog.kt` `PlatformDialogs`).
 - Kotlin gotcha: a `var foo` property plus an explicit `fun setFoo(...)` clash on the JVM. Name methods differently.
