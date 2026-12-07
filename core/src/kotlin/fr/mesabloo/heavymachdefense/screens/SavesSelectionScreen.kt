@@ -58,15 +58,16 @@ class SavesSelectionScreen(game: MainGame, isLoading: Boolean = false) : Abstrac
 
         this.background.addActor(Background())
         this.background.addActor(BackButton().also {
-            it.setPosition(UI_WIDTH * 1f / 4f - it.width / 2f + 32f, 30f)
+            // -[GuiSelectSlot init] on iPhone: BACK, DEL and NEW at x 80, 160 and 240 points, y 30
+            it.setPosition(160f - it.width / 2f, 60f - it.height / 2f)
             it.addListener(BackToStart(this, it))
         })
         this.background.addActor(DeleteButton().also {
-            it.setPosition(UI_WIDTH * 2f / 4f - it.width / 2f, 30f)
+            it.setPosition(320f - it.width / 2f, 60f - it.height / 2f)
             it.addListener(DeleteSave(this))
         })
         this.background.addActor(NewButton().also {
-            it.setPosition(UI_WIDTH * 3f / 4f - it.width / 2f - 32f, 30f)
+            it.setPosition(480f - it.width / 2f, 60f - it.height / 2f)
             it.addListener(NewSave(this))
         })
 

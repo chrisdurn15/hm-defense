@@ -15,7 +15,10 @@ class TapToStart : Image(startAssetsManager.texture(StartAssetsManager.TAP_TO_ST
     private val tweenManager = TweenManager()
 
     init {
-        this.setPosition(UI_WIDTH / 2f - this.width / 2f, UI_HEIGHT / 2.25f - this.height / 2f)
+        // -[GuiTitle init] on iPhone: Main_TapToStart at (0, -32) points from the screen centre. It is not a
+        // retina image, so a retina iPhone draws it at 2 pixels per image pixel.
+        this.setSize(this.width * 2f, this.height * 2f)
+        this.setPosition(UI_WIDTH / 2f - this.width / 2f, UI_HEIGHT / 2f - 64f - this.height / 2f)
         this.touchable = Touchable.disabled
 
         /////////////////////////////////////////////

@@ -51,8 +51,10 @@ class StageSelectionScreen(
             //it.layout()
         }
         this.background.addActor(Table().also {
-            it.setPosition(128f, 140f)
-            it.setSize(512f, 664f)
+            // the stage list shows through the iPhone frame's window (iPon_SelStage_Fore@2x: full width,
+            // y 157 to 747 pixels)
+            it.setPosition(0f, 157f)
+            it.setSize(640f, 590f)
             it.touchable = Touchable.enabled
 
             it.add(scrollPane).expand().fill()
@@ -65,15 +67,16 @@ class StageSelectionScreen(
         })
 
         this.background.addActor(BackButton().also {
-            it.setPosition(UI_WIDTH * 1f / 4f - it.width / 2f + 32f, 30f)
+            // -[GuiSelectStage init] on iPhone: BACK at (80, 30), Support at (160, 30), OK at (240, 30) points
+            it.setPosition(160f - it.width / 2f, 60f - it.height / 2f)
             it.addListener(BackToSaves(this, it))
         })
         this.background.addActor(SupportButton().also {
-            it.setPosition(UI_WIDTH * 2f / 4f - it.width / 2f, 30f)
+            it.setPosition(320f - it.width / 2f, 60f - it.height / 2f)
             //it.addListener(DeleteSave(this))
         })
         this.background.addActor(OkButton().also {
-            it.setPosition(UI_WIDTH * 3f / 4f - it.width / 2f - 32f, 30f)
+            it.setPosition(480f - it.width / 2f, 60f - it.height / 2f)
             it.addListener(LoadStage(this))
         })
 
