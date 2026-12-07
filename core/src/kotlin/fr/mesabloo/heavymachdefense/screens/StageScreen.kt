@@ -1,5 +1,7 @@
 package fr.mesabloo.heavymachdefense.screens
 
+import fr.mesabloo.heavymachdefense.ui.stage.MessageBox
+
 import fr.mesabloo.heavymachdefense.data.Equipment
 import fr.mesabloo.heavymachdefense.orig.ORandom
 
@@ -155,6 +157,8 @@ class StageScreen(
     /** The special attack waiting for the player to tap where it should hit, if any. */
     private var armedSpecial: SpecialKind? = null
     private lateinit var specialHint: Label
+    private val messageBox = MessageBox { if (this::world.isInitialized) this.world.time else 0f }
+    private var shownWaitMessage: String? = null
 
     private var backgroundMusicVolume: Float = 1.0f
     private var effectsVolume: Float = 1.0f
@@ -452,8 +456,13 @@ class StageScreen(
                 if (count <= 0) return
 
                 val level = (screen.save.specialUpgrades[kind] ?: 1).coerceIn(1, combatData.specialMaxLevel(kind))
-                screen.save.specialCount[kind] = count - 1
-                screen.world.launchSpecial(kind.iconTilePrefix + level, worldX, worldY)
+                // -[DlgSpecialAttack setAttack]: a use is spent only when the attack goes off
+                if (screen.world.launchSpecial(kind.iconTilePrefix + level, worldX, worldY)) {
+                    screen.save.specialCount[kind] = count - 1
+                    screen.fillSpecialSlots(screen.specialSlots)
+                } else {
+                    screen.messageBox.setMessage(MessageBox.description("NoMoreMach"), 0, true)
+                }
             }
         })
 
@@ -466,6 +475,7 @@ class StageScreen(
             it.touchable = Touchable.disabled
             it.isVisible = false
         })
+        this.background.addActor(this.messageBox)
 
         this.background.addActor(Radar(scrollpane).also {
             // -[GobWorld init] on iPhone: radarPos (18, 398) and half size radarSize (16, 64) points
@@ -518,9 +528,20 @@ class StageScreen(
                 }
             }
 
-            this.specialHint.isVisible = this.armedSpecial != null || this.pendingTurret != null
-            this.specialHint.setText(if (this.pendingTurret != null) "Tap the map to place the turret" else "Tap the map to launch the attack")
-            this.specialHint.toFront()
+            // -[DlgSpecialAttack setSelAttack:] / -[DlgBuildMach buildMach:]: "Tap to attack." / "Tap to build."
+            // while waiting for a tap on the map; hidden once it is done
+            this.specialHint.isVisible = false
+            val waiting = when {
+                this.pendingTurret != null -> "TapToTurretPos"
+                this.armedSpecial != null -> "TapToAttackPos"
+                else -> null
+            }
+            if (waiting != this.shownWaitMessage) {
+                if (waiting != null) this.messageBox.setMessage(MessageBox.description(waiting), 0, false)
+                else this.messageBox.hideMessage()
+                this.shownWaitMessage = waiting
+            }
+            this.messageBox.toFront()
 
             val base = this.world.playerBase
             val enemyBase = this.world.enemyBase

@@ -97,19 +97,20 @@ fun targetMarker(world: OWorld, x: Float, y: Float, liveTime: Float) {
 
 /**
  * -[GobWorld setAirstrike:To:] and -[GobWorld setCrossfire:To:]: calls in a special attack bought as the
- * item [itemCode] (for example "02013": air-strike missile, level 3).
+ * item [itemCode] (for example "02013": air-strike missile, level 3). Returns whether it went off: a crossfire
+ * with no unit able to fire fails, and -[DlgSpecialAttack setAttack] then keeps the use.
  */
-fun OWorld.launchSpecial(itemCode: String, x: Float, y: Float) {
-    val item = origData.item(itemCode) ?: return
-    val kind = item["strParam"]?.trim() ?: return
+fun OWorld.launchSpecial(itemCode: String, x: Float, y: Float): Boolean {
+    val item = origData.item(itemCode) ?: return false
+    val kind = item["strParam"]?.trim() ?: return false
     if (kind.startsWith("AS_")) {
         val strike = OAirStrike(this, item)
         strike.setAttackPos(x, y)
         this.strikes.add(strike)
-        return
+        return true
     }
     // crossfire: every walking unit below the point, more than 100 and at most its range away, fires
-    val weapon = origData.weapons["%s_%02d".format(kind, item["Param1"]!!.trim().toFloat().toInt())] ?: return
+    val weapon = origData.weapons["%s_%02d".format(kind, item["Param1"]!!.trim().toFloat().toInt())] ?: return false
     var fired = false
     for (mach in this.players.toList()) {
         if (mach !is OPlayerMach || mach.hp < 1 || mach.machType != 0) continue
@@ -123,6 +124,7 @@ fun OWorld.launchSpecial(itemCode: String, x: Float, y: Float) {
     }
     targetMarker(this, x, y, if (fired) 3f else 0.5f)
     OSound.play(if (fired) 5 else 4)
+    return fired
 }
 
 /**
