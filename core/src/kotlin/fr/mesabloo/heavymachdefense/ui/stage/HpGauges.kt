@@ -57,17 +57,27 @@ class EnemyGauge(private val life: KProperty0<Long>) :
     }
 }
 
-class HpGauges(playerLife: KProperty0<Long>, enemyLife: KProperty0<Long>) : Group() {
+/**
+ * The two HP gauges (GameUI_HpGauge, split in a player half and an enemy half). On iPhone the original places
+ * the halves 12 pixels further apart than on iPad (-[GuiGame init]: (-102, 231) and (32, 231) points from the
+ * screen centre), so the enemy half is drawn [gap] pixels to the right of where it touches the player half.
+ */
+class HpGauges(playerLife: KProperty0<Long>, enemyLife: KProperty0<Long>, gap: Float = 0f) : Group() {
     init {
-        this.addActor(HpGaugesBackground().also {
-            this.width = it.width
-            this.height = it.height
+        val texture = stageAssetsManager.get(StageAssetsManager.UI.HP_GAUGE)
+        val half = texture.width / 2
+        this.addActor(Image(com.badlogic.gdx.graphics.g2d.TextureRegion(texture, 0, 0, half, texture.height)))
+        this.addActor(Image(com.badlogic.gdx.graphics.g2d.TextureRegion(texture, half, 0, half, texture.height)).also {
+            it.x = half + gap
         })
+        this.width = texture.width + gap
+        this.height = texture.height.toFloat()
         this.addActor(PlayerGauge(playerLife).also {
             it.setPosition(76f, 13f)
         })
         this.addActor(EnemyGauge(enemyLife).also {
-            it.setPosition(272f, 13f)
+            it.setPosition(272f + gap, 13f)
         })
+        this.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
     }
 }

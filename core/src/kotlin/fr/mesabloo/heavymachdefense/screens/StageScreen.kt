@@ -62,6 +62,14 @@ class StageScreen(
     private companion object {
         const val TEMPORARY_CELL_UPGRADE_RATIO = 0.6f
         const val SLOT_MENU_WIDTH = 128f
+
+        /** How far the right column (-[GuiGame init] baseBuildSlot) moves from its iPad place, in pixels. */
+        const val RIGHT_COLUMN_X = -128f
+        const val RIGHT_COLUMN_Y = -64f
+
+        /** The centre of the bottom bar (GameUI_BG at (0, -178) points from the screen centre), in pixels. */
+        const val BAR_X = 320f
+        const val BAR_Y = 124f
         const val SLOT_MENU_HEIGHT = 710f
         const val LIFE_SCALE = 1000L
 
@@ -186,30 +194,35 @@ class StageScreen(
             scrollpane = it
             this.scrollpane = it
 
-            val yOffset = 180f
+            // -[GobWorld setStage:] / -[GobWorld init] on iPhone: the camera sits at x = 32 points, so the
+            // 256-point-wide map fills the screen from x = 0 to 256 points (0 to 512 pixels); the map's
+            // bottom stops camBottomMargin = 178 points (356 pixels) above the bottom of the screen
+            val yOffset = 356f
 
-            it.setBounds(128f, yOffset, 512f, UI_HEIGHT - yOffset)
+            it.setBounds(0f, yOffset, 512f, UI_HEIGHT - yOffset)
             it.setSmoothScrolling(true)
             it.setScrollbarsVisible(false)
             it.setScrollingDisabled(true, false)
             it.setOverscroll(false, false)
 
             it.layout()
-            it.scrollTo(0f, 0f, 512f, 1024f - yOffset)
+            it.scrollTo(0f, 0f, 512f, UI_HEIGHT - yOffset)
             //it.layout()
         })
 
-        this.background.addActor(HpGauges(this::playerLife, this::enemyLife).also {
-            it.setPosition(128f, UI_HEIGHT - it.height - 3f)
-        })
-        this.background.addActor(BuildSlot().also {
-            it.setPosition(0f, 0f)
+        // -[GuiGame init] on iPhone, converted to pixels from the bottom left (points from the screen centre
+        // (160, 240), times 2). The right column (baseBuildSlot) is anchored at (96, 12) points: 128 pixels left
+        // of and 64 below its iPad anchor, so its contents keep their iPad offsets, moved by RIGHT_COLUMN.
+        // The iPad-only left column (GameUI_BuildSlot) and the title (UiTitle) are not on iPhone.
+        this.background.addActor(HpGauges(this::playerLife, this::enemyLife, gap = 12f).also {
+            // GameUI_HpGauge halves at (-102, 231) and (32, 231) points: centres (116, 942) and (384, 942)
+            it.setPosition(116f - 128f, 942f - it.height / 2f)
         })
         this.background.addActor(MachSlot().also {
-            it.setPosition(UI_WIDTH - it.width, 57f)
+            it.setPosition(UI_WIDTH + 128f - it.width + RIGHT_COLUMN_X, 57f + RIGHT_COLUMN_Y)
         })
         this.background.addActor(CellCounter(this::maxCells, this::currentCells, this::cellResearchMultiplier).also {
-            it.setPosition(652f, 995f)
+            it.setPosition(652f + RIGHT_COLUMN_X, 995f + RIGHT_COLUMN_Y)
         })
         this.background.addActor(
             CellTemporaryUpgrade(
@@ -217,7 +230,7 @@ class StageScreen(
                 this::temporaryCellUpgradeCost,
                 this::temporaryCellUpgradesCount
             ).also {
-                it.setPosition(630f, 972f)
+                it.setPosition(630f + RIGHT_COLUMN_X, 972f + RIGHT_COLUMN_Y)
             })
 
         this.background.addActor(BuildQueue(this::upgradeMenuShown, this.upgrades, this.save).also {
@@ -225,7 +238,9 @@ class StageScreen(
 
             it.height = 508f
             it.width = 64f
-            it.setPosition(22f, 692f - it.height)
+            // WndBuildSlot: (-328, 140) from the centre on iPad, (68, 188) points on iPhone: 400 pixels right
+            // and 204 up from its iPad place
+            it.setPosition(22f + 400f, 692f + 204f - it.height)
         })
 
         this.background.addActor(Group().also {
@@ -273,7 +288,7 @@ class StageScreen(
                 currentY -= 102f
             }
 
-            it.setPosition(640f, 966f - SLOT_MENU_HEIGHT)
+            it.setPosition(640f + RIGHT_COLUMN_X, 966f + RIGHT_COLUMN_Y - SLOT_MENU_HEIGHT)
             it.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
 
             it.alpha = 1f
@@ -305,7 +320,7 @@ class StageScreen(
                 currentY -= 102f
             }
 
-            it.setPosition(640f, 966f - SLOT_MENU_HEIGHT)
+            it.setPosition(640f + RIGHT_COLUMN_X, 966f + RIGHT_COLUMN_Y - SLOT_MENU_HEIGHT)
             it.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
 
             it.alpha = 0f
@@ -332,7 +347,7 @@ class StageScreen(
                     }
                 })
             })
-            group.setPosition(640f, 966f - SLOT_MENU_HEIGHT)
+            group.setPosition(640f + RIGHT_COLUMN_X, 966f + RIGHT_COLUMN_Y - SLOT_MENU_HEIGHT)
             group.setSize(SLOT_MENU_WIDTH, SLOT_MENU_HEIGHT)
             group.alpha = 0f
             group.touchable = Touchable.disabled
@@ -363,37 +378,46 @@ class StageScreen(
                 }
             })
 
-            it.setPosition(650f, 180f)
+            // Btn_UpgradeEquip at (37, -178) points from the right column's anchor: centre (586, 148)
+            it.setPosition(650f + RIGHT_COLUMN_X, 180f + RIGHT_COLUMN_Y)
         })
 
         val controlsGroup = Group()
 
-        controlsGroup.addActor(Controls().also {
-            it.setPosition(0f, 512f)
+        // the bar (GameUI_BG: iPon_GameUI_BG@2x on a retina iPhone) is centred at (0, -178) points from the
+        // screen centre: (320, 124) pixels; its contents are placed from that centre (BAR_X, BAR_Y)
+        controlsGroup.addActor(com.badlogic.gdx.scenes.scene2d.ui.Image(OGfx.texture("iPon_GameUI_BG@2x")).also {
+            it.touchable = Touchable.disabled
+            it.setPosition(BAR_X - it.width / 2f, BAR_Y - it.height / 2f + 512f)
         })
         controlsGroup.addActor(StageNumber(level).also {
-            it.setPosition(142f - it.width / 2f, 79f + 512f)
+            // NumSet_Stage at (-96, -28) points from the bar, centred (align 0.5)
+            it.setPosition(BAR_X - 192f - it.width / 2f, BAR_Y - 56f - it.height / 2f + 512f)
         })
         controlsGroup.addActor(Credits(save::credits).also {
-            it.setPosition(176f - it.width, 30f + 512f)
+            // NumSet_Cr at (-88, -49) points from the bar, right-aligned (align 1)
+            it.setPosition(BAR_X - 176f - it.width, BAR_Y - 98f - it.height / 2f + 512f)
         })
         controlsGroup.addActor(MenuButton().also {
-            it.setPosition(587f, 89f + 512f)
+            // QuickBtn tile 0 at (124, -28) points from the bar
+            it.setPosition(BAR_X + 248f - it.width / 2f, BAR_Y - 56f - it.height / 2f + 512f)
 
             it.addListener(ShowSystemMenu(this.systemMenu, this.ui, this::upgradeMenuShown))
         })
         controlsGroup.addActor(BaseUpgradeButton().also {
-            it.setPosition(587f, 22f + 512f)
+            // QuickBtn tile 2 at (124, -51) points from the bar
+            it.setPosition(BAR_X + 248f - it.width / 2f, BAR_Y - 102f - it.height / 2f + 512f)
             it.addListener(ShowUpgradeMenu(this.menuTweenManager, controlsGroup, scrollpane, this::upgradeMenuShown))
         })
+        // UiTitle is only drawn on iPad; the actor is kept (hidden) for the code that updates it
         controlsGroup.addActor(Title(this.currentMenuKind).also {
             this.title = it
-
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f + 3f, 130f + 512f)
+            it.isVisible = false
         })
 
         controlsGroup.addActor(BuildMachMenuButton().also {
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f - 90f, 47f + 512f)
+            // MachButton tiles at (-89, -50), (2, -50) and (97, -50) * deviceScale points from the bar
+            it.setPosition(BAR_X - 89f - it.width / 2f, BAR_Y - 50f - it.height / 2f + 512f)
             it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
             it.addListener(ResetAnimationsForOthers(controlsGroup, it))
             it.addListener(PlayAnimation(it))
@@ -402,7 +426,7 @@ class StageScreen(
             animationManager.setCurrentKeyframe(it.animationId, 7)
         })
         controlsGroup.addActor(SpecialAttackMenuButton().also {
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f + 2f, 47f + 512f)
+            it.setPosition(BAR_X + 2f - it.width / 2f, BAR_Y - 50f - it.height / 2f + 512f)
             it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
             it.addListener(ResetAnimationsForOthers(controlsGroup, it))
             it.addListener(PlayAnimation(it))
@@ -411,7 +435,7 @@ class StageScreen(
             animationManager.setCurrentKeyframe(it.animationId, 0)
         })
         controlsGroup.addActor(FormationMenuButton().also {
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f + 94f, 47f + 512f)
+            it.setPosition(BAR_X + 97f - it.width / 2f, BAR_Y - 50f - it.height / 2f + 512f)
             it.addListener(RemoveClickIfUpgradeMenuShown(this::upgradeMenuShown))
             it.addListener(ResetAnimationsForOthers(controlsGroup, it))
             it.addListener(PlayAnimation(it))
@@ -425,7 +449,9 @@ class StageScreen(
                 this.upgrades,
                 ShowUpgradeMenu(this.menuTweenManager, controlsGroup, scrollpane, this::upgradeMenuShown)
             ).also {
-                it.setPosition(0f, -512f + 512f)
+                // GameUI_BtmL at (-256, -384) * deviceScale points from the bar (and BtmR 256 pixels right of it):
+                // its bottom left is 64 pixels left of and 4 below the iPad place
+                it.setPosition(-64f, -4f)
             })
 
         controlsGroup.setPosition(0f, -512f)
@@ -494,7 +520,8 @@ class StageScreen(
         })
 
         this.background.addActor(Radar(scrollpane).also {
-            it.setPosition(22f, 698f)
+            // -[GobWorld init] on iPhone: radarPos (18, 398) and half size radarSize (16, 64) points
+            it.setPosition(36f - 32f, 796f - 128f)
         })
     }
 

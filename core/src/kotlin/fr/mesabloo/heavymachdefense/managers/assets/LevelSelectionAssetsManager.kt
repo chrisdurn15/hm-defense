@@ -17,7 +17,7 @@ class LevelSelectionAssetsManager : Disposable {
 
         const val SELECT_BUTTONS: String = "gfx/ui/buttons/stage-select.atlas"
         const val BACKGROUND: String = "gfx/ui/level/background.jpg"
-        const val FOREGROUND: String = "gfx/ui/level/foreground.png"
+        const val FOREGROUND: String = "gfx/orig/iPon_SelStage_Fore@2x.png" // the iPhone (retina) art, 640 x 960
 
         enum class ButtonState {
             DISABLED, NORMAL, HOVERED, SELECTED

@@ -8,7 +8,7 @@ import ktx.assets.load
 
 class MenuAssetsManager : Disposable {
     companion object {
-        const val BACKGROUND = "gfx/ui/slots/background.jpg"
+        const val BACKGROUND = "gfx/orig/iPon_SelSlot_BG@2x.jpg" // the iPhone (retina) art, 640 x 960
 
         const val SLOT = "gfx/ui/slots/slots.atlas"
     }

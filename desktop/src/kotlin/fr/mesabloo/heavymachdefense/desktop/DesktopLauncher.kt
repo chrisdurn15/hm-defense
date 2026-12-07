@@ -9,7 +9,7 @@ fun main() {
     val config = Lwjgl3ApplicationConfiguration()
     config.setIdleFPS(30)
     config.setForegroundFPS(60)
-    config.setWindowedMode(768, 1024)
+    config.setWindowedMode(640, 960) // a retina iPhone screen (320 x 480 points), like the original on iPhone
     config.setTitle("Heavy MACH: Defense")
     config.setWindowIcon(Files.FileType.Internal, "gfx/nIcon57.png")
 

@@ -6,8 +6,14 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 import fr.mesabloo.heavymachdefense.DEBUG
 import fr.mesabloo.heavymachdefense.internal.Batcher
 
-const val UI_WIDTH = 768f
-const val UI_HEIGHT = 1024f // the game screen is actually twice as high, but we only show half of it
+/*
+ * The screen, in pixels of a retina iPhone: the original's iPhone layout is 320 x 480 points, drawn at 2 pixels
+ * per point (-[EAGLView initWithCoder:] sets a content scale of 2). The original's art is mostly flagged for
+ * retina, so one image pixel is one of these units, exactly as the remake draws it.
+ * (The iPad layout was 768 x 1024; see fr.mesabloo.heavymachdefense.orig.ODevice.)
+ */
+const val UI_WIDTH = 640f
+const val UI_HEIGHT = 960f
 
 class UIWorld : Stage(FitViewport(UI_WIDTH, UI_HEIGHT)) {
     private val camera: OrthographicCamera = OrthographicCamera(UI_WIDTH, UI_HEIGHT)
