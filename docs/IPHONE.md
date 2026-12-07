@@ -86,7 +86,7 @@ Open the failed run, click the red step, and read the last lines. Common ones:
 - `ios/` is the libGDX iOS backend on MobiVM 2.3.27 (`ios/build.gradle`, `robovm.xml`, `Info.plist.xml`,
   `IOSLauncher.java`, `IOSDialogs.java`). It is only included in the build with `-Pios` (`settings.gradle`) and
   needs Java 17 + Gradle 7.6, so the desktop build (Java 11, Gradle 6.7 wrapper) is untouched.
-- `.github/workflows/ios.yml`: macOS 15 runner, Xcode 26, `gradle -Pios :ios:createIPA`, then
+- `.github/workflows/ios.yml`: macOS 15 (Intel) runner, Xcode 26, `gradle -Pios :ios:createIPA`, then
   `xcrun altool --upload-app`. Pushes to `units-spawn` that touch `ios/` or `core/` run an unsigned build only.
 - `ios/signing/asc.py`: App Store Connect API (certificate, bundle ID, a fresh App Store profile each run).
 - Build number = the workflow's run number; version = 1.0.3 (`ios/robovm.properties`).

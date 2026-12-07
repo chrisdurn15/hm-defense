@@ -24,7 +24,8 @@ concurrency: ios
 
 jobs:
   iphone:
-    runs-on: macos-15
+    # Intel Mac: GitHub has been short of Apple-silicon Macs (jobs were never picked up).
+    runs-on: macos-15-intel
     timeout-minutes: 90
     env:
       APP_ID: io.github.chrisdurn15.hmdefense
