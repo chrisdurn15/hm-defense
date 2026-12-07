@@ -54,6 +54,7 @@ class UpgradeSelectedItem(
                 return
 
             this.save.credits -= upgradeCost
+            fr.mesabloo.heavymachdefense.orig.OSound.play(24) // -[DlgUpgradeBase setUpgrade]
             this.save.mainUpgrades[selected.kind] = nextLevel
 
             selected.level = Pair(nextLevel.toLong(), maxLevel.toLong())

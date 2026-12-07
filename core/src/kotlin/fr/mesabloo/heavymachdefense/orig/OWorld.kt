@@ -271,11 +271,14 @@ class OWorld(
         this.playerBase.setParts("BaseWpn%02d".format(level), 4)
     }
 
+    /**
+     * -[DlgUpgradeBase setUpgrade]: a BaseDefense upgrade sets the base's hit points and maximum both to the new
+     * value (a full repair).
+     */
     fun changeBaseHp(hpMax: Int) {
         if (hpMax == this.playerBase.hpMax) return
-        val gained = hpMax - this.playerBase.hpMax
         this.playerBase.hpMax = hpMax
-        if (gained > 0) this.playerBase.hp += gained
+        this.playerBase.hp = hpMax
     }
 
     // ---------------------------------------------------------------- adding machines
