@@ -4,8 +4,11 @@ import com.badlogic.gdx.Files
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration
 import fr.mesabloo.heavymachdefense.MainGame
+import fr.mesabloo.heavymachdefense.ui.dialogs
 
 fun main() {
+    dialogs = DesktopDialogs()
+
     val config = Lwjgl3ApplicationConfiguration()
     config.setIdleFPS(30)
     config.setForegroundFPS(60)

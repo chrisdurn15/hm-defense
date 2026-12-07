@@ -1,0 +1,40 @@
+// The iPhone build, compiled ahead of time by MobiVM (RoboVM). Built on GitHub's macOS servers by
+// .github/workflows/ios.yml; it needs Java 17 and is only part of the build with -Pios (see settings.gradle).
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.mobidevelop.robovm:robovm-gradle-plugin:2.3.27"
+    }
+}
+
+apply plugin: "robovm"
+
+sourceSets.main.java.srcDirs = ["src/java"]
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+compileKotlin { kotlinOptions { jvmTarget = '1.8' } }
+
+ext.mainClassName = "fr.mesabloo.heavymachdefense.ios.IOSLauncher"
+
+dependencies {
+    implementation project(":core")
+    implementation "com.mobidevelop.robovm:robovm-rt:$roboVMVersion"
+    implementation "com.mobidevelop.robovm:robovm-cocoatouch:$roboVMVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-robovm:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-ios"
+    implementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-ios"
+}
+
+robovm {
+    archs = "arm64"
+}
+
+launchIPhoneSimulator.dependsOn build
+launchIPadSimulator.dependsOn build
+launchIOSDevice.dependsOn build
+createIPA.dependsOn build
+
+eclipse.project.name = appName + "-ios"

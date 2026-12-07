@@ -1,1 +1,5 @@
 include 'desktop', 'core'
+
+// The iPhone build (MobiVM) needs Java 17 and is only built when asked for with -Pios
+// (see .github/workflows/ios.yml), so the desktop build is untouched.
+if (startParameter.projectProperties.containsKey('ios')) include 'ios'

@@ -1,0 +1,127 @@
+# Builds the iPhone version on GitHub's Mac servers and sends it to TestFlight.
+# Run it from the Actions tab: "iPhone (TestFlight)" > "Run workflow".
+# TestFlight only: this never submits anything to the App Store for review.
+# The one-time setup (Apple account, secrets) is in docs/IPHONE.md.
+
+name: iPhone (TestFlight)
+
+on:
+  # Pushes to the working branch only check that the iPhone app still builds (unsigned, nothing uploaded).
+  push:
+    branches: [ units-spawn ]
+    paths: [ 'ios/**', 'core/**', 'build.gradle', 'settings.gradle', '.github/workflows/ios.yml' ]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Send the build to TestFlight (off = only check that it builds)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # to save the encrypted signing certificate the first time
+
+concurrency: ios
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      APP_ID: io.github.chrisdurn15.hmdefense
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      IOS_SIGNING_PASSWORD: ${{ secrets.IOS_SIGNING_PASSWORD }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Use Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 7.6 (MobiVM needs Java 17, which the desktop's Gradle 6.7 cannot run on)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Version and build number
+        run: |
+          sed -i '' "s/^app.build=.*/app.build=${{ github.run_number }}/" ios/robovm.properties
+          sed -i '' "s/^app.id=.*/app.id=$APP_ID/" ios/robovm.properties
+          cat ios/robovm.properties
+
+      - name: Signing certificate and provisioning profile
+        id: signing
+        if: inputs.upload
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+          export OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
+          python3 ios/signing/asc.py register
+          python3 ios/signing/asc.py check-app
+          python3 ios/signing/asc.py prepare
+
+      - name: Save the new certificate (encrypted) to the repo
+        if: inputs.upload && steps.signing.outputs.new_cert == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ios/signing/distribution.p12.enc
+          git commit -m "iPhone signing certificate (encrypted with the IOS_SIGNING_PASSWORD secret)"
+          git push
+
+      - name: Install the certificate and profile
+        if: inputs.upload
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/hmd.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "KEYCHAIN_PASSWORD=$KEYCHAIN_PASSWORD" >> "$GITHUB_ENV"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/signing/distribution.p12" -P "$IOS_SIGNING_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -s "$KEYCHAIN"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+          for DIR in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$DIR"
+            cp "$RUNNER_TEMP/signing/profile.mobileprovision" "$DIR/${{ steps.signing.outputs.profile }}.mobileprovision"
+          done
+          rm -f "$RUNNER_TEMP/signing/distribution.p12"
+
+      - name: Build the iPhone app
+        run: |
+          if [ "${{ inputs.upload }}" = "true" ]; then
+            SIGN="-Probovm.iosSignIdentity=${{ steps.signing.outputs.identity }} -Probovm.iosProvisioningProfile=${{ steps.signing.outputs.profile }} -Probovm.keychainPassword=$KEYCHAIN_PASSWORD"
+          else
+            SIGN="-Probovm.iosSkipSigning=true"
+          fi
+          gradle -Pios :ios:createIPA $SIGN --no-daemon --stacktrace
+          find ios/build/robovm -name "*.ipa" -maxdepth 3 -print
+
+      - name: Send to TestFlight
+        if: inputs.upload
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          IPA=$(find ios/build/robovm -name "*.ipa" -maxdepth 3 | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "Uploaded build ${{ github.run_number }}. TestFlight shows it after Apple finishes processing (usually 5-30 minutes)."
+
+      - name: Clean up the keychain
+        if: always() && inputs.upload
+        run: |
+          security delete-keychain "$RUNNER_TEMP/hmd.keychain-db" || true
+          rm -rf "$HOME/.appstoreconnect/private_keys"

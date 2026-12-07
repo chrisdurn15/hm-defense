@@ -34,7 +34,8 @@ compileKotlin {
     targetCompatibility = JavaVersion.VERSION_11
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11
+        // MobiVM (iPhone) compiles Java 8 bytecode; the desktop keeps Java 11.
+        jvmTarget = project.hasProperty('ios') ? '1.8' : JavaVersion.VERSION_11
     }
 
     dependsOn generateBuildConfig

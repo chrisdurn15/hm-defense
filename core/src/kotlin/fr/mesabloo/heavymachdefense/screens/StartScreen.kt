@@ -33,12 +33,10 @@ class StartScreen(game: MainGame, isLoading: Boolean = false) : AbstractScreen(g
     private val tweenManager = TweenManager()
 
     init {
-        Tween.registerAccessor(
-            com.badlogic.gdx.backends.lwjgl3.audio.Mp3.Music::class.java,
-            MusicAccessor<com.badlogic.gdx.backends.lwjgl3.audio.Mp3.Music>()
-        )
-        // TODO: insert for all platforms and for all kinds of formats
-        //       this is because Tween doesn't support walking on interfaces (and Music is one)
+        // The Tween engine looks accessors up by the target's concrete class (not its interfaces), and that class
+        // differs per backend (LWJGL3 Mp3.Music on desktop, IOSMusic on iPhone), so register the one in use.
+        @Suppress("UNCHECKED_CAST")
+        Tween.registerAccessor(this.backgroundMusic.javaClass as Class<Music>, MusicAccessor<Music>())
     }
 
     override fun show() {
