@@ -1,5 +1,7 @@
 package fr.mesabloo.heavymachdefense.screens
 
+import fr.mesabloo.heavymachdefense.ui.stage.HelpOverlay
+
 import fr.mesabloo.heavymachdefense.ui.stage.MessageBox
 
 import fr.mesabloo.heavymachdefense.data.Equipment
@@ -162,6 +164,8 @@ class StageScreen(
     private lateinit var specialHint: Label
     private val messageBox = MessageBox { if (this::world.isInitialized) this.world.time else 0f }
     private var shownWaitMessage: String? = null
+    /** The help is open: the battle waits (GuiHelp pauses the world). */
+    private var helpOpen = false
 
     private var backgroundMusicVolume: Float = 1.0f
     private var effectsVolume: Float = 1.0f
@@ -481,6 +485,13 @@ class StageScreen(
         })
         this.background.addActor(this.messageBox)
 
+        // -[GobWorld setStage:]: the help opens (game paused) while the save's help counter is at most 4
+        if (this.save.helpCount <= 4) {
+            this.helpOpen = true
+            this.ui.addActor(HelpOverlay("us") { this.helpOpen = false }.also { it.zIndex = 600000000 })
+            this.save.helpCount += 5
+        }
+
         this.background.addActor(Radar(scrollpane).also {
             // -[GobWorld init] on iPhone: radarPos (18, 398) and half size radarSize (16, 64) points
             it.setPosition(36f - 32f, 796f - 128f)
@@ -522,7 +533,7 @@ class StageScreen(
                 OSound.volume = this.effectsVolume
                 this.world.listenerY = (this.scrollpane.scrollY.let { 2048f - it - this.scrollpane.height / 2f } - OWorldActor.OFFSET_Y) /
                     fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
-                this.world.update(delta)
+                if (!this.helpOpen) this.world.update(delta)
 
                 this.world.outcome?.let { outcome ->
                     if (!this.resultShown) {

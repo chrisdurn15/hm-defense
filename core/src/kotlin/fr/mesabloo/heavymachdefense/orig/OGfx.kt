@@ -101,7 +101,7 @@ object OGfx : Disposable {
     )
 
     fun texture(name: String): Texture? = this.textures.getOrPut(name) {
-        val file = Gdx.files.internal("$FOLDER/$name.png")
+        val file = Gdx.files.internal("$FOLDER/$name.png").takeIf { it.exists() } ?: Gdx.files.internal("$FOLDER/$name.jpg")
         if (file.exists()) Texture(file).also { it.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) } else null
     }
 

@@ -87,7 +87,12 @@ data class GameSave(
         SpecialKind.AIRSTRIKE_NUKE,
     ),
     /** The score (the original's slot data 0x2054): a first clear of stage n (from 0) adds n * 1000 + 1000. */
-    var score: Long = 0L
+    var score: Long = 0L,
+    /**
+     * The help counter (slot data 0xc): -[GobWorld setStage:] opens the help while it is at most 4, then adds 5,
+     * so the help opens on a save's first battle.
+     */
+    var helpCount: Int = 0
 ) {
     companion object {
         @Transient
