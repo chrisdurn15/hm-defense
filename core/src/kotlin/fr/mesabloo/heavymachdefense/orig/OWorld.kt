@@ -5,9 +5,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Port of GobWorld: the battle of one stage, in the original's world coordinates (x from -256 to 256, y from
- * -1024 at the bottom to 1024 at the top, the player's base at the bottom). The original advances it 60
- * times a second, adding 0.0166 to its clock each time; [update] does the same.
+ * Port of GobWorld: the battle of one stage, in the original's world coordinates, which depend on the device
+ * ([ODevice]): on iPad x runs from -256 to 256 and y from -1024 at the bottom to 1024 at the top; on iPhone
+ * everything is halved (x from -128 to 128, y from -512 to 512, in points). The player's base is at the bottom.
+ * The original advances it 60 times a second, adding 0.0166 to its clock each time; [update] does the same.
  *
  * @param stageIndex the stage, from 0 (the original's index)
  * @param previousClears how many times this stage was cleared before (makes it start harder)
@@ -23,13 +24,26 @@ class OWorld(
     baseHp: Int,
 ) {
     companion object {
-        const val MAP_HALF_LEN = 1024f
-        /** -[GobWorld setStage:]: the attack line is 50 pixels below the top of the map. */
-        const val ATTACK_LINE_OFFSET = 50f
-        /** The player's base stands 84 pixels above the bottom of the map. */
-        const val BASE_OFFSET = 84f
         const val PARTICLES = 256
     }
+
+    // -[GobWorld init]: the sizes of the world and of the screen around it, by device
+    /** -[GobWorld deviceScale]: 1 on iPad, 0.5 on iPhone. */
+    val deviceScale = ODevice.scale
+    /** -[GobWorld mapLen]: the map's height (2048 on iPad, 1024 on iPhone). */
+    val mapLen = if (ODevice.isPad) 2048f else 1024f
+    /** -[GobWorld mapHalfLen] */
+    val mapHalfLen = if (ODevice.isPad) 1024f else 512f
+    /** The screen x where the battlefield starts and ends (the HUD column is to the right). */
+    val leftUIPos = if (ODevice.isPad) 128f else 0f
+    val rightUIPos = if (ODevice.isPad) 640f else 256f
+    /** The screen y of the camera's centre. */
+    val camCenter = if (ODevice.isPad) 512f else 240f
+    /** Where the radar is drawn on screen, and its size. */
+    val radarPos = if (ODevice.isPad) Vec(55f, 824f) else Vec(18f, 398f)
+    val radarSize = if (ODevice.isPad) Vec(32f, 128f) else Vec(16f, 64f)
+    /** The collision grid's cell size: 128 * deviceScale. */
+    val colUnitSize = this.deviceScale * 128f
 
     enum class Outcome { WON, LOST }
 
@@ -43,7 +57,8 @@ class OWorld(
         private set
     /** The highest unit this frame (-[GobWorld setTopPlayerPos:]), used by the formation order. */
     var topPlayerPos = -800f
-    val attackLineY = MAP_HALF_LEN - ATTACK_LINE_OFFSET
+    /** -[GobWorld setStage:]: the attack line is 50 * deviceScale below the top of the map. */
+    val attackLineY = this.mapHalfLen - this.deviceScale * 50f
 
     val players = mutableListOf<OMach>()
     val enemies = mutableListOf<OMach>()
@@ -71,7 +86,7 @@ class OWorld(
     var crResearch = 1f
 
     /** The centre of the screen, to make far sounds quieter. */
-    var listenerY = -MAP_HALF_LEN + 400f
+    var listenerY = -this.mapHalfLen + 400f * this.deviceScale
 
     // -[GobWorld processEnemyGen] state (TDifficultInfo)
     private var waveA = 0f
@@ -99,7 +114,10 @@ class OWorld(
     private fun openMap() {
         val map = origData.stages[(this.stageIndex + 1).toString()]
         map?.walls?.forEach { this.readColBox(it) }
-        map?.spawners?.forEach { this.addEnemyMach(it.name, it.x.toFloat(), it.y.toFloat()) }
+        // -[GobWorld readSpawner:]: positions are scaled by deviceScale
+        map?.spawners?.forEach {
+            this.addEnemyMach(it.name, it.x.toFloat() * this.deviceScale, it.y.toFloat() * this.deviceScale)
+        }
 
         val rows = origData.spawnTable(this.stageIndex + 1)
         val names = sortedSetOf<String>()
@@ -170,7 +188,11 @@ class OWorld(
         for (i in points.indices) {
             val a = points[i]
             val b = points[(i + 1) % points.size]
-            val edge = OColVector(Vec(a[0], a[1]), Vec(b[0], b[1]))
+            // +[QVector vector:Mul:] by deviceScale
+            val edge = OColVector(
+                Vec(a[0] * this.deviceScale, a[1] * this.deviceScale),
+                Vec(b[0] * this.deviceScale, b[1] * this.deviceScale)
+            )
             edge.setPrev(prev)
             this.registerWall(edge)
             prev = edge
@@ -179,28 +201,31 @@ class OWorld(
 
     /**
      * -[GobWorld addColVector:] (v1.0.3, Thumb 0x18780).
-     * At the original 1x world scale each cell is 128 pixels wide. Register
-     * an edge if either endpoint is in the cell expanded by 64 pixels on
-     * each side, or if its collision test hits any of the four interior
-     * sample points (32 or 96 pixels along each axis), with radius 128.
+     * Each cell is colUnitSize (128 * deviceScale) wide. Register an edge if either endpoint is in the cell
+     * expanded by half a cell on each side, or if its collision test hits any of the four interior sample
+     * points, with radius colUnitSize. The sample points are a = 32 * deviceScale and b = 3a along each axis:
+     * (a, a), (b, a), (b, b) and (b, a) again — the original repeats (b, a) and never tests (a, b).
      * Preserve the original edge insertion order in every cell.
      */
     private fun registerWall(edge: OColVector) {
         val endX = edge.origin.x + edge.dir.x * edge.length
         val endY = edge.origin.y + edge.dir.y * edge.length
+        val unit = this.colUnitSize
+        val a = this.deviceScale * 32f
+        val b = a * 3f
         for (cx in 0..3) {
             for (cy in 0..15) {
-                val x = cx * 128f - MAP_HALF_LEN * 0.25f
-                val y = cy * 128f - MAP_HALF_LEN
+                val x = cx * unit + this.mapHalfLen * -0.25f
+                val y = cy * unit - this.mapHalfLen
                 fun contains(px: Float, py: Float): Boolean =
-                    px >= x - 64f && px <= x + 192f &&
-                    py >= y - 64f && py <= y + 192f
+                    px >= x - unit * 0.5f && px <= x + unit * 1.5f &&
+                    py >= y - unit * 0.5f && py <= y + unit * 1.5f
                 val overlaps = contains(edge.origin.x, edge.origin.y) ||
                     contains(endX, endY) ||
-                    edge.checkCollide(Vec(x + 32f, y + 32f), 128f) != 0f ||
-                    edge.checkCollide(Vec(x + 96f, y + 32f), 128f) != 0f ||
-                    edge.checkCollide(Vec(x + 96f, y + 96f), 128f) != 0f ||
-                    edge.checkCollide(Vec(x + 96f, y + 32f), 128f) != 0f
+                    edge.checkCollide(Vec(x + a, y + a), unit) != 0f ||
+                    edge.checkCollide(Vec(x + b, y + a), unit) != 0f ||
+                    edge.checkCollide(Vec(x + b, y + b), unit) != 0f ||
+                    edge.checkCollide(Vec(x + b, y + a), unit) != 0f
                 if (overlaps) this.collisionGrid[cy][cx].add(edge)
             }
         }
@@ -208,15 +233,15 @@ class OWorld(
 
     /** -[GobWorld getColListFromPos:] (Thumb 0x18708): truncate toward zero, then check the integer indices. */
     fun colListFromPos(pos: Vec): List<OColVector> {
-        val cx = ((pos.x + MAP_HALF_LEN * 0.25f) / 128f).toInt()
-        val cy = ((pos.y + MAP_HALF_LEN) / 128f).toInt()
+        val cx = ((pos.x + this.mapHalfLen * 0.25f) / this.colUnitSize).toInt()
+        val cy = ((pos.y + this.mapHalfLen) / this.colUnitSize).toInt()
         if (cx !in 0..3 || cy !in 0..15) return listOf()
         return this.collisionGrid[cy][cx]
     }
 
     /** -[GobWorld setStage:]: the enemy base at the top, the player's base at the bottom. */
     private fun createBases(baseHp: Int) {
-        val enemyBase = this.addEnemyMach("E_Base", 0f, MAP_HALF_LEN - ATTACK_LINE_OFFSET)
+        val enemyBase = this.addEnemyMach("E_Base", 0f, this.attackLineY)
         enemyBase.layer = 5
         enemyBase.machType = 3
         enemyBase.setDir(0f)
@@ -227,7 +252,7 @@ class OWorld(
 
         val base = OPlayerMach(this)
         base.layer = 7
-        base.pos.set(0f, BASE_OFFSET - MAP_HALF_LEN)
+        base.pos.set(0f, this.deviceScale * 84f - this.mapHalfLen)
         base.machType = 3
         base.setDir(PI / 2f)
         base.isBase = true
@@ -292,13 +317,13 @@ class OWorld(
         val hp = body["Param1"]?.trim()?.toFloatOrNull()?.toInt() ?: 1
         mach.hpMax = hp
         mach.hp = hp
-        mach.stepSize = foot["Param1"]?.trim()?.toFloatOrNull() ?: 10f
+        mach.stepSize = (foot["Param1"]?.trim()?.toFloatOrNull() ?: 10f) * this.deviceScale
         mach.setParts("DummyParts", 0)
         mach.setParts(foot["strParam"]!!.trim(), 2)
         mach.setParts(body["strParam"]!!.trim(), 3)
         mach.setParts(weapon["strParam"]!!.trim(), 4)
         mach.setDir(PI / 2f)
-        mach.radius = size.toFloat()
+        mach.radius = size.toFloat() * this.deviceScale
         return mach
     }
 
@@ -435,7 +460,7 @@ class OWorld(
     /** Sounds fade with their distance from the middle of the screen (the original plays them in 3D). */
     fun soundGain(pos: Vec): Float {
         val distance = kotlin.math.abs(pos.y - this.listenerY)
-        return (1f - (distance - 400f) / 600f).coerceIn(0f, 1f)
+        return (1f - (distance - 400f * this.deviceScale) / (600f * this.deviceScale)).coerceIn(0f, 1f)
     }
 
     /**

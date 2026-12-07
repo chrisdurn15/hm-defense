@@ -462,8 +462,9 @@ class StageScreen(
             override fun clicked(event: InputEvent?, x: Float, y: Float) {
                 val screen = this@StageScreen
                 if (screen.world.outcome != null) return
-                val worldX = x - OWorldActor.OFFSET_X
-                val worldY = y - OWorldActor.OFFSET_Y
+                // screen units to the world's points
+                val worldX = (x - OWorldActor.OFFSET_X) / fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
+                val worldY = (y - OWorldActor.OFFSET_Y) / fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
 
                 screen.pendingTurret?.let { slot ->
                     screen.pendingTurret = null
@@ -530,7 +531,8 @@ class StageScreen(
                 }
                 this.world.crResearch = this.crResearchMultiplier
                 OSound.volume = this.effectsVolume
-                this.world.listenerY = this.scrollpane.scrollY.let { 2048f - it - this.scrollpane.height / 2f } - OWorldActor.OFFSET_Y
+                this.world.listenerY = (this.scrollpane.scrollY.let { 2048f - it - this.scrollpane.height / 2f } - OWorldActor.OFFSET_Y) /
+                    fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
                 this.world.update(delta)
 
                 this.world.outcome?.let { outcome ->
@@ -617,7 +619,7 @@ class StageScreen(
      */
     private fun onItemBuilt(item: BuildItem) {
         if (this.world.outcome != null) return
-        val bottom = -OWorld.MAP_HALF_LEN
+        val bottom = -this.world.mapHalfLen
         when (item) {
             is BuildMachineItem -> {
                 if (item.kind == MachineKind.TANKER) {
@@ -630,7 +632,9 @@ class StageScreen(
                     val weapon = origData.item(row["Weapon"]!!.trim()) ?: return
                     val foot = origData.item(row["Foot"]!!.trim()) ?: return
                     val size = row["Size"]?.trim()?.toFloatOrNull()?.toInt() ?: 20
-                    this.world.addPlayerMachWithParts(body, foot, weapon, size, fr.mesabloo.heavymachdefense.orig.ORandom.next01() * 440f - 220f, bottom)
+                    // -[BuildItem tick]: x = (random * 440 - 220) * deviceScale
+                    val x = (fr.mesabloo.heavymachdefense.orig.ORandom.next01() * 440f + -220f) * this.world.deviceScale
+                    this.world.addPlayerMachWithParts(body, foot, weapon, size, x, bottom)
                 }
             }
             is BuildTurretItem -> {

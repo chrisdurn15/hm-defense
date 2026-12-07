@@ -33,6 +33,9 @@ class OAirStrike(val world: OWorld, item: Map<String, String>) {
         val vx = ORandom.next01() * 0.4f - 0.2f
         val len = kotlin.math.sqrt(vx * vx + 1f)
         this.vec.set(vx / len, 1f / len)
+        // the heading is scaled by deviceScale: the plane starts 1200 * deviceScale away and flies at
+        // 4 * deviceScale a frame
+        this.vec.set(this.vec.x * this.world.deviceScale, this.vec.y * this.world.deviceScale)
         this.pos.set(x - this.vec.x * 1200f, y - this.vec.y * 1200f)
         this.rotate = atan2f(this.vec.y, this.vec.x)
         targetMarker(this.world, x, y, 3f)
@@ -56,7 +59,10 @@ class OAirStrike(val world: OWorld, item: Map<String, String>) {
                 val angle = ORandom.next01() * PI * 2f
                 val c = cosf(angle)
                 val s = sinf(angle)
-                val distance = (ORandom.next01() * weapon.aimRate + ORandom.next01() * weapon.aimRate - weapon.aimRate) * 120f
+                // computed term by term like the original, then scaled by deviceScale
+                val r1 = ORandom.next01() * weapon.aimRate
+                val r2 = ORandom.next01() * weapon.aimRate
+                val distance = (r1 * 120f + r2 * 120f - weapon.aimRate * 120f) * this.world.deviceScale
                 val bullet = OBullet(this.world, weapon)
                 bullet.toPlayer = false
                 bullet.drop = true

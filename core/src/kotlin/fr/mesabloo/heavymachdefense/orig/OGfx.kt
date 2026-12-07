@@ -15,6 +15,13 @@ import com.badlogic.gdx.utils.Disposable
  * as in -[QobImage tick]).
  */
 class OTile(val name: String, val texture: Texture, val splitX: Int, val splitY: Int) {
+    /**
+     * Whether the original flags this image for retina (Texture2D forRetina): on iPhone such an image is drawn
+     * at half size, one image pixel per screen pixel (-[QobImage tick] scales it by 0.5). The original sets the
+     * flag through -[ResMgr_Tile getTileForRetina:] (never on iPad); images are cached by name, so the flag of
+     * the first load stays unless a later getTileForRetina: sets it.
+     */
+    val retina: Boolean = !ODevice.isPad && this.name !in OGfx.NON_RETINA
     var originX = 0f
     var originY = 0f
     val tileCnt: Int get() = this.splitX * this.splitY
@@ -43,6 +50,26 @@ object OBlend {
 
 object OGfx : Disposable {
     private const val FOLDER = "gfx/orig"
+
+    /**
+     * The world images the original loads with plain -[ResMgr_Tile getTile:] and never flags for retina
+     * (-[GobWorld init] for the first two; Efx_Dash is not in the .ipa). On iPhone they are drawn at one image
+     * pixel per point, and the game scales them by deviceScale itself where it needs to (the tracer and the
+     * laser's lightning set scaleY to deviceScale). Every other world image is flagged: the weapon tables load
+     * their effect and explosion images with getTileForRetina:, the parts are flagged by
+     * -[GobMachParts setPartsInfo:], and -[GobWorld init] flags Blt_Bullet and Blt_Railgun, the only bullet
+     * images the weapons use.
+     */
+    val NON_RETINA = setOf("Efx_BulletTrail", "Efx_Lightning", "Efx_Dash")
+
+    /**
+     * Screen units per point of the original. The remake's screen is measured in pixels of a retina iPhone
+     * (640 x 960 for the original's 320 x 480 points), or in iPad pixels (768 x 1024) on iPad.
+     */
+    val unitsPerPoint: Float get() = if (ODevice.isPad) 1f else 2f
+
+    /** Screen units per image pixel of [tile]: retina images are drawn at half a point per pixel. */
+    fun unitsPerTexel(tile: OTile): Float = this.unitsPerPoint * (if (tile.retina) 0.5f else 1f)
     private val textures = mutableMapOf<String, Texture?>()
     private val tiles = mutableMapOf<String, OTile?>()
 
@@ -89,8 +116,8 @@ object OGfx : Disposable {
 
     /**
      * Draws one tile like -[QobImage tick]: centred on ([x], [y]), turned by [rotate] radians, flipped by
-     * [reverse] (bit 1: horizontally, bit 2: vertically). Coordinates are the original's world coordinates;
-     * the batch is expected to be set up for them.
+     * [reverse] (bit 1: horizontally, bit 2: vertically). [x] and [y] are in screen units; the image is sized
+     * by [unitsPerTexel] times the scales, like the original sizes it in points.
      */
     fun draw(
         batch: Batch, tile: OTile, tileNo: Int, x: Float, y: Float,
@@ -100,8 +127,9 @@ object OGfx : Disposable {
     ) {
         if (alpha <= 0f) return
         val region = tile.region(tileNo)
-        val w = tile.tileWidth
-        val h = tile.tileHeight
+        val k = this.unitsPerTexel(tile)
+        val w = tile.tileWidth * k
+        val h = tile.tileHeight * k
         var sx = scaleX
         var sy = scaleY
         if (reverse and 1 != 0) sx = -sx
@@ -109,8 +137,8 @@ object OGfx : Disposable {
         this.setBlend(batch, blend)
         batch.setColor(r, g, b, alpha)
         // the pivot is the image centre moved by the tile's origin (only applied when the image is turned)
-        val ox = if (rotate != 0f) tile.originX else 0f
-        val oy = if (rotate != 0f) tile.originY else 0f
+        val ox = if (rotate != 0f) tile.originX * k else 0f
+        val oy = if (rotate != 0f) tile.originY * k else 0f
         batch.draw(
             region,
             x - w / 2f + ox, y - h / 2f + oy,

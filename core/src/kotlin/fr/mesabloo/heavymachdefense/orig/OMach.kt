@@ -250,7 +250,10 @@ abstract class OMach(val world: OWorld) {
         this.parts.toList().forEach { it.tick() }
     }
 
-    /** A puff of Efx_Smoke rising from the machine (damaged machines and wrecks). */
+    /**
+     * The puff of Efx_Smoke a damaged machine gives off (-[GobHvMach tick]). Unlike the wreck's smoke in
+     * [processCrash], nothing here is scaled by deviceScale.
+     */
     private fun smoke(liveTime: Float, scaleBase: Float) {
         val p = this.world.freeParticle() ?: return
         p.blendType = OBlend.NORMAL
@@ -267,13 +270,34 @@ abstract class OMach(val world: OWorld) {
             this.pos.y + (ORandom.next01() * (r + r) - r)
         )
         p.setTileAni(16)
-        p.layer = this.layer + 1
         p.start()
     }
 
     /** -[GobHvMach processCrash]: a wreck smokes, then explodes after its crash time. */
     private fun processCrash() {
-        if (ORandom.next() % 20 == 0) this.smoke(1f, 0.2f)
+        if (ORandom.next() % 20 == 0) {
+            this.world.freeParticle()?.let { p ->
+                p.blendType = OBlend.NORMAL
+                p.liveTime = 1f
+                p.setTile(OGfx.tile("Efx_Smoke"), 0)
+                p.setScale(ORandom.next01() * 0.4f + 0.4f)
+                p.scaleVel = ORandom.next01() * 0.005f + 0.001f
+                p.rotate = ORandom.next01() * TWO_PI
+                p.rotVel = ORandom.next01() * 0.02f
+                // the wreck's smoke drifts at a speed scaled by deviceScale
+                val ds = this.world.deviceScale
+                val vx = -0.5f - ORandom.next01() * 0.1f
+                val vy = ORandom.next01() * 0.1f + 0.2f
+                p.vel.set(vx * ds, vy * ds)
+                val r = this.radius * 0.3f
+                p.pos.set(
+                    this.pos.x + (ORandom.next01() * (r + r) - r),
+                    this.pos.y + (ORandom.next01() * (r + r) - r)
+                )
+                p.setTileAni(16)
+                p.start()
+            }
+        }
         if (this.world.time > this.crashTime) {
             this.world.freeParticle()?.let { p ->
                 p.blendType = OBlend.NORMAL

@@ -101,6 +101,50 @@ data class OrigData(
 
 private val json = Json { ignoreUnknownKeys = true }
 
+/**
+ * The original's data as the game itself holds it after loading on the current [ODevice]: orig.json holds the
+ * table values as written, and the loaders below apply what -[GlobalInfo openMachInfo], -[GlobalInfo
+ * openWeaponInfo] and -[PartsInfo setSocket:X:Y:] do to them.
+ */
 val origData: OrigData by lazy {
-    json.decodeFromString(Gdx.files.internal("data/orig/orig.json").readString("UTF-8"))
+    val raw: OrigData = json.decodeFromString(Gdx.files.internal("data/orig/orig.json").readString("UTF-8"))
+    raw.copy(
+        parts = raw.parts.mapValues { (_, p) -> loadParts(p) },
+        machs = raw.machs.mapValues { (_, m) -> loadMach(m) },
+        weapons = raw.weapons.mapValues { (_, w) -> loadWeapon(w) },
+    )
+}
+
+/**
+ * -[PartsInfo setSocket:X:Y:]: socket offsets are cut to whole pixels, then halved on iPhone:
+ * iPad `(float)(int)x`, iPhone `(float)(int)x * 0.5`.
+ */
+private fun loadParts(p: PartsInfo): PartsInfo = p.copy(
+    sockets = p.sockets.map { s ->
+        s.map { v ->
+            val whole = v.toInt().toFloat()
+            if (ODevice.isPad) whole else whole * 0.5f
+        }
+    }
+)
+
+/** The end of -[GlobalInfo openMachInfo]: on iPhone, speed * 0.5 and radius (int)((float)radius * 0.5). */
+private fun loadMach(m: MachInfo): MachInfo =
+    if (ODevice.isPad) m
+    else m.copy(speed = m.speed * 0.5f, radius = (m.radius.toFloat() * 0.5f).toInt())
+
+/**
+ * -[GlobalInfo openWeaponInfo]: the shot range is ShtRng * 1.5 on every device (orig.json keeps the table's
+ * ShtRng in [WeaponInfo.shotRange]); on iPhone the bullet speed, the blast range and the shot range are halved,
+ * each cut back to a whole number like the original's int fields.
+ */
+private fun loadWeapon(w: WeaponInfo): WeaponInfo {
+    val shotRange = (w.shotRange.toFloat() * 1.5f).toInt()
+    if (ODevice.isPad) return w.copy(shotRange = shotRange)
+    return w.copy(
+        spd = w.spd * 0.5f,
+        // setDmgRange: takes a short (sxth), setShotRange: an int
+        dmgRange = (w.dmgRange.toFloat() * 0.5f).toInt().toShort().toInt(),
+        shotRange = (shotRange.toFloat() * 0.5f).toInt(),
+    )
 }

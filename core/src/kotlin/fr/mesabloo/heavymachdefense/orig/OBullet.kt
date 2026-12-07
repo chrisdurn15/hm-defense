@@ -63,10 +63,13 @@ class OBullet(val world: OWorld, val info: WeaponInfo) {
         when (this.info.effectType) {
             5, 6, 7 -> {
                 val trail = OTrail(this.world, this.effectTile)
+                // -[GobBullet setFire:Angle:X:Y:DestX:DestY:]: wind is divided by deviceScale, diffusion and the
+                // ribbon's width and block length are multiplied by it
+                val ds = this.world.deviceScale
                 when (this.info.effectType) {
-                    5 -> { trail.windEffect = 20f; trail.diffuseEffect = 20f; trail.setTrailWidth(4f, 16f, 64, 0.3f, 0.3f) }
-                    6 -> { trail.windEffect = 0f; trail.diffuseEffect = 0.05f; trail.setTrailWidth(4f, 16f, 64, 0.3f, 0.3f) }
-                    else -> { trail.windEffect = 40f; trail.diffuseEffect = 0.1f; trail.setTrailWidth(32f, 64f, 64, 0.2f, 0.3f) }
+                    5 -> { trail.windEffect = 20f / ds; trail.diffuseEffect = ds * 0.05f; trail.setTrailWidth(ds * 4f, ds * 16f, 64, 0.2f, 0.5f) }
+                    6 -> { trail.windEffect = 0f; trail.diffuseEffect = ds * 0.05f; trail.setTrailWidth(ds * 4f, ds * 16f, 64, 0.3f, 0.3f) }
+                    else -> { trail.windEffect = 40f / ds; trail.diffuseEffect = ds * 0.1f; trail.setTrailWidth(ds * 32f, ds * 64f, 64, 0.2f, 0.3f) }
                 }
                 if (this.fireVel.x == 0f && this.fireVel.y == 0f) trail.addTrailPos(this.pos.x, this.pos.y)
                 this.trail = trail
@@ -237,7 +240,8 @@ class OBullet(val world: OWorld, val info: WeaponInfo) {
                     p.setTileAni(tile.tileCnt)
                     p.rotate = atan2f(dy, dx)
                     p.scaleX = sqrt(lenSq) * 0.0078125f
-                    p.scaleY = 1f
+                    // Efx_Lightning is not a retina tile: its thickness is scaled by deviceScale instead
+                    p.scaleY = world.deviceScale
                     p.start()
                 }
             }

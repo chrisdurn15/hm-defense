@@ -53,10 +53,13 @@ class OPlayerMach(world: OWorld) : OMach(world) {
         if (now > this.stopDelay && !this.isOrder && !(this.target != null && this.moveToTarget)) {
             val line = this.world.attackLineY
             if (this.pos.y < line + this.targetRange * -0.8f) {
-                var x = this.pos.x + (ORandom.next01() * 32f - 16f)
-                if (x < -110f) x = -110f
-                else if (x > 110f) x = 110f
-                var y = this.pos.y + 160f
+                // the jitter, the side limits and the step are all scaled by deviceScale here
+                val ds = this.world.deviceScale
+                val jitter = ds * 16f
+                var x = this.pos.x + (ORandom.next01() * (jitter + jitter) - jitter)
+                if (x < ds * -110f) x = ds * -110f
+                else if (x > ds * 110f) x = ds * 110f
+                var y = this.pos.y + ds * 160f
                 val limit = line + this.targetRange * -0.8f
                 if (y > limit) y = limit
                 this.stopDelay = now + ORandom.next01() * 2f + 1f
@@ -79,7 +82,7 @@ class OPlayerMach(world: OWorld) : OMach(world) {
         var dy = destY - this.pos.y
         val len = kotlin.math.sqrt(dx * dx + dy * dy)
         if (len > 0f) { dx /= len; dy /= len }
-        val look = 160f
+        val look = this.world.deviceScale * 160f
         val ahead = this.world.players.filter {
             it !== this && it.hp >= 1 &&
                 it.pos.y > this.pos.y + this.radius && it.pos.y < this.pos.y + look &&
@@ -247,10 +250,13 @@ class OEnemyMach(world: OWorld) : OMach(world) {
     private fun processAiVehicle() {
         val now = this.world.time
         if (now <= this.stopDelay || (this.target != null && this.moveToTarget)) return
-        var x = this.pos.x + (ORandom.next01() * 32f - 16f)
-        if (x < -110f) x = -110f
-        else if (x > 110f) x = 110f
-        var y = this.pos.y - 160f
+        // unlike the player's aiMove, the side jitter is NOT scaled by deviceScale (on iPhone it is 32 points
+        // wide, twice as wide for the map); the side limits and the step are
+        val ds = this.world.deviceScale
+        var x = this.pos.x + (ORandom.next01() * 32f + -16f)
+        if (x < ds * -110f) x = ds * -110f
+        else if (x > ds * 110f) x = ds * 110f
+        var y = this.pos.y + ds * -160f
         val stopLine = this.targetRange * 0.8f - this.world.attackLineY
         if (y < stopLine) {
             y = stopLine
@@ -342,9 +348,10 @@ class OFieldItem(val world: OWorld, val code: String, val item: Map<String, Stri
     var value = 0
     var picker: OPlayerMach? = null
     var removed = false
-    private var checkLen = 100f
-    private val maxCheckLen = 400f
-    private val incLen = 10f
+    // -[GobFieldItem initWithItem:]: the search range is scaled by deviceScale (the burst speed below is not)
+    private var checkLen = world.deviceScale * 100f
+    private val maxCheckLen = world.deviceScale * 400f
+    private val incLen = world.deviceScale * 10f
     private var checkTime = 0f
     private val createTime = world.time
     var rotate = 0f
@@ -355,9 +362,13 @@ class OFieldItem(val world: OWorld, val code: String, val item: Map<String, Stri
     val iconScale = if (item["Type"] == "Coin" || item["Type"] == "Mineral") 1f else 0.5f
 
     init {
+        // cos and sin in double precision, like the original's cos()/sin() calls
         val angle = ORandom.next01() * PI * 2f
-        val speed = ORandom.next01() * 4f + 3f
-        this.vel.set(cosf(angle) * speed, sinf(angle) * speed)
+        val speed = (ORandom.next01() * 4f + 3f).toDouble()
+        this.vel.set(
+            (kotlin.math.cos(angle.toDouble()) * speed).toFloat(),
+            (kotlin.math.sin(angle.toDouble()) * speed).toFloat()
+        )
     }
 
     fun tick() {
@@ -456,8 +467,10 @@ class OSpawner(val world: OWorld, val name: String, var count: Int, val delay: F
     fun tick() {
         if (this.done) return
         if (this.world.time <= this.nextTime || this.world.outcome != null) return
-        // -[GobEnemySpawner tick]: 220 pixels either side of the middle, 32 above the top of the map
-        this.world.spawnEnemy(this.name, ORandom.next01() * 440f - 220f, OWorld.MAP_HALF_LEN + 32f, this)
+        // -[GobEnemySpawner tick]: 220 * deviceScale either side of the middle, 32 * deviceScale above the top
+        val ds = this.world.deviceScale
+        val side = ds * 220f
+        this.world.spawnEnemy(this.name, ORandom.next01() * (side + side) - side, this.world.mapHalfLen + ds * 32f, this)
         this.count -= 1
         if (this.count <= 0) this.done = true
         this.nextTime = this.world.time + this.delay * (0.5f + ORandom.next01() * 0.5f)

@@ -88,7 +88,7 @@ open class OWeaponController(val mach: OMach, val part: OParts, val info: Weapon
             }
         }
         if (fired) {
-            this.fireBound = -5f
+            this.fireBound = this.mach.world.deviceScale * -5f
             this.info.fireSound?.let { OSound.playFile(it, world.soundGain(this.mach.pos)) }
         }
     }
@@ -129,7 +129,8 @@ open class OWeaponController(val mach: OMach, val part: OParts, val info: Weapon
             p.pos.set(muzzle.x + dx * 0.5f, muzzle.y + dy * 0.5f)
             p.rotate = angle
             p.scaleX = sqrt(dx * dx + dy * dy) * 0.015625f
-            p.scaleY = 1f
+            // Efx_BulletTrail is not a retina tile: its thickness is scaled by deviceScale instead
+            p.scaleY = world.deviceScale
             p.start()
         }
         world.freeParticle()?.let { p ->

@@ -44,18 +44,20 @@ class OMachModelActor private constructor(private val mach: OPlayerMach, maxSize
         this.touchable = Touchable.disabled
         this.mach.parts.forEach { if (it.info.type != 7) it.rotate = this.mach.rotate }
         this.mach.parts.forEach { it.refreshRotationPos() }
-        // bounds of the parts (each image's half diagonal around its centre)
+        // bounds of the parts in screen units (each image's half size around its centre; part positions are in
+        // points)
+        val u = OGfx.unitsPerPoint
         var minX = 0f
         var minY = 0f
         var maxX = 0f
         var maxY = 0f
         for (part in this.mach.parts) {
             val tile = part.tile ?: continue
-            val half = kotlin.math.max(tile.tileWidth, tile.tileHeight) / 2f
-            minX = kotlin.math.min(minX, part.rotPos.x - half)
-            maxX = kotlin.math.max(maxX, part.rotPos.x + half)
-            minY = kotlin.math.min(minY, part.rotPos.y - half)
-            maxY = kotlin.math.max(maxY, part.rotPos.y + half)
+            val half = kotlin.math.max(tile.tileWidth, tile.tileHeight) * OGfx.unitsPerTexel(tile) / 2f
+            minX = kotlin.math.min(minX, part.rotPos.x * u - half)
+            maxX = kotlin.math.max(maxX, part.rotPos.x * u + half)
+            minY = kotlin.math.min(minY, part.rotPos.y * u - half)
+            maxY = kotlin.math.max(maxY, part.rotPos.y * u + half)
         }
         val size = kotlin.math.max(maxX - minX, maxY - minY).coerceAtLeast(1f)
         this.drawScale = kotlin.math.min(1f, maxSize / size)
@@ -68,12 +70,13 @@ class OMachModelActor private constructor(private val mach: OPlayerMach, maxSize
         val cx = this.x + this.width / 2f
         val cy = this.y + this.height / 2f
         OGfx.resetBlend(batch)
+        val u = OGfx.unitsPerPoint
         for (part in this.mach.parts) {
             val tile = part.tile ?: continue
             OGfx.draw(
                 batch, tile, part.tileNo,
-                cx + (part.rotPos.x - this.centerX) * this.drawScale,
-                cy + (part.rotPos.y - this.centerY) * this.drawScale,
+                cx + (part.rotPos.x * u - this.centerX) * this.drawScale,
+                cy + (part.rotPos.y * u - this.centerY) * this.drawScale,
                 part.rotate, this.drawScale, this.drawScale, parentAlpha * this.color.a, OBlend.NORMAL, part.reverse
             )
         }
