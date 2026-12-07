@@ -127,30 +127,35 @@ class OWorldActor(private val world: OWorld) : Actor() {
         }
     }
 
-    private val segment = TextureRegion()
+    private val quad = FloatArray(20)
 
-    /** A ribbon through the trail's points, its image stretched along each block. */
+    /**
+     * -[GobTrailEffect draw]: a triangle strip through every point's left and right vertices (the uncommitted
+     * newest point included), with each point's alpha, additive; nothing until two points are committed.
+     */
     private fun drawTrail(batch: Batch, trail: OTrail, ox: Float, oy: Float) {
         val tile = trail.tile ?: return
-        val points = trail.points
-        if (points.size < 2) return
+        if (trail.lastPos < 2) return
         OGfx.setBlend(batch, OBlend.ADD)
         val region = tile.region(0)
-        for (i in 1 until points.size) {
-            val a = points[i - 1]
-            val b = points[i]
-            val u = this.u
-            val dx = (b.x - a.x) * u
-            val dy = (b.y - a.y) * u
-            val length = kotlin.math.sqrt(dx * dx + dy * dy)
-            if (length <= 0f) continue
-            val width = trail.blockWidth * (a.spread + b.spread) * 0.5f * u
-            val cx = ((a.x + b.x) * 0.5f + (a.drift + b.drift) * 0.5f) * u
-            val cy = (a.y + b.y) * 0.5f * u
-            batch.setColor(1f, 1f, 1f, ((a.alpha + b.alpha) * 0.5f).coerceIn(0f, 1f))
-            this.segment.setRegion(region)
-            batch.draw(this.segment, ox + cx - length / 2f, oy + cy - width / 2f, length / 2f, width / 2f,
-                length, width, 1f, 1f, MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees)
+        val u = this.u
+        val v = trail.vertices
+        fun put(k: Int, x: Float, y: Float, a: Float, tu: Float, tv: Float) {
+            this.quad[k * 5] = ox + x * u
+            this.quad[k * 5 + 1] = oy + y * u
+            this.quad[k * 5 + 2] = com.badlogic.gdx.graphics.Color.toFloatBits(1f, 1f, 1f, a.coerceIn(0f, 1f))
+            this.quad[k * 5 + 3] = tu
+            this.quad[k * 5 + 4] = tv
+        }
+        for (i in 0 until trail.lastPos) {
+            val j = i + 1
+            val vi = region.v + (region.v2 - region.v) * trail.texV[i]
+            val vj = region.v + (region.v2 - region.v) * trail.texV[j]
+            put(0, v[i * 4], v[i * 4 + 1], trail.alpha[i], region.u, vi)
+            put(1, v[i * 4 + 2], v[i * 4 + 3], trail.alpha[i], region.u2, vi)
+            put(2, v[j * 4 + 2], v[j * 4 + 3], trail.alpha[j], region.u2, vj)
+            put(3, v[j * 4], v[j * 4 + 1], trail.alpha[j], region.u, vj)
+            batch.draw(region.texture, this.quad, 0, 20)
         }
         batch.setColor(1f, 1f, 1f, 1f)
     }

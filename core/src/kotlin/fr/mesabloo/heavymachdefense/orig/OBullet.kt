@@ -267,91 +267,181 @@ private fun Vec.dst2(o: Vec): Float {
 }
 
 /**
- * Port of GobTrailEffect: a ribbon of the effect image following a bullet, one block every blockLen pixels;
- * each block fades after fadeDelay over fadeTime, smoke drifts with the wind and spreads.
+ * Port of GobTrailEffect: a ribbon (a triangle strip) of the effect image following a bullet. Points are laid
+ * every blockLen along the path (-[GobTrailEffect addTrailPosX:Y:]); the newest, uncommitted point follows the
+ * bullet. Each point has a normal of half the ribbon's width, turned at sharp corners
+ * (-[GobTrailEffect addValidPosX:Y:IsAdd:]); every frame each point fades after fadeDelay over fadeTime, spreads
+ * (diffuseEffect) and drifts (windEffect) along its normal (-[GobTrailEffect tick]).
  */
 class OTrail(val world: OWorld, val tile: OTile?) {
-    class Point(val x: Float, val y: Float, var nx: Float, var ny: Float, val time: Float) {
-        var spread = 1f
-        var drift = 0f
-        var alpha = 1f
-    }
-
-    var windEffect = 1f
-    var diffuseEffect = 1f
-    var blockWidth = 4f
-    var blockLen = 16f
-    var blockCnt = 64
-    var fadeDelay = 0.3f
-    var fadeTime = 0.3f
-    val points = ArrayDeque<Point>()
+    var windEffect = 0f
+    var diffuseEffect = 0f
+    var blockWidth = 0f
+    var blockLen = 0f
+    var blockCnt = 0
+    var fadeDelay = 0f
+    var fadeTime = 0f
     var removed = false
-    private var headX = 0f
-    private var headY = 0f
-    private var hasHead = false
 
+    // posArray (x, y, normal x, normal y, time), vertices (left x, y, right x, y), colours' alpha, coords' v
+    var px = FloatArray(0); private set
+    var py = FloatArray(0); private set
+    private var nx = FloatArray(0)
+    private var ny = FloatArray(0)
+    private var t = FloatArray(0)
+    /** Left and right vertex of each point: x0, y0, x1, y1. */
+    var vertices = FloatArray(0); private set
+    var alpha = FloatArray(0); private set
+    /** The texture's v at each point: the image repeats every two points. */
+    var texV = FloatArray(0); private set
+    /** The index of the newest (uncommitted) point. */
+    var lastPos = 0; private set
+    private var oddCoord = false
+
+    /** -[GobTrailEffect setTrailWidth:Len:BlockCnt:FadeDelay:FadeTime:] */
     fun setTrailWidth(width: Float, len: Float, blocks: Int, fadeDelay: Float, fadeTime: Float) {
         this.blockWidth = width
         this.blockLen = len
         this.blockCnt = blocks
         this.fadeDelay = fadeDelay
         this.fadeTime = fadeTime
+        val n = blocks + 2
+        this.px = FloatArray(n); this.py = FloatArray(n); this.nx = FloatArray(n); this.ny = FloatArray(n)
+        this.t = FloatArray(n); this.vertices = FloatArray(n * 4); this.alpha = FloatArray(n); this.texV = FloatArray(n)
+        this.lastPos = 0
+        this.oddCoord = false
+    }
+
+    private fun setVertices(i: Int) {
+        this.vertices[i * 4] = this.px[i] + this.nx[i]
+        this.vertices[i * 4 + 1] = this.py[i] + this.ny[i]
+        this.vertices[i * 4 + 2] = this.px[i] - this.nx[i]
+        this.vertices[i * 4 + 3] = this.py[i] - this.ny[i]
+    }
+
+    /** -[GobTrailEffect addValidPosX:Y:IsAdd:] */
+    private fun addValidPos(x: Float, y: Float, isAdd: Boolean) {
+        if (this.px.isEmpty()) return
+        if (this.lastPos > this.blockCnt) {
+            // the oldest point goes
+            for (arr in listOf(this.px, this.py, this.nx, this.ny, this.t, this.alpha, this.texV)) {
+                System.arraycopy(arr, 1, arr, 0, arr.size - 1)
+            }
+            System.arraycopy(this.vertices, 4, this.vertices, 0, this.vertices.size - 4)
+            this.lastPos -= 1
+        }
+        val i = this.lastPos
+        this.px[i] = x
+        this.py[i] = y
+        this.t[i] = this.world.time
+        this.texV[i] = if (!this.oddCoord) 1f else 0f
+        if (i >= 1) {
+            val dx = x - this.px[i - 1]
+            val dy = y - this.py[i - 1]
+            val len = sqrt(dx * dx + dy * dy)
+            this.nx[i] = dy / len * this.blockWidth * 0.5f
+            this.ny[i] = -dx / len * this.blockWidth * 0.5f
+            if (isAdd && i >= 2) {
+                // a sharp enough corner turns the previous point's normal to the corner's bisector
+                val w = this.blockWidth
+                val l1 = sqrt((x - this.px[i - 1]).let { it * it } + (y - this.py[i - 1]).let { it * it })
+                val l2 = sqrt((this.px[i - 2] - this.px[i - 1]).let { it * it } + (this.py[i - 2] - this.py[i - 1]).let { it * it })
+                val ax = (x - this.px[i - 1]) / l1 * w
+                val ay = (y - this.py[i - 1]) / l1 * w
+                val bx = (this.px[i - 2] - this.px[i - 1]) / l2 * w
+                val by = (this.py[i - 2] - this.py[i - 1]) / l2 * w
+                if (bx * ay - by * ax > 0.1f) {
+                    val sx = bx + ax
+                    val sy = by + ay
+                    val sl = sqrt(sx * sx + sy * sy)
+                    val k = w + ORandom.next01() * 6f
+                    this.nx[i - 1] = sx / sl * k * 0.5f
+                    this.ny[i - 1] = sy / sl * k * 0.5f
+                    this.setVertices(i - 1)
+                }
+            } else {
+                this.nx[0] = this.nx[i]
+                this.ny[0] = this.ny[i]
+                this.setVertices(0)
+            }
+        } else {
+            this.nx[i] = 0f
+            this.ny[i] = 0f
+        }
+        this.setVertices(i)
+        this.alpha[i] = 1f
+        if (isAdd) {
+            this.lastPos += 1
+            this.oddCoord = !this.oddCoord
+        }
     }
 
     /** -[GobTrailEffect addTrailPosX:Y:] */
     fun addTrailPos(x: Float, y: Float) {
-        if (this.points.isEmpty()) {
-            this.addValidPos(x, y)
+        if (this.lastPos < 1) {
+            this.addValidPos(x, y, true)
+        } else {
+            var lx = this.px[this.lastPos - 1]
+            var ly = this.py[this.lastPos - 1]
+            val dx = x - lx
+            val dy = y - ly
+            val lenSq = dx * dx + dy * dy
+            if (lenSq >= this.blockLen * this.blockLen) {
+                var count = (kotlin.math.sqrt(lenSq.toDouble()) / this.blockLen.toDouble()).toFloat()
+                if (count >= 1f) {
+                    val sx = dx / count
+                    val sy = dy / count
+                    while (true) {
+                        lx += sx
+                        ly += sy
+                        this.addValidPos(lx, ly, true)
+                        count += -1f
+                        if (count < 1f) break
+                    }
+                }
+            }
+        }
+        this.addValidPos(x, y, false)
+    }
+
+    /** -[GobTrailEffect tick] */
+    fun tick() {
+        if (this.px.isEmpty()) {
+            this.removed = true
             return
         }
-        val last = this.points.last()
-        var dx = x - last.x
-        var dy = y - last.y
-        var len = sqrt(dx * dx + dy * dy)
-        var fromX = last.x
-        var fromY = last.y
-        while (len >= this.blockLen && len >= 1f) {
-            fromX += dx / len * this.blockLen
-            fromY += dy / len * this.blockLen
-            this.addValidPos(fromX, fromY)
-            dx = x - fromX
-            dy = y - fromY
-            len = sqrt(dx * dx + dy * dy)
-        }
-        this.headX = x
-        this.headY = y
-        this.hasHead = true
-    }
-
-    private fun addValidPos(x: Float, y: Float) {
-        if (this.points.size > this.blockCnt) this.points.removeFirst()
-        val prev = this.points.lastOrNull()
-        var nx = 0f
-        var ny = 0f
-        if (prev != null) {
-            val dx = x - prev.x
-            val dy = y - prev.y
-            val len = sqrt(dx * dx + dy * dy)
-            if (len > 0f) {
-                nx = dy / len * this.blockWidth * 0.5f
-                ny = -dx / len * this.blockWidth * 0.5f
-            }
-            if (this.points.size == 1) { prev.nx = nx; prev.ny = ny }
-        }
-        this.points.addLast(Point(x, y, nx, ny, this.world.time))
-    }
-
-    fun tick() {
         val now = this.world.time
-        for (p in this.points) {
-            val age = now - p.time
-            p.alpha = if (age <= this.fadeDelay) 1f else 1f - (age - this.fadeDelay) / this.fadeTime
-            if (this.diffuseEffect != 0f) p.spread += ORandom.next01() * this.diffuseEffect * TICK
-            if (this.windEffect != 0f) p.drift += sinf(p.time * 30f) * ORandom.next01() * this.windEffect * 0.5f * TICK
+        var alive = false
+        for (i in 0..this.lastPos) {
+            val age = now - this.t[i]
+            if (age > this.fadeDelay) {
+                val f = age - this.fadeDelay
+                var a = if (f < this.fadeTime) 1f - f / this.fadeTime else 0f
+                if (i == 0) a = 0f
+                this.alpha[i] = a
+                if (a == 0f) continue
+            }
+            if (this.diffuseEffect != 0f) {
+                val d = ORandom.next01() * this.diffuseEffect
+                val ex = this.nx[i] * d
+                val ey = this.ny[i] * d
+                this.vertices[i * 4] += ex
+                this.vertices[i * 4 + 1] += ey
+                this.vertices[i * 4 + 2] -= ex
+                this.vertices[i * 4 + 3] -= ey
+            }
+            alive = true
+            if (this.windEffect != 0f) {
+                val wind = this.windEffect
+                val s = sinf(this.t[i] * 30f) / (wind + ORandom.next01() * wind * 0.5f)
+                val ex = this.nx[i] * s
+                val ey = this.ny[i] * s
+                this.vertices[i * 4] += ex
+                this.vertices[i * 4 + 1] += ey
+                this.vertices[i * 4 + 2] += ex
+                this.vertices[i * 4 + 3] += ey
+            }
         }
-        while (this.points.isNotEmpty() && this.points.first().alpha <= 0f) this.points.removeFirst()
-        if (this.points.isEmpty() || (this.points.size < 2 && now - this.points.first().time > this.fadeDelay + this.fadeTime)) {
-            this.removed = true
-        }
+        if (this.lastPos < 1 || !alive) this.removed = true
     }
 }
