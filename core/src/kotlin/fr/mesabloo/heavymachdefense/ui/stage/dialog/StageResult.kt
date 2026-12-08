@@ -20,12 +20,13 @@ import ktx.graphics.color
 
 /**
  * The popup shown when a stage ends, like the original's summary: kills, losses, play time, and on a
- * win the stage clear bonus and any new machine. Its button saves the game and leaves the stage.
+ * win the stage clear bonus and the reward (-[DlgSummary addNewMach] / addNewItem: a picture of the new unit, or
+ * an icon per special attack use won). Its button saves the game and leaves the stage.
  *
  * @param title "Stage Clear" or "Stage Failed"
  * @param lines the summary, one line each
  */
-class StageResult(screen: StageScreen, title: String, lines: List<String>) :
+class StageResult(screen: StageScreen, title: String, lines: List<String>, reward: com.badlogic.gdx.scenes.scene2d.ui.Table? = null) :
     Dialog("        ", WindowStyle().also {
         it.background = null
         it.titleFont = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
@@ -57,6 +58,8 @@ class StageResult(screen: StageScreen, title: String, lines: List<String>) :
                     it.fontColor = Color.WHITE
                 })).padBottom(8f).row()
             }
+
+            reward?.let { table.add(it).padTop(16f).row() }
 
             table.add(TextButton("Save & Continue", TextButton.TextButtonStyle().also {
                 it.down = TextureRegionDrawable(

@@ -57,6 +57,10 @@ class LevelSelectionAssetsManager : Disposable {
     fun isFullyLoaded(): Boolean =
         this.allBackgroundPaths().all { assetManager.isLoaded(it) }
                 && assetManager.isLoaded(SELECT_BUTTONS)
+                // the screen also draws these two: without them a slow load (the iPhone simulator) showed the
+                // screen before they were loaded and crashed with "Asset not loaded"
+                && assetManager.isLoaded(BACKGROUND)
+                && assetManager.isLoaded(FOREGROUND)
 
     override fun dispose() {
         this.allBackgroundPaths().forEach { assetManager.unload(it) }

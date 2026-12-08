@@ -97,13 +97,13 @@ object SelfTest {
             }
         }
         shot("saves")
-        step("select save") { click<SelectOrLoadSave>(current(it)!!) }
-        step("load save") { click<SelectOrLoadSave>(current(it)!!) }
+        step("select save", 1f) { click<SelectOrLoadSave>(current(it)!!) }
+        step("load save", 1f) { if (on<SavesSelectionScreen>(it)) click<SelectOrLoadSave>(current(it)!!) }
 
         step("stage select screen", 1.5f, { on<StageSelectionScreen>(it) }) {}
         shot("stages")
-        step("select stage 1") { click<SelectOrLoadStage>(current(it)!!) }
-        step("load stage 1") { click<SelectOrLoadStage>(current(it)!!) }
+        step("select stage 1", 1f) { click<SelectOrLoadStage>(current(it)!!) }
+        step("load stage 1", 1f) { if (on<StageSelectionScreen>(it)) click<SelectOrLoadStage>(current(it)!!) }
 
         step("battle", 2f, { on<StageScreen>(it) }) {}
         shot("help")
@@ -138,12 +138,12 @@ object SelfTest {
         shot("start-again")
         step("tap to start again") { click<StartOnClick>(current(it)!!) }
         step("saves screen again", 1.5f, { on<SavesSelectionScreen>(it) }) {}
-        step("select save again") { click<SelectOrLoadSave>(current(it)!!) }
-        step("load save again") { click<SelectOrLoadSave>(current(it)!!) }
+        step("select save again", 1f) { click<SelectOrLoadSave>(current(it)!!) }
+        step("load save again", 1f) { if (on<SavesSelectionScreen>(it)) click<SelectOrLoadSave>(current(it)!!) }
         step("stage select again", 1.5f, { on<StageSelectionScreen>(it) }) {}
         shot("stages-again")
-        step("select stage 2") { click<SelectOrLoadStage>(current(it)!!, 1) }
-        step("load stage 2") { click<SelectOrLoadStage>(current(it)!!, 1) }
+        step("select stage 2", 1f) { click<SelectOrLoadStage>(current(it)!!, 1) }
+        step("load stage 2", 1f) { if (on<StageSelectionScreen>(it)) click<SelectOrLoadStage>(current(it)!!, 1) }
         step("battle 2", 2f, { on<StageScreen>(it) }) {}
         step("close help 2", 1f) { stage(it).selfTest("closeHelp") }
         step("build units 2", 10f) { stage(it).selfTest("build") }

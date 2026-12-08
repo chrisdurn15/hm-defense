@@ -45,6 +45,8 @@ import fr.mesabloo.heavymachdefense.orig.OGfx
 import fr.mesabloo.heavymachdefense.orig.OSound
 import fr.mesabloo.heavymachdefense.orig.OWorld
 import fr.mesabloo.heavymachdefense.orig.OWorldActor
+import fr.mesabloo.heavymachdefense.orig.OMachModelActor
+import fr.mesabloo.heavymachdefense.orig.machinePicture
 import fr.mesabloo.heavymachdefense.orig.launchSpecial
 import fr.mesabloo.heavymachdefense.orig.origData
 import fr.mesabloo.heavymachdefense.orig.targetMarker
@@ -494,9 +496,17 @@ class StageScreen(
             this.save.helpCount += 5
         }
 
-        this.background.addActor(Radar(scrollpane).also {
-            // -[GobWorld init] on iPhone: radarPos (18, 398) and half size radarSize (16, 64) points
-            it.setPosition(36f - 32f, 796f - 128f)
+        // -[GuiGame init] on iPhone: DlgRadar at (-142, 158) points from the screen centre (160, 240), layer 9
+        this.background.addActor(fr.mesabloo.heavymachdefense.orig.ORadar(this.world) {
+            // the visible part of the map in world points: the scroll pane shows the terrain from
+            // (height - scrollY - pane height) to (height - scrollY)
+            val terrainHeight = this.scrollpane.actor.height
+            val top = terrainHeight - this.scrollpane.scrollY
+            val bottom = top - this.scrollpane.height
+            val u = fr.mesabloo.heavymachdefense.orig.OGfx.unitsPerPoint
+            ((bottom - OWorldActor.OFFSET_Y) / u) to ((top - OWorldActor.OFFSET_Y) / u)
+        }.also {
+            it.setPosition((160f - 142f) * 2f, (240f + 158f) * 2f)
         })
     }
 
@@ -575,6 +585,7 @@ class StageScreen(
             "Play Time : ${seconds / 60}' ${(seconds % 60).toString().padStart(2, '0')}\"",
         )
 
+        var reward: com.badlogic.gdx.scenes.scene2d.ui.Table? = null
         val title = if (outcome == OWorld.Outcome.WON) {
             // -[DlgSummary initWithClear:] with the stage index n (from 0)
             val stage = this.level - 1
@@ -588,13 +599,9 @@ class StageScreen(
                 // at most 9), or else (or when every set is owned) a special attack
                 this.save.score += stage * 1000L + 1000L
                 val newSet = if (ORandom.next() % 40 <= 9) Equipment.addNewMach(this.save) else null
-                if (newSet != null) {
-                    lines.add("You've got a new Mach. ($newSet)")
-                } else {
-                    this.addNewItemLine(lines)
-                }
+                reward = if (newSet != null) this.newMachReward(newSet) else this.newItemReward()
             } else {
-                this.addNewItemLine(lines)
+                reward = this.newItemReward()
             }
             this.fillMachineSlots(this.machineSlots)
             this.fillSpecialSlots(this.specialSlots)
@@ -607,16 +614,67 @@ class StageScreen(
             "Stage Failed"
         }
 
-        StageResult(this, title, lines).also {
+        StageResult(this, title, lines, reward).also {
             it.zIndex = 500000000
             it.show(this.ui)
         }
     }
 
-    /** -[DlgSummary addNewItem]: some uses of a special attack. */
-    private fun addNewItemLine(lines: MutableList<String>) {
+    private fun rewardLabel(text: String, r: Int, g: Int, b: Int, font: String) =
+        Label(text, Label.LabelStyle().also {
+            it.font = fontManager.bitmapFonts[font]
+            it.fontColor = Color(r / 255f, g / 255f, b / 255f, 1f)
+        })
+
+    /**
+     * -[DlgSummary addNewMach] (after the draw in [Equipment.addNewMach]): "You've got a new Mach." in (160, 255, 255),
+     * size 24, at (0, -220); the set's picture (MachBuildSet machTile) at (-80, -270) and its name in (255, 100, 100),
+     * size 20, at (120, -270), points times deviceScale from the summary's top.
+     */
+    private fun newMachReward(name: String): com.badlogic.gdx.scenes.scene2d.ui.Table {
+        val table = com.badlogic.gdx.scenes.scene2d.ui.Table()
+        table.add(this.rewardLabel("You've got a new Mach.", 160, 255, 255, FontManager.TREBUCHET_MS_BOLD_18))
+            .colspan(2).padBottom(8f).row()
+        val picture: Actor? = when (val slot = Equipment.slotOf(name)) {
+            is MachineSlot -> machinePicture(slot.kind, Equipment.level(this.save, slot), 60f)
+            is TurretSlot -> origData.machBuildName.firstOrNull {
+                it["MachName"]?.trim() == "%s_%02d".format(TurretBuildSlot.TURRET_ROW_NAMES[slot.kind], Equipment.level(this.save, slot))
+            }?.get("Turret")?.trim()?.let { OMachModelActor.fromName(it, 60f) }
+            else -> null
+        }
+        table.add(picture ?: Group()).size(64f, 64f).padRight(40f)
+        table.add(this.rewardLabel(name, 255, 100, 100, FontManager.TREBUCHET_MS_BOLD_18))
+        return table
+    }
+
+    /**
+     * -[DlgSummary addNewItem]: some uses of a special attack (drawn in [Equipment.addNewItem]). Its name in
+     * (255, 100, 100), size 20, at (0, -310), and one icon (Icon%05d of the set's ItemId) per use at
+     * x = 40 - 40 * count + 80 * i, y = -260.
+     */
+    private fun newItemReward(): com.badlogic.gdx.scenes.scene2d.ui.Table {
         val (kind, count) = Equipment.addNewItem(this.save)
-        lines.add("You've got ${Equipment.SPECIAL_SETS[kind]} x$count")
+        val name = Equipment.SPECIAL_SETS[kind] ?: kind.name
+        val level = Equipment.level(this.save, SpecialSlot(kind))
+        val itemId = specialItemIds["%s_%02d".format(name, level)]
+        val table = com.badlogic.gdx.scenes.scene2d.ui.Table()
+        val icons = com.badlogic.gdx.scenes.scene2d.ui.Table()
+        repeat(count) {
+            val texture = itemId?.let { OGfx.texture("Icon$it") }
+            // icons 80 points apart, centred
+            icons.add(if (texture != null) com.badlogic.gdx.scenes.scene2d.ui.Image(texture) else Group())
+                .width(80f * OGfx.unitsPerPoint * 0.5f)
+        }
+        table.add(icons).padBottom(8f).row()
+        table.add(this.rewardLabel(name, 255, 100, 100, FontManager.TREBUCHET_MS_BOLD_18))
+        return table
+    }
+
+    /** SpAttackList's ItemId of each attack set and level (the attackSet's icon). */
+    private val specialItemIds: Map<String, String> by lazy {
+        Json { ignoreUnknownKeys = true }.decodeFromString<List<Map<String, String>>>(
+            Gdx.files.internal("data/original/SpAttackList.json").readString("UTF-8")
+        ).associate { (it["AttackName"] ?: "").trim() to (it["ItemId"] ?: "").trim() }
     }
 
     private fun allyBaseHp(): Int =
