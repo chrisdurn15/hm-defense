@@ -43,10 +43,14 @@ class CellTemporaryUpgrade(
 
             it.addListener(TemporaryCellUpgrade(this.currentCells, this.tempUpgradeCost, this.tempUpgradeCount))
         })
+        // -[GuiGame refreshCellUpgradeCost] on iPhone: a QobText 128 x 16 points, centred (align 1), at (96, 411)
+        // * deviceScale points from the right column's anchor: centred on (608, 915) pixels, which is (106, 7) from
+        // this group's (502, 908)
         this.addActor(this.upgradeCost.also {
-            it.setAlignment(Align.bottomRight)
-            it.setPosition(64f, 0f)
-            it.width = 70f
+            it.setAlignment(Align.center)
+            it.setSize(128f * 2f, 16f * 2f)
+            it.setPosition(106f - it.width / 2f, 7f - it.height / 2f)
+            it.touchable = Touchable.disabled
         })
     }
 
@@ -77,7 +81,8 @@ class CellTemporaryUpgrade(
 
         this.tweenManager.update(delta)
 
-        this.upgradeCost.setText(if (atLimit) "" else "${this.tempUpgradeCost.get()} cell")
+        // "FULL " once the upgrades are used up (the original's count > 4), else "%d cell"
+        this.upgradeCost.setText(if (atLimit) "FULL " else "${this.tempUpgradeCost.get()} cell")
 
         super.act(delta)
     }

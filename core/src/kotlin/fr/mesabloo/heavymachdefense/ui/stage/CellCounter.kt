@@ -1,5 +1,8 @@
 package fr.mesabloo.heavymachdefense.ui.stage
 
+import fr.mesabloo.heavymachdefense.orig.OImageFont
+import fr.mesabloo.heavymachdefense.orig.OGfx
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Label
@@ -27,13 +30,6 @@ class CellCounter(
         const val CELLS_PER_SECOND = 1f / MINING_SPEED
     }
 
-    private val current = Label("0", Label.LabelStyle().also {
-        it.font = fontManager.bitmapFonts[FontManager.STAGE]
-    })
-    private val max = Label("0", Label.LabelStyle().also {
-        it.font = fontManager.bitmapFonts[FontManager.LEVEL]
-    })
-
     // cells mined but not added yet, since research gives fractions of a cell per tick
     private var pendingCells = 0f
 
@@ -53,27 +49,27 @@ class CellCounter(
         }
     }
 
-    init {
-        this.addActor(this.current.also {
-            it.setAlignment(Align.bottomRight)
-            it.setSize(55f, it.style.font.capHeight)
-            it.setPosition(0f, -4f)
-        })
-        this.addActor(this.max.also {
-            it.setAlignment(Align.bottomLeft)
-            it.setSize(46f, it.style.font.capHeight)
-            it.setPosition(66f, 1f)
-        })
+    // -[GuiGame init] on iPhone, in the right column: the cells (NumSet_Stage, pitch 12, alignRate 1) at
+    // (60, 438) and the cap (NumSet_Level, its own pitch 9, alignRate 0) at (84, 434), times deviceScale points from
+    // the column's anchor: (572, 942) and (596, 938) pixels, which is (48, 11) and (72, 7) from this group's
+    // (524, 931)
+    private val currentFont = OGfx.tile("NumSet_Stage", 16, 1)?.let { OImageFont(it, 12f, 1f) }
+    private val maxFont = OGfx.tile("NumSet_Level", 16, 1)?.let { OImageFont(it, 9f, 0f) }
 
+    override fun draw(batch: Batch, parentAlpha: Float) {
+        this.currentFont?.draw(batch, this.currentCells.get(), this.x + 48f, this.y + 11f)
+        this.maxFont?.draw(batch, this.maxCells.get(), this.x + 72f, this.y + 7f)
+        OGfx.resetBlend(batch)
+        batch.setColor(1f, 1f, 1f, 1f)
+    }
+
+    init {
         this.touchable = Touchable.disabled
     }
 
     override fun act(delta: Float) {
         // the cells are produced by the battle (-[GobWorld processGameRule]); this only shows them
 
-
-        this.current.setText(this.currentCells.get().toString())
-        this.max.setText(this.maxCells.get().toString())
 
         super.act(delta)
     }
