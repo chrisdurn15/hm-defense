@@ -10,7 +10,7 @@ on:
     paths: [ 'core/**', 'desktop/**', 'ios/**', 'build.gradle', 'settings.gradle', '.github/workflows/selftest.yml' ]
   workflow_dispatch:
 
-concurrency: selftest
+concurrency: selftest-${{ github.sha }}
 
 jobs:
   desktop:
