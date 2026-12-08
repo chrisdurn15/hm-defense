@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MinimumOSVersion</key>
-	<string>14.0</string>
+	<string>15.0</string>
 	<!-- iPhone only: the remake plays the original's retina iPhone layout. -->
 	<key>UIDeviceFamily</key>
 	<array>
