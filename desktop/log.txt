@@ -1,0 +1,62 @@
+[0.2] start screen
+[2.2] screenshot start
+[2.5] tap to start
+[3.4] saves screen
+[4.9] screenshot saves
+[5.1] select save
+[6.2] load save
+[7.3] stage select screen
+[8.8] screenshot stages
+[9.1] select stage 1
+[10.1] load stage 1
+[11.5] battle
+[13.6] screenshot help
+[13.8] close help
+[14.8] screenshot battle
+[15.0] build units
+[21.1] screenshot building
+[21.3] build more
+[36.3] screenshot units
+[36.6] unit upgrade menu
+[37.6] screenshot unit-menu
+[37.8] close unit menu
+[38.8] special attack slots
+[39.9] screenshot special-slots
+[40.1] special attack menu
+[41.1] screenshot special-menu
+[41.4] close special menu
+[42.4] formation slots
+[43.4] screenshot formation-slots
+[43.6] build slots again
+[44.7] base upgrade
+[46.2] screenshot base-upgrade
+[46.4] close base upgrade
+[48.0] system menu
+[49.0] screenshot system-menu
+[49.2] close system menu
+[50.3] destroy the enemy base
+[54.3] screenshot result
+[54.5] save and continue
+[54.5] saves right after Save & Continue: keys [0, count], count 1
+[54.5]   0 = (280 chars) {"creationDate":1796711666474,"lastAccessedDate":1796711668210,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"AIRSTRI
+[54.5]   count = (1 chars) 1
+[58.5] back at the start screen
+[60.6] screenshot start-again
+[60.8] tap to start again
+[61.7] saves screen again
+[61.7] saves on the saves screen again: keys [0, count], count 1
+[61.7]   0 = (280 chars) {"creationDate":1796711666474,"lastAccessedDate":1796711668210,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"AIRSTRI
+[61.7]   count = (1 chars) 1
+[61.7]   the screen shows 1 save(s)
+[63.3] screenshot saves-again
+[63.5] select save again
+[64.5] load save again
+[65.7] stage select again
+[67.2] screenshot stages-again
+[67.4] select stage 2
+[68.4] load stage 2
+[69.4] battle 2
+[71.4] close help 2
+[72.5] build units 2
+[82.5] screenshot battle-2
+[82.7] DONE

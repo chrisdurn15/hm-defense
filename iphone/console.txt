@@ -1,0 +1,157 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.4/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+
+> Configure project :core
+Defaulting to release type 'release'
+
+> Task :core:generateBuildConfig
+> Task :core:compileKotlin
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/data/Equipment.kt: (80, 9): 'when' is exhaustive so 'else' is redundant here
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/data/models/MachineModel.kt: (122, 13): Variable 'feet' is never used
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/entities/Bases.kt: (15, 35): Parameter 'upgrades' is never used
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/screens/StageScreen.kt: (746, 29): Name shadowed: slot
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/screens/StartScreen.kt: (39, 63): No cast needed
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/ui/stage/slots/SlotKinds.kt: (143, 20): No cast needed
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/ui/stage/slots/SlotKinds.kt: (230, 13): Lateinit is unnecessary: definitely initialized in constructors
+w: /Users/runner/work/hm-defense/hm-defense/core/src/kotlin/fr/mesabloo/heavymachdefense/world/GameWorld.kt: (47, 16): Parameter 'deltaTime' is never used
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:inspectClassesForKotlinIC
+> Task :core:jar
+> Task :ios:generateBuildConfig SKIPPED
+> Task :ios:compileKotlin
+> Task :ios:compileJava
+> Task :ios:processResources NO-SOURCE
+> Task :ios:classes
+> Task :ios:inspectClassesForKotlinIC
+> Task :ios:jar
+> Task :ios:assemble
+> Task :ios:generateTestBuildConfig SKIPPED
+> Task :ios:compileTestKotlin NO-SOURCE
+> Task :ios:compileTestJava NO-SOURCE
+> Task :ios:processTestResources NO-SOURCE
+> Task :ios:testClasses UP-TO-DATE
+> Task :ios:test NO-SOURCE
+> Task :ios:check UP-TO-DATE
+> Task :ios:build
+> Task :ios:launchIPhoneSimulator
+Warning: javax.management.MBeanServer is a phantom class!
+Warning: javax.management.ObjectName is a phantom class!
+Warning: java.lang.management.MemoryMXBean is a phantom class!
+Warning: javax.management.AttributeList is a phantom class!
+Warning: javax.management.Attribute is a phantom class!
+Warning: java.lang.management.ManagementFactory is a phantom class!
+Warning: java.lang.management.MemoryUsage is a phantom class!
+Warning: java.util.function.UnaryOperator is a phantom class!
+Warning: java.util.function.BiFunction is a phantom class!
+Warning: java.util.function.Function is a phantom class!
+ld: warning: ignoring duplicate libraries: '-lz'
+
+2026-12-08 06:47:32.536254+0000 HMDefense[16607:50975] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-08 06:47:32.603256+0000 HMDefense[16607:50975] [debug] IOSApplication: iOS version: 26.2
+2026-12-08 06:47:32.603485+0000 HMDefense[16607:50975] [debug] IOSApplication: Running in 64-bit mode
+2026-12-08 06:47:32.636115+0000 HMDefense[16607:50975] [debug] IOSApplication: Pixels per point: 3.0
+2026-12-08 06:47:33.156576+0000 HMDefense[16607:50975] [debug] IOSApplication: Status bar is not visible
+2026-12-08 06:47:33.161329+0000 HMDefense[16607:50975] [debug] IOSApplication: Computed bounds are x=0 y=0 w=402 h=874 bbW= 1206 bbH= 2622
+2026-12-08 06:47:33.707192+0000 HMDefense[16607:50975] [debug] IOSGraphics: Display: ppi=264, density=1.65
+2026-12-08 06:47:33.976466+0000 HMDefense[16607:50975] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002208c0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-08 06:47:34.821525+0000 HMDefense[16607:51098] [Generic_deprecated] could not read user kCFPreferencesCurrentUser uid/gid
+2026-12-08 06:47:34.842571+0000 HMDefense[16607:51098] [Core] {"msg":"file does not exist... clearing", "file":/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, "error":Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.CoreMotion.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSURL=file:///Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2026.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed%20Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSUnderlyingError=0x600000c24d80 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}}
+2026-12-08 06:47:35.049861+0000 HMDefense[16607:50975] [debug] IOSApplication: created
+2026-12-08 06:47:35.057550+0000 HMDefense[16607:50975] [debug] IOSApplication: Status bar is not visible
+2026-12-08 06:47:35.057806+0000 HMDefense[16607:50975] [debug] IOSApplication: Computed bounds are x=0 y=0 w=402 h=874 bbW= 1206 bbH= 2622
+[WARN] java.lang.Class: Class.forName() failed to load 'kotlin.reflect.jvm.internal.ReflectionFactoryImpl'. Use the -forcelinkclasses command line option or add <forceLinkClasses><pattern>kotlin.reflect.jvm.internal.ReflectionFactoryImpl</pattern></forceLinkClasses> to your robovm.xml file to link it in.
+2026-12-08 06:47:37.853431+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:47:37.853688+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:47:37.881510+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:47:37.882312+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:47:38.108926+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-08 06:47:38.109839+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-08 06:47:38.734689+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:47:38 UTC 2026 - SELFTEST -  LOG ][0m start screen
+[32m[Tue Dec 08 06:47:39 UTC 2026 - SELFTEST -  LOG ][0m screenshot start
+2026-12-08 06:47:39.988177+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-08 06:47:40.247289+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:47:40 UTC 2026 - SELFTEST -  LOG ][0m tap to start
+2026-12-08 06:47:42.631356+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-08 06:47:42.656292+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-08 06:47:42.660249+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:47:43 UTC 2026 - SELFTEST -  LOG ][0m saves screen
+[32m[Tue Dec 08 06:47:45 UTC 2026 - SELFTEST -  LOG ][0m screenshot saves
+[32m[Tue Dec 08 06:47:46 UTC 2026 - SELFTEST -  LOG ][0m select save
+[32m[Tue Dec 08 06:47:48 UTC 2026 - SELFTEST -  LOG ][0m load save
+2026-12-08 06:47:49.327478+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:48:01 UTC 2026 - SELFTEST -  LOG ][0m stage select screen
+[32m[Tue Dec 08 06:48:02 UTC 2026 - SELFTEST -  LOG ][0m screenshot stages
+[32m[Tue Dec 08 06:48:03 UTC 2026 - SELFTEST -  LOG ][0m select stage 1
+[32m[Tue Dec 08 06:48:05 UTC 2026 - SELFTEST -  LOG ][0m load stage 1
+[32m[Tue Dec 08 06:48:21 UTC 2026 - SELFTEST -  LOG ][0m battle
+[32m[Tue Dec 08 06:48:22 UTC 2026 - SELFTEST -  LOG ][0m screenshot help
+[32m[Tue Dec 08 06:48:24 UTC 2026 - SELFTEST -  LOG ][0m close help
+[32m[Tue Dec 08 06:48:25 UTC 2026 - SELFTEST -  LOG ][0m screenshot battle
+2026-12-08 06:48:25.310962+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:48:26 UTC 2026 - SELFTEST -  LOG ][0m build units
+[32m[Tue Dec 08 06:48:32 UTC 2026 - SELFTEST -  LOG ][0m screenshot building
+[32m[Tue Dec 08 06:48:33 UTC 2026 - SELFTEST -  LOG ][0m build more
+[32m[Tue Dec 08 06:48:48 UTC 2026 - SELFTEST -  LOG ][0m screenshot units
+[32m[Tue Dec 08 06:48:49 UTC 2026 - SELFTEST -  LOG ][0m unit upgrade menu
+[32m[Tue Dec 08 06:48:50 UTC 2026 - SELFTEST -  LOG ][0m screenshot unit-menu
+[32m[Tue Dec 08 06:48:51 UTC 2026 - SELFTEST -  LOG ][0m close unit menu
+[32m[Tue Dec 08 06:48:52 UTC 2026 - SELFTEST -  LOG ][0m special attack slots
+[32m[Tue Dec 08 06:48:53 UTC 2026 - SELFTEST -  LOG ][0m screenshot special-slots
+[32m[Tue Dec 08 06:48:54 UTC 2026 - SELFTEST -  LOG ][0m special attack menu
+[32m[Tue Dec 08 06:48:55 UTC 2026 - SELFTEST -  LOG ][0m screenshot special-menu
+[32m[Tue Dec 08 06:48:56 UTC 2026 - SELFTEST -  LOG ][0m close special menu
+[32m[Tue Dec 08 06:48:57 UTC 2026 - SELFTEST -  LOG ][0m formation slots
+[32m[Tue Dec 08 06:48:58 UTC 2026 - SELFTEST -  LOG ][0m screenshot formation-slots
+[32m[Tue Dec 08 06:48:59 UTC 2026 - SELFTEST -  LOG ][0m build slots again
+[32m[Tue Dec 08 06:49:00 UTC 2026 - SELFTEST -  LOG ][0m base upgrade
+2026-12-08 06:49:01.580630+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:49:02 UTC 2026 - SELFTEST -  LOG ][0m screenshot base-upgrade
+[32m[Tue Dec 08 06:49:02 UTC 2026 - SELFTEST -  LOG ][0m close base upgrade
+[32m[Tue Dec 08 06:49:04 UTC 2026 - SELFTEST -  LOG ][0m system menu
+[32m[Tue Dec 08 06:49:05 UTC 2026 - SELFTEST -  LOG ][0m screenshot system-menu
+[32m[Tue Dec 08 06:49:06 UTC 2026 - SELFTEST -  LOG ][0m close system menu
+[32m[Tue Dec 08 06:49:07 UTC 2026 - SELFTEST -  LOG ][0m destroy the enemy base
+[32m[Tue Dec 08 06:49:11 UTC 2026 - SELFTEST -  LOG ][0m screenshot result
+[32m[Tue Dec 08 06:49:12 UTC 2026 - SELFTEST -  LOG ][0m save and continue
+[32m[Tue Dec 08 06:49:12 UTC 2026 - SELFTEST -  LOG ][0m saves right after Save & Continue: keys [0, count], count 1
+[32m[Tue Dec 08 06:49:12 UTC 2026 - SELFTEST -  LOG ][0m   0 = (280 chars) {"creationDate":1796712463965,"lastAccessedDate":1796712466017,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"CROSSFI
+[32m[Tue Dec 08 06:49:12 UTC 2026 - SELFTEST -  LOG ][0m   count = (1 chars) 1
+2026-12-08 06:49:13.862508+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:49:13.862720+0000 HMDefense[16607:50975] [AQ]        LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false
+2026-12-08 06:49:14.649006+0000 HMDefense[16607:51045] [AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+[32m[Tue Dec 08 06:49:16 UTC 2026 - SELFTEST -  LOG ][0m back at the start screen
+[32m[Tue Dec 08 06:49:19 UTC 2026 - SELFTEST -  LOG ][0m screenshot start-again
+[32m[Tue Dec 08 06:49:19 UTC 2026 - SELFTEST -  LOG ][0m tap to start again
+[32m[Tue Dec 08 06:49:20 UTC 2026 - SELFTEST -  LOG ][0m saves screen again
+[32m[Tue Dec 08 06:49:20 UTC 2026 - SELFTEST -  LOG ][0m saves on the saves screen again: keys [0, count], count 1
+[32m[Tue Dec 08 06:49:20 UTC 2026 - SELFTEST -  LOG ][0m   0 = (280 chars) {"creationDate":1796712463965,"lastAccessedDate":1796712466017,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"CROSSFI
+[32m[Tue Dec 08 06:49:20 UTC 2026 - SELFTEST -  LOG ][0m   count = (1 chars) 1
+[32m[Tue Dec 08 06:49:20 UTC 2026 - SELFTEST -  LOG ][0m   the screen shows 1 save(s)
+[32m[Tue Dec 08 06:49:22 UTC 2026 - SELFTEST -  LOG ][0m screenshot saves-again
+[32m[Tue Dec 08 06:49:22 UTC 2026 - SELFTEST -  LOG ][0m select save again
+[32m[Tue Dec 08 06:49:24 UTC 2026 - SELFTEST -  LOG ][0m load save again
+[32m[Tue Dec 08 06:49:33 UTC 2026 - SELFTEST -  LOG ][0m stage select again
+[32m[Tue Dec 08 06:49:34 UTC 2026 - SELFTEST -  LOG ][0m screenshot stages-again
+[32m[Tue Dec 08 06:49:35 UTC 2026 - SELFTEST -  LOG ][0m select stage 2
+[32m[Tue Dec 08 06:49:37 UTC 2026 - SELFTEST -  LOG ][0m load stage 2
+[32m[Tue Dec 08 06:49:38 UTC 2026 - SELFTEST -  LOG ][0m battle 2
+[32m[Tue Dec 08 06:49:40 UTC 2026 - SELFTEST -  LOG ][0m close help 2
+[32m[Tue Dec 08 06:49:41 UTC 2026 - SELFTEST -  LOG ][0m build units 2
+[32m[Tue Dec 08 06:49:51 UTC 2026 - SELFTEST -  LOG ][0m screenshot battle-2
+[32m[Tue Dec 08 06:49:52 UTC 2026 - SELFTEST -  LOG ][0m DONE
+io.github.chrisdurn15.hmdefense: 16607
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/__run_2-1796711682727.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.6.4/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 15m 19s
+9 actionable tasks: 9 executed
+exit code 0

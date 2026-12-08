@@ -1,0 +1,62 @@
+[4.0] start screen
+[6.2] screenshot start
+[7.2] tap to start
+[9.7] saves screen
+[11.3] screenshot saves
+[12.3] select save
+[14.0] load save
+[26.9] stage select screen
+[28.7] screenshot stages
+[29.5] select stage 1
+[30.9] load stage 1
+[46.1] battle
+[48.6] screenshot help
+[50.2] close help
+[51.4] screenshot battle
+[52.5] build units
+[58.7] screenshot building
+[59.6] build more
+[74.8] screenshot units
+[75.6] unit upgrade menu
+[76.9] screenshot unit-menu
+[77.8] close unit menu
+[78.9] special attack slots
+[80.0] screenshot special-slots
+[80.8] special attack menu
+[81.9] screenshot special-menu
+[82.7] close special menu
+[83.9] formation slots
+[85.0] screenshot formation-slots
+[85.7] build slots again
+[86.8] base upgrade
+[88.4] screenshot base-upgrade
+[89.1] close base upgrade
+[90.7] system menu
+[91.8] screenshot system-menu
+[92.6] close system menu
+[93.7] destroy the enemy base
+[98.0] screenshot result
+[99.1] save and continue
+[99.1] saves right after Save & Continue: keys [0, count], count 1
+[99.1]   0 = (280 chars) {"creationDate":1796712463965,"lastAccessedDate":1796712466017,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"CROSSFI
+[99.1]   count = (1 chars) 1
+[103.2] back at the start screen
+[105.3] screenshot start-again
+[106.0] tap to start again
+[107.2] saves screen again
+[107.2] saves on the saves screen again: keys [0, count], count 1
+[107.2]   0 = (280 chars) {"creationDate":1796712463965,"lastAccessedDate":1796712466017,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"CROSSFI
+[107.2]   count = (1 chars) 1
+[107.2]   the screen shows 1 save(s)
+[108.8] screenshot saves-again
+[109.2] select save again
+[110.5] load save again
+[119.4] stage select again
+[121.2] screenshot stages-again
+[122.0] select stage 2
+[123.3] load stage 2
+[124.4] battle 2
+[126.5] close help 2
+[127.7] build units 2
+[137.9] screenshot battle-2
+[138.8] DONE

@@ -1,0 +1,64 @@
+[ALSOFT] (EE) Failed to set real-time priority for thread: Operation not permitted (1)
+[32m[Tue Dec 08 06:34:23 UTC 2026 - SELFTEST -  LOG ][0m start screen
+[32m[Tue Dec 08 06:34:25 UTC 2026 - SELFTEST -  LOG ][0m screenshot start
+[32m[Tue Dec 08 06:34:25 UTC 2026 - SELFTEST -  LOG ][0m tap to start
+[32m[Tue Dec 08 06:34:26 UTC 2026 - SELFTEST -  LOG ][0m saves screen
+[32m[Tue Dec 08 06:34:27 UTC 2026 - SELFTEST -  LOG ][0m screenshot saves
+[32m[Tue Dec 08 06:34:28 UTC 2026 - SELFTEST -  LOG ][0m select save
+[32m[Tue Dec 08 06:34:29 UTC 2026 - SELFTEST -  LOG ][0m load save
+[32m[Tue Dec 08 06:34:30 UTC 2026 - SELFTEST -  LOG ][0m stage select screen
+[32m[Tue Dec 08 06:34:31 UTC 2026 - SELFTEST -  LOG ][0m screenshot stages
+[32m[Tue Dec 08 06:34:32 UTC 2026 - SELFTEST -  LOG ][0m select stage 1
+[32m[Tue Dec 08 06:34:33 UTC 2026 - SELFTEST -  LOG ][0m load stage 1
+[32m[Tue Dec 08 06:34:34 UTC 2026 - SELFTEST -  LOG ][0m battle
+[32m[Tue Dec 08 06:34:36 UTC 2026 - SELFTEST -  LOG ][0m screenshot help
+[32m[Tue Dec 08 06:34:36 UTC 2026 - SELFTEST -  LOG ][0m close help
+[32m[Tue Dec 08 06:34:37 UTC 2026 - SELFTEST -  LOG ][0m screenshot battle
+[32m[Tue Dec 08 06:34:38 UTC 2026 - SELFTEST -  LOG ][0m build units
+[32m[Tue Dec 08 06:34:44 UTC 2026 - SELFTEST -  LOG ][0m screenshot building
+[32m[Tue Dec 08 06:34:44 UTC 2026 - SELFTEST -  LOG ][0m build more
+[32m[Tue Dec 08 06:34:59 UTC 2026 - SELFTEST -  LOG ][0m screenshot units
+[32m[Tue Dec 08 06:34:59 UTC 2026 - SELFTEST -  LOG ][0m unit upgrade menu
+[32m[Tue Dec 08 06:35:00 UTC 2026 - SELFTEST -  LOG ][0m screenshot unit-menu
+[32m[Tue Dec 08 06:35:00 UTC 2026 - SELFTEST -  LOG ][0m close unit menu
+[32m[Tue Dec 08 06:35:01 UTC 2026 - SELFTEST -  LOG ][0m special attack slots
+[32m[Tue Dec 08 06:35:02 UTC 2026 - SELFTEST -  LOG ][0m screenshot special-slots
+[32m[Tue Dec 08 06:35:03 UTC 2026 - SELFTEST -  LOG ][0m special attack menu
+[32m[Tue Dec 08 06:35:04 UTC 2026 - SELFTEST -  LOG ][0m screenshot special-menu
+[32m[Tue Dec 08 06:35:04 UTC 2026 - SELFTEST -  LOG ][0m close special menu
+[32m[Tue Dec 08 06:35:05 UTC 2026 - SELFTEST -  LOG ][0m formation slots
+[32m[Tue Dec 08 06:35:06 UTC 2026 - SELFTEST -  LOG ][0m screenshot formation-slots
+[32m[Tue Dec 08 06:35:06 UTC 2026 - SELFTEST -  LOG ][0m build slots again
+[32m[Tue Dec 08 06:35:07 UTC 2026 - SELFTEST -  LOG ][0m base upgrade
+[32m[Tue Dec 08 06:35:09 UTC 2026 - SELFTEST -  LOG ][0m screenshot base-upgrade
+[32m[Tue Dec 08 06:35:09 UTC 2026 - SELFTEST -  LOG ][0m close base upgrade
+[32m[Tue Dec 08 06:35:11 UTC 2026 - SELFTEST -  LOG ][0m system menu
+[32m[Tue Dec 08 06:35:12 UTC 2026 - SELFTEST -  LOG ][0m screenshot system-menu
+[32m[Tue Dec 08 06:35:12 UTC 2026 - SELFTEST -  LOG ][0m close system menu
+[32m[Tue Dec 08 06:35:13 UTC 2026 - SELFTEST -  LOG ][0m destroy the enemy base
+[32m[Tue Dec 08 06:35:17 UTC 2026 - SELFTEST -  LOG ][0m screenshot result
+[32m[Tue Dec 08 06:35:17 UTC 2026 - SELFTEST -  LOG ][0m save and continue
+[32m[Tue Dec 08 06:35:17 UTC 2026 - SELFTEST -  LOG ][0m saves right after Save & Continue: keys [0, count], count 1
+[32m[Tue Dec 08 06:35:17 UTC 2026 - SELFTEST -  LOG ][0m   0 = (280 chars) {"creationDate":1796711666474,"lastAccessedDate":1796711668210,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"AIRSTRI
+[32m[Tue Dec 08 06:35:17 UTC 2026 - SELFTEST -  LOG ][0m   count = (1 chars) 1
+[32m[Tue Dec 08 06:35:21 UTC 2026 - SELFTEST -  LOG ][0m back at the start screen
+[32m[Tue Dec 08 06:35:23 UTC 2026 - SELFTEST -  LOG ][0m screenshot start-again
+[32m[Tue Dec 08 06:35:23 UTC 2026 - SELFTEST -  LOG ][0m tap to start again
+[32m[Tue Dec 08 06:35:24 UTC 2026 - SELFTEST -  LOG ][0m saves screen again
+[32m[Tue Dec 08 06:35:24 UTC 2026 - SELFTEST -  LOG ][0m saves on the saves screen again: keys [0, count], count 1
+[32m[Tue Dec 08 06:35:24 UTC 2026 - SELFTEST -  LOG ][0m   0 = (280 chars) {"creationDate":1796711666474,"lastAccessedDate":1796711668210,"lastStageCompleted":1,"stageClears":{"1":1},"credits":500,"name":"Test","specialCount":{"AIRSTRI
+[32m[Tue Dec 08 06:35:24 UTC 2026 - SELFTEST -  LOG ][0m   count = (1 chars) 1
+[32m[Tue Dec 08 06:35:24 UTC 2026 - SELFTEST -  LOG ][0m   the screen shows 1 save(s)
+[32m[Tue Dec 08 06:35:26 UTC 2026 - SELFTEST -  LOG ][0m screenshot saves-again
+[32m[Tue Dec 08 06:35:26 UTC 2026 - SELFTEST -  LOG ][0m select save again
+[32m[Tue Dec 08 06:35:27 UTC 2026 - SELFTEST -  LOG ][0m load save again
+[32m[Tue Dec 08 06:35:28 UTC 2026 - SELFTEST -  LOG ][0m stage select again
+[32m[Tue Dec 08 06:35:30 UTC 2026 - SELFTEST -  LOG ][0m screenshot stages-again
+[32m[Tue Dec 08 06:35:30 UTC 2026 - SELFTEST -  LOG ][0m select stage 2
+[32m[Tue Dec 08 06:35:31 UTC 2026 - SELFTEST -  LOG ][0m load stage 2
+[32m[Tue Dec 08 06:35:32 UTC 2026 - SELFTEST -  LOG ][0m battle 2
+[32m[Tue Dec 08 06:35:34 UTC 2026 - SELFTEST -  LOG ][0m close help 2
+[32m[Tue Dec 08 06:35:35 UTC 2026 - SELFTEST -  LOG ][0m build units 2
+[32m[Tue Dec 08 06:35:45 UTC 2026 - SELFTEST -  LOG ][0m screenshot battle-2
+[32m[Tue Dec 08 06:35:45 UTC 2026 - SELFTEST -  LOG ][0m DONE
+exit code 0
