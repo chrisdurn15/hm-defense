@@ -72,13 +72,21 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
          * by 1.5. Centres in points from the bottom left of the 320 x 480 screen, here in pixels (times 2):
          * open (_startPos) top y 672, bottom y -192, left x -128, right x 448; closed (_destPos) top y 304,
          * bottom y 176, left x 96, right x 224; top and bottom at x 160, left and right at y 240. The centre
-         * piece sits at (0, 84) points from the screen centre. The animation's timing and easing are the remake's.
+         * piece rides on the bottom piece (see DOOR_CENTER_ABOVE_BOTTOM). The animation's timing and easing are the remake's.
          */
         private class Door(val closedX: Float, val closedY: Float, val openX: Float, val openY: Float)
 
         const val DOOR_CENTER_X = 320f
-        const val DOOR_CENTER_Y = 480f + 84f * 2f
         const val DOOR_CENTER_SCALE = 1.5f
+
+        /**
+         * The centre piece is a child of the bottom piece (-[GameMain start]: [_imgLoading+4 addChild:]) at (0, 84)
+         * points, so it moves with it and its offset is scaled by the bottom piece's 1.5: 126 points (252 pixels)
+         * above the bottom piece's centre. That puts it inside the top piece's ring when the door is closed.
+         */
+        const val DOOR_CENTER_ABOVE_BOTTOM = 84f * 1.5f * 2f
+        const val DOOR_BOTTOM_CLOSED_Y = 176f * 2f
+        const val DOOR_BOTTOM_OPEN_Y = -192f * 2f
 
         /** A piece's size on screen: its pixels at half a point each, times [scale], at 2 pixels per point. */
         private fun sizeDoorPiece(actor: Actor, scale: Float) {
@@ -90,7 +98,7 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
             LeftPane().also { sizeDoorPiece(it, 2f) } to Door(96f * 2f, 240f * 2f, -128f * 2f, 240f * 2f),
             RightPane().also { sizeDoorPiece(it, 2f) } to Door(224f * 2f, 240f * 2f, 448f * 2f, 240f * 2f),
             TopPane().also { sizeDoorPiece(it, 1.5f) } to Door(160f * 2f, 304f * 2f, 160f * 2f, 672f * 2f),
-            BottomPane().also { sizeDoorPiece(it, 1.5f) } to Door(160f * 2f, 176f * 2f, 160f * 2f, -192f * 2f),
+            BottomPane().also { sizeDoorPiece(it, 1.5f) } to Door(160f * 2f, DOOR_BOTTOM_CLOSED_Y, 160f * 2f, DOOR_BOTTOM_OPEN_Y),
         )
     }
 
@@ -181,11 +189,12 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
         }
         this.foreground.addActor(CenterDot().also {
             sizeDoorPiece(it, DOOR_CENTER_SCALE)
-            it.setPosition(DOOR_CENTER_X - it.width / 2f, -it.height)
+            it.setPosition(DOOR_CENTER_X - it.width / 2f, DOOR_BOTTOM_OPEN_Y + DOOR_CENTER_ABOVE_BOTTOM - it.height / 2f)
 
+            // it moves with the bottom piece (same tween)
             tweens.add(
                 Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(DOOR_CENTER_X - it.width / 2f, DOOR_CENTER_Y - it.height / 2f)
+                    .target(DOOR_CENTER_X - it.width / 2f, DOOR_BOTTOM_CLOSED_Y + DOOR_CENTER_ABOVE_BOTTOM - it.height / 2f)
                     .ease(easeEquation)
             )
         })
@@ -214,10 +223,11 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
         }
         this.foreground.addActor(CenterDot().also {
             sizeDoorPiece(it, DOOR_CENTER_SCALE)
-            it.setPosition(DOOR_CENTER_X - it.width / 2f, DOOR_CENTER_Y - it.height / 2f)
+            it.setPosition(DOOR_CENTER_X - it.width / 2f, DOOR_BOTTOM_CLOSED_Y + DOOR_CENTER_ABOVE_BOTTOM - it.height / 2f)
 
+            // the next screen is shown after 0.25 s (the remake's timing; the lid itself does not change)
             tweens.add(Tween.to(it, SCALE, 0.25f)
-                .target(0.75f, 0.75f)
+                .target(1f, 1f)
                 .ease(easeEquation)
                 .setCallbackTriggers(COMPLETE)
                 .setCallback { _, _ ->
@@ -226,7 +236,7 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
                 })
             tweens.add(
                 Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(DOOR_CENTER_X - it.width / 2f, -it.height)
+                    .target(DOOR_CENTER_X - it.width / 2f, DOOR_BOTTOM_OPEN_Y + DOOR_CENTER_ABOVE_BOTTOM - it.height / 2f)
                     .ease(easeEquation)
                     .delay(LOADING_END_DELAY)
             )
