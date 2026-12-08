@@ -35,8 +35,9 @@ class SelectOrLoadStage(private val screen: StageSelectionScreen, private val in
             buttonAssetsManager.preload()
 
             this.screen.addLoadingOverlay({
-                if (!assetManager.isFinished)
-                    assetManager.update()
+                // the queue must be empty too: a load of an image already in memory only counts once the queue reaches it,
+                // and the old screen's images are released right after the switch
+                assetManager.update() &&
                 buttonAssetsManager.isFullyLoaded() && stageAssetsManager.isFullyLoaded()
             }) {
                 this@SelectOrLoadStage.screen.background

@@ -140,6 +140,7 @@ class MachineBuildSlot(
         this.machine.touchable = Touchable.disabled
 
         (this.cell as Label).setText(this.cellCost.toString())
+        (this.cell as Label).pack()
         this.cell.setPosition(-28f - this.cell.width / 2f, 51f)
         this.cell.touchable = Touchable.disabled
     }
@@ -198,7 +199,9 @@ class TurretBuildSlot(
         }
         this.cellCost = this.builds.turrets[this.kind to this.level]?.cellCost ?: 9999
         this.cell.setText(this.cellCost.toString())
-        this.cell.setPosition(-28f - this.cell.prefWidth / 2f, 51f)
+        // the label was made empty: size it to its text, or it sits lower than the machines' cost labels
+        this.cell.pack()
+        this.cell.setPosition(-28f - this.cell.width / 2f, 51f)
         this.cell.touchable = Touchable.disabled
     }
 

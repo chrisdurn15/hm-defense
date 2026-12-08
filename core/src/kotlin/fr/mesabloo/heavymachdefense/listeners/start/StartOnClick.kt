@@ -27,8 +27,9 @@ class StartOnClick(private val screen: StartScreen) : ClickListener() {
             // NOTE: we know for sure that this is this screen as this system is instantiated only there
             val screen = this.screen.game.`access$currentScreen` as StartScreen
             screen.addLoadingOverlay({
-                if (!assetManager.isFinished)
-                    assetManager.update()
+                // the queue must be empty too: a load of an image already in memory only counts once the queue reaches it,
+                // and the old screen's images are released right after the switch
+                assetManager.update() &&
                 menuAssetsManager.isFullyLoaded() && buttonAssetsManager.isFullyLoaded()
             }) {
                 (this.changeScreen(savesSelectionScreen(this)) as AbstractScreen?)

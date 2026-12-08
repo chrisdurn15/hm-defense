@@ -34,8 +34,9 @@ class SaveAndExitStage(private val screen: StageScreen, private val dialog: Dial
 
         startAssetsManager.preload()
         this.screen.addLoadingOverlay({
-            if (!assetManager.isFinished)
-                assetManager
+            // the queue must be empty too: a load of an image already in memory only counts once the queue reaches it,
+            // and the old screen's images are released right after the switch
+            assetManager.update() &&
             startAssetsManager.isFullyLoaded()
         }) {
             (this.changeScreen(startScreen(this)) as AbstractScreen?)

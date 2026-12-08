@@ -361,13 +361,13 @@ class StageScreen(
         })
         controlsGroup.addActor(MenuButton().also {
             // QuickBtn tile 0 at (124, -28) points from the bar
-            it.setPosition(BAR_X + 248f - it.width / 2f, BAR_Y - 56f - it.height / 2f + 512f)
+            it.setCenter(BAR_X + 248f, BAR_Y - 56f + 512f)
 
             it.addListener(ShowSystemMenu(this.systemMenu, this.ui, this::upgradeMenuShown))
         })
         controlsGroup.addActor(BaseUpgradeButton().also {
             // QuickBtn tile 2 at (124, -51) points from the bar
-            it.setPosition(BAR_X + 248f - it.width / 2f, BAR_Y - 102f - it.height / 2f + 512f)
+            it.setCenter(BAR_X + 248f, BAR_Y - 102f + 512f)
             it.addListener(ShowUpgradeMenu(this.menuTweenManager, controlsGroup, scrollpane, this::upgradeMenuShown))
         })
         // UiTitle is only drawn on iPad; the actor is kept (hidden) for the code that updates it

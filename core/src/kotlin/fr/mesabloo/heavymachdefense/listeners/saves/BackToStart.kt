@@ -21,8 +21,9 @@ class BackToStart(private val screen: SavesSelectionScreen, private val actor: A
         startAssetsManager.preload()
 
         this.screen.addLoadingOverlay({
-            if (!assetManager.isFinished)
-                assetManager.update()
+            // the queue must be empty too: a load of an image already in memory only counts once the queue reaches it,
+            // and the old screen's images are released right after the switch
+            assetManager.update() &&
             startAssetsManager.isFullyLoaded()
         }) {
             this@BackToStart.screen.background

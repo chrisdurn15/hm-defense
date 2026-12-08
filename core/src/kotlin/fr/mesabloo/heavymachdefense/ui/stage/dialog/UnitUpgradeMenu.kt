@@ -44,6 +44,9 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
         it.titleFont = fontManager.bitmapFonts[FontManager.TREBUCHET_MS_BOLD_18]
     }) {
     private companion object {
+        /** The frame image is 512 pixels wide: the rows must fit inside it. */
+        const val DIALOG_WIDTH = 512f
+        const val BUTTON_WIDTH = 110f
         const val CLOSE = "close"
     }
 
@@ -57,7 +60,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
         this.isModal = true
 
         this.addActor(this.bg.also {
-            it.width = 600f
+            it.width = DIALOG_WIDTH
         })
 
         this.buttonTable.also {
@@ -99,7 +102,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
         val table = this.contentTable
         table.clear()
         table.zIndex = 500
-        table.pad(70f, 16f, 0f, 16f)
+        table.pad(70f, 28f, 0f, 28f)
 
         table.add(Label("Upgrade Mach", this.font(FontManager.TREBUCHET_MS_BOLD_28_BLUE)))
             .colspan(3).padBottom(8f).row()
@@ -126,7 +129,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
 
         table.add(this.button(if (isMax) "MAX" else "Up $cost cr", !isMax && this.save.credits >= cost) {
             this.upgrade(slot)
-        }).width(130f).padBottom(10f).padRight(4f)
+        }).width(BUTTON_WIDTH).padBottom(10f).padRight(4f)
 
         val installed = Equipment.isInstalled(this.save, slot)
         table.add(this.button(if (installed) "Uninstall" else "Install", installed || Equipment.canInstall(this.save, slot)) {
@@ -138,7 +141,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
                 OSound.play(21)
             }
             this.changed()
-        }).width(130f).padBottom(10f).row()
+        }).width(BUTTON_WIDTH).padBottom(10f).row()
     }
 
     /** -[DlgBuildMach upgradeMach:] */
@@ -158,7 +161,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
         this.onChanged()
         this.rebuild()
         this.pack()
-        this.width = 600f
+        this.width = DIALOG_WIDTH
     }
 
     override fun act(delta: Float) {
@@ -178,7 +181,7 @@ class UnitUpgradeMenu(private val save: GameSave, private val onChanged: () -> U
 
         this.rebuild()
         val dialog = super.show(stage, null)
-        dialog.width = 600f
+        dialog.width = DIALOG_WIDTH
         dialog.setPosition(stage.width / 2f - dialog.width / 2f, stage.height * 3f / 5f - dialog.height / 2f)
 
         return dialog
