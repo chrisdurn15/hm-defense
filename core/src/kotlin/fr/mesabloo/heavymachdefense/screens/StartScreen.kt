@@ -67,7 +67,9 @@ class StartScreen(game: MainGame, isLoading: Boolean = false) : AbstractScreen(g
         super.dispose()
 
         startAssetsManager.dispose()
+        // The intro music belongs to backgroundMusicManager, which hands the same object to the next StartScreen
+        // (after Save & Continue): only stop it here. Disposing it made the next title screen play freed audio,
+        // which crashes on iPhone.
         this.backgroundMusic.stop()
-        this.backgroundMusic.dispose()
     }
 }

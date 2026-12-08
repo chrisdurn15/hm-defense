@@ -1,5 +1,7 @@
 package fr.mesabloo.heavymachdefense.screens
 
+import com.badlogic.gdx.scenes.scene2d.Actor
+
 import fr.mesabloo.heavymachdefense.ui.stage.HelpOverlay
 
 import fr.mesabloo.heavymachdefense.ui.stage.MessageBox
@@ -779,6 +781,37 @@ class StageScreen(
         super.resume()
 
         cellMiningTimer.start()
+    }
+
+    /** Commands for the automatic play-through ([fr.mesabloo.heavymachdefense.SelfTest]); not used otherwise. */
+    internal fun selfTest(command: String) {
+        fun tap(actor: Actor, x: Float = 0f, y: Float = 0f) {
+            for (listener in actor.listeners.toList()) {
+                if (listener is ClickListener) {
+                    listener.clicked(InputEvent().also { it.listenerActor = actor; it.target = actor }, x, y)
+                }
+            }
+        }
+        fun all(root: Actor): List<Actor> =
+            listOf(root) + ((root as? Group)?.children?.toList()?.flatMap { all(it) } ?: emptyList())
+        fun first(predicate: (Actor) -> Boolean) = all(this.ui.root).firstOrNull(predicate)
+
+        when (command) {
+            // a tap near the bottom of the help's main page closes it
+            "closeHelp" -> first { it is HelpOverlay }?.let { tap(it, 320f, 10f) }
+            "build" -> this.machineSlots.children.toList().filterIsInstance<MachineBuildSlot>().forEach { tap(it) }
+            "unitMenu" -> { this.unitUpgradeMenu.zIndex = 500000000; this.unitUpgradeMenu.show(this.ui) }
+            "specialMenu" -> { this.specialAttackMenu.zIndex = 500000000; this.specialAttackMenu.show(this.ui) }
+            "hideMenus" -> listOf(this.unitUpgradeMenu, this.specialAttackMenu, this.systemMenu)
+                .filter { it.stage != null }.forEach { it.hide() }
+            "buildSide" -> first { it is BuildMachMenuButton }?.let { tap(it) }
+            "specialSide" -> first { it is SpecialAttackMenuButton }?.let { tap(it) }
+            "formationSide" -> first { it is FormationMenuButton }?.let { tap(it) }
+            "baseUpgrade" -> first { it is BaseUpgradeButton }?.let { tap(it) }
+            "systemMenu" -> first { it is MenuButton }?.let { tap(it) }
+            // the enemy base falls: the battle's own rules end the stage
+            "win" -> this.world.enemyBase.let { it.onDamage(it.hp, null) }
+        }
     }
 
     override fun dispose() {

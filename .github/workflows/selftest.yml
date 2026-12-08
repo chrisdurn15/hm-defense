@@ -1,0 +1,113 @@
+# Plays the game automatically (core/src/.../SelfTest.kt) on desktop and in the iPhone simulator, and saves the
+# screenshots and logs to the "selftest-results" branch (desktop/ and iphone/ folders).
+# Nothing here is signed or uploaded to Apple.
+
+name: Self-test
+
+on:
+  push:
+    branches: [ units-spawn ]
+    paths: [ 'core/**', 'desktop/**', 'ios/**', 'build.gradle', 'settings.gradle', '.github/workflows/selftest.yml' ]
+  workflow_dispatch:
+
+concurrency: selftest
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: gradle
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :desktop:dist --no-daemon
+      - name: Play
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          printf 'pcm.!default { type null }\nctl.!default { type null }\n' > ~/.asoundrc
+          Xvfb :55 -screen 0 1280x1024x24 &
+          sleep 2
+          cd core/assets
+          touch selftest.flag
+          set +e
+          DISPLAY=:55 ALSOFT_DRIVERS=null timeout 600 java -jar ../../desktop/build/libs/desktop-*.jar > ../../desktop-console.txt 2>&1
+          echo "exit code $?" >> ../../desktop-console.txt
+          cd ../..
+          mkdir -p results/desktop
+          cp -r core/assets/selftest/. results/desktop/ 2>/dev/null
+          tail -c 200000 desktop-console.txt > results/desktop/console.txt
+          cat results/desktop/log.txt || true
+      - uses: actions/upload-artifact@v5
+        with:
+          name: desktop
+          path: results/
+
+  iphone:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Use Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+      - name: Build and play in the simulator
+        run: |
+          touch core/assets/selftest.flag
+          # a 6.1" iPhone like the owner's
+          NAME=$(xcrun simctl list devices available | grep -oE 'iPhone 1[5-7] Pro \(' | head -1 | sed 's/ ($//')
+          [ -z "$NAME" ] && NAME=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+ \(' | head -1 | sed 's/ ($//')
+          echo "Simulator: $NAME"
+          set +e
+          ( gradle -Pios :ios:launchIPhoneSimulator "-Probovm.device.name=$NAME" --no-daemon > console.txt 2>&1; echo "exit code $?" >> console.txt ) &
+          PID=$!
+          for i in $(seq 1 240); do
+            sleep 10
+            kill -0 $PID 2>/dev/null || break
+            DIR=$(xcrun simctl get_app_container booted io.github.chrisdurn15.hmdefense data 2>/dev/null)
+            if [ -n "$DIR" ] && grep -qE "DONE|TIMEOUT|CRASH" "$DIR/Library/local/selftest/log.txt" 2>/dev/null; then sleep 5; break; fi
+          done
+          kill $PID 2>/dev/null
+          DIR=$(xcrun simctl get_app_container booted io.github.chrisdurn15.hmdefense data 2>/dev/null)
+          mkdir -p results/iphone
+          [ -n "$DIR" ] && cp -r "$DIR/Library/local/selftest/." results/iphone/ 2>/dev/null
+          tail -c 200000 console.txt > results/iphone/console.txt
+          # crash reports from the simulator, if the app died
+          find ~/Library/Logs/DiagnosticReports -name 'HMDefense*' -mmin -60 -exec cp {} results/iphone/ \; 2>/dev/null
+          cat results/iphone/log.txt || true
+      - uses: actions/upload-artifact@v5
+        with:
+          name: iphone
+          path: results/
+
+  publish:
+    needs: [ desktop, iphone ]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: art
+      - name: Push to the selftest-results branch
+        run: |
+          mkdir out && cd out
+          git init -q -b selftest-results
+          cp -r ../art/desktop/. . 2>/dev/null || true
+          cp -r ../art/iphone/. . 2>/dev/null || true
+          echo "Run ${{ github.run_id }} on ${{ github.sha }}" > README.md
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Self-test ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" selftest-results

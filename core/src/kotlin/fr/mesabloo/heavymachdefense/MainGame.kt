@@ -66,7 +66,17 @@ class MainGame : KtxGame<AbstractScreen>() {
             (changeScreen(this.startingScreen) as AbstractScreen?)?.removeLoadingOverlayEnd()
         }
 
-        super.render()
+        if (SelfTest.enabled) {
+            try {
+                super.render()
+                SelfTest.tick(this, Gdx.graphics.deltaTime)
+            } catch (e: Throwable) {
+                SelfTest.crashed(e)
+                throw e
+            }
+        } else {
+            super.render()
+        }
     }
 
     inline fun <reified T : AbstractScreen> changeScreen(newScreen: T): T? =
