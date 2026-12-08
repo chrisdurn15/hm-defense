@@ -65,6 +65,33 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
         const val LOADING_END_DELAY = 0.5f
 
         private val easeEquation = Quart.INOUT
+
+        /**
+         * The loading door, -[GameMain start] and -[GameMain tick] on a retina iPhone. The pieces are the iPad
+         * images flagged for retina (half a point per pixel) and scaled: left and right by 2, top, bottom and centre
+         * by 1.5. Centres in points from the bottom left of the 320 x 480 screen, here in pixels (times 2):
+         * open (_startPos) top y 672, bottom y -192, left x -128, right x 448; closed (_destPos) top y 304,
+         * bottom y 176, left x 96, right x 224; top and bottom at x 160, left and right at y 240. The centre
+         * piece sits at (0, 84) points from the screen centre. The animation's timing and easing are the remake's.
+         */
+        private class Door(val closedX: Float, val closedY: Float, val openX: Float, val openY: Float)
+
+        const val DOOR_CENTER_X = 320f
+        const val DOOR_CENTER_Y = 480f + 84f * 2f
+        const val DOOR_CENTER_SCALE = 1.5f
+
+        /** A piece's size on screen: its pixels at half a point each, times [scale], at 2 pixels per point. */
+        private fun sizeDoorPiece(actor: Actor, scale: Float) {
+            actor.setSize(actor.width * 0.5f * scale * 2f, actor.height * 0.5f * scale * 2f)
+        }
+
+        // added left, right, top, bottom, then the centre, like the original
+        private fun doorPieces(): List<Pair<Actor, Door>> = listOf(
+            LeftPane().also { sizeDoorPiece(it, 2f) } to Door(96f * 2f, 240f * 2f, -128f * 2f, 240f * 2f),
+            RightPane().also { sizeDoorPiece(it, 2f) } to Door(224f * 2f, 240f * 2f, 448f * 2f, 240f * 2f),
+            TopPane().also { sizeDoorPiece(it, 1.5f) } to Door(160f * 2f, 304f * 2f, 160f * 2f, 672f * 2f),
+            BottomPane().also { sizeDoorPiece(it, 1.5f) } to Door(160f * 2f, 176f * 2f, 160f * 2f, -192f * 2f),
+        )
     }
 
     var isLoading: Boolean = isLoading
@@ -141,48 +168,24 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
 
         val tweens = mutableListOf<Tween>()
 
-        this.foreground.addActor(LeftPane().also {
-            it.setPosition(-it.width, 0f)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(0f, 0f)
-                    .ease(easeEquation)
-            )
-        })
-        this.foreground.addActor(RightPane().also {
-            it.setPosition(UI_WIDTH, 0f)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(UI_WIDTH - it.width, 0f)
-                    .ease(easeEquation)
-            )
-        })
-        this.foreground.addActor(TopPane().also {
-            it.setPosition(0f, UI_HEIGHT + it.height)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(0f, UI_HEIGHT - it.height)
-                    .ease(easeEquation)
-            )
-        })
-        this.foreground.addActor(BottomPane().also {
-            it.setPosition(0f, -2f * it.height)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(0f, 0f)
-                    .ease(easeEquation)
-            )
-        })
+        // -[GameMain start] / -[GameMain tick] on iPhone: the door pieces close from _startPos to _destPos
+        for ((piece, door) in doorPieces()) {
+            this.foreground.addActor(piece.also {
+                it.setPosition(door.openX - it.width / 2f, door.openY - it.height / 2f)
+                tweens.add(
+                    Tween.to(it, POSITION, LOADING_DURATION)
+                        .target(door.closedX - it.width / 2f, door.closedY - it.height / 2f)
+                        .ease(easeEquation)
+                )
+            })
+        }
         this.foreground.addActor(CenterDot().also {
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f, -1158f)
+            sizeDoorPiece(it, DOOR_CENTER_SCALE)
+            it.setPosition(DOOR_CENTER_X - it.width / 2f, -it.height)
 
             tweens.add(
                 Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(UI_WIDTH / 2f - it.width / 2f, UI_HEIGHT / 2f - it.height / 2.5f + 2f)
+                    .target(DOOR_CENTER_X - it.width / 2f, DOOR_CENTER_Y - it.height / 2f)
                     .ease(easeEquation)
             )
         })
@@ -198,48 +201,20 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
 
         val tweens = mutableListOf<Tween>()
 
-        this.foreground.addActor(LeftPane().also {
-            it.setPosition(0f, 0f)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(-it.width, 0f)
-                    .ease(easeEquation)
-                    .delay(LOADING_END_DELAY)
-            )
-        })
-        this.foreground.addActor(RightPane().also {
-            it.setPosition(UI_WIDTH - it.width, 0f)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(UI_WIDTH, 0f)
-                    .ease(easeEquation)
-                    .delay(LOADING_END_DELAY)
-            )
-        })
-        this.foreground.addActor(TopPane().also {
-            it.setPosition(0f, UI_HEIGHT - it.height)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(0f, UI_HEIGHT + it.height)
-                    .ease(easeEquation)
-                    .delay(LOADING_END_DELAY)
-            )
-        })
-        this.foreground.addActor(BottomPane().also {
-            it.setPosition(0f, 0f)
-
-            tweens.add(
-                Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(0f, -2f * it.height)
-                    .ease(easeEquation)
-                    .delay(LOADING_END_DELAY)
-            )
-        })
+        for ((piece, door) in doorPieces()) {
+            this.foreground.addActor(piece.also {
+                it.setPosition(door.closedX - it.width / 2f, door.closedY - it.height / 2f)
+                tweens.add(
+                    Tween.to(it, POSITION, LOADING_DURATION)
+                        .target(door.openX - it.width / 2f, door.openY - it.height / 2f)
+                        .ease(easeEquation)
+                        .delay(LOADING_END_DELAY)
+                )
+            })
+        }
         this.foreground.addActor(CenterDot().also {
-            it.setPosition(UI_WIDTH / 2f - it.width / 2f, UI_HEIGHT / 2f - it.height / 2.5f + 2f)
+            sizeDoorPiece(it, DOOR_CENTER_SCALE)
+            it.setPosition(DOOR_CENTER_X - it.width / 2f, DOOR_CENTER_Y - it.height / 2f)
 
             tweens.add(Tween.to(it, SCALE, 0.25f)
                 .target(0.75f, 0.75f)
@@ -251,7 +226,7 @@ abstract class AbstractScreen(val game: MainGame, isLoading: Boolean = false) : 
                 })
             tweens.add(
                 Tween.to(it, POSITION, LOADING_DURATION)
-                    .target(UI_WIDTH / 2f - it.width / 2f, -1158f)
+                    .target(DOOR_CENTER_X - it.width / 2f, -it.height)
                     .ease(easeEquation)
                     .delay(LOADING_END_DELAY)
             )

@@ -11,7 +11,8 @@ import com.badlogic.gdx.graphics.g2d.Batch
  * and 0 starts it there. A negative number is drawn as its absolute value.
  */
 class OImageFont(private val tile: OTile, pitch: Float? = null, var alignRate: Float = 0f) {
-    var pitch: Float = pitch ?: (tile.tileWidth * (if (tile.retina) 0.5f else 1f))
+    /** -[QobImageFont setPitch:]: like the default (the tile width), halved for a retina tile. */
+    var pitch: Float = (pitch ?: tile.tileWidth) * (if (tile.retina) 0.5f else 1f)
 
     /** Draws [number] with its node at ([x], [y]) in screen units. */
     fun draw(batch: Batch, number: Long, x: Float, y: Float) {

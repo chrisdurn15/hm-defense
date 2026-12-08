@@ -44,6 +44,9 @@ screens' iPhone button rows. Checked exact (no change needed): spent-shell sides
 the stage 80 boss.
 
 ## Approximations still in the port
+- Loading door: the pieces, scales and open / closed places are -[GameMain start] / -[GameMain tick] (iPhone);
+  the animation's timing and easing are the remake's (the original's state machine, _checkPos and sounds
+  Loading_Open / Loading_Close are not ported).
 - The battle's right column (build/special/formation slots, cell counter, Upgrade & Equip button) still uses the
   remake's own art and offsets and runs past the right edge on iPhone. Next step: port -[DlgBuildMach
   refreshButtonsWithType:] (iPhone path: GameUI_MachSlot / Btn_BuildMach* attached into one 256 x 1024 image) and
