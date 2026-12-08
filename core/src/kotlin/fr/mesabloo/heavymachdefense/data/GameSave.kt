@@ -95,8 +95,14 @@ data class GameSave(
     var helpCount: Int = 0
 ) {
     companion object {
-        @Transient
-        const val PREFERENCES_PATH = "hm-defense/saves"
+        /**
+         * The preferences file holding the saves. On iPhone libGDX writes Library/<name>.plist and does not create
+         * folders, so "hm-defense/saves" was never written (the write fails silently) and saves vanished once
+         * the game read them back. iPhone uses a name without a folder; the desktop keeps its old place.
+         */
+        val PREFERENCES_PATH: String
+            get() = if (com.badlogic.gdx.Gdx.app.type == com.badlogic.gdx.Application.ApplicationType.iOS) "hm-defense-saves"
+            else "hm-defense/saves"
     }
 }
 

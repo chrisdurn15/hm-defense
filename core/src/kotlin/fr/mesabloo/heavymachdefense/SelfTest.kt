@@ -85,6 +85,18 @@ object SelfTest {
 
     private fun stage(game: MainGame) = current(game) as StageScreen
 
+    /** Logs what the save preferences hold (and what the saves screen made of them). */
+    private fun dumpSaves(where: String, screen: SavesSelectionScreen?) {
+        val prefs = Gdx.app.getPreferences(GameSave.PREFERENCES_PATH)
+        val keys = prefs.get().keys.sorted()
+        this.log("saves $where: keys $keys, count ${prefs.getInteger("count", -1)}")
+        for (key in keys) {
+            val value = prefs.get()[key]?.toString() ?: "null"
+            this.log("  $key = (${value.length} chars) ${value.take(160)}")
+        }
+        if (screen != null) this.log("  the screen shows ${screen.numberOfSaves} save(s)")
+    }
+
     init {
         step("start screen", 2f, { on<StartScreen>(it) }) {}
         shot("start")
@@ -132,12 +144,18 @@ object SelfTest {
         step("close system menu", 1f) { stage(it).selfTest("hideMenus") }
         step("destroy the enemy base", 4f) { stage(it).selfTest("win") }
         shot("result")
-        step("save and continue", 4f) { click<SaveAndExitStage>(current(it)!!) }
+        step("save and continue", 4f) {
+            click<SaveAndExitStage>(current(it)!!)
+            this.dumpSaves("right after Save & Continue", null)
+        }
 
         step("back at the start screen", 2f, { on<StartScreen>(it) }) {}
         shot("start-again")
         step("tap to start again") { click<StartOnClick>(current(it)!!) }
-        step("saves screen again", 1.5f, { on<SavesSelectionScreen>(it) }) {}
+        step("saves screen again", 1.5f, { on<SavesSelectionScreen>(it) }) {
+            this.dumpSaves("on the saves screen again", current(it) as SavesSelectionScreen)
+        }
+        shot("saves-again")
         step("select save again", 1f) { click<SelectOrLoadSave>(current(it)!!) }
         step("load save again", 1f) { if (on<SavesSelectionScreen>(it)) click<SelectOrLoadSave>(current(it)!!) }
         step("stage select again", 1.5f, { on<StageSelectionScreen>(it) }) {}
