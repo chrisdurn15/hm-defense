@@ -44,6 +44,15 @@ screens' iPhone button rows. Checked exact (no change needed): spent-shell sides
 the stage 80 boss.
 
 ## Approximations still in the port
+- The battle's right column (build/special/formation slots, cell counter, Upgrade & Equip button) still uses the
+  remake's own art and offsets and runs past the right edge on iPhone. Next step: port -[DlgBuildMach
+  refreshButtonsWithType:] (iPhone path: GameUI_MachSlot / Btn_BuildMach* attached into one 256 x 1024 image) and
+  the GuiGame init right-column children (anchor (96, 12) points; CellUpgrade (22, 411), cell button (62, 426),
+  Btn_UpgradeEquip (74, -356), mineral numbers (60, 438) and (84, 434), all times deviceScale).
+- QuickButton (MENU / BASE UPGRADE): the original QuickBtn tiles and touch areas; QobButton's push/release bounce
+  (pushDepth, releaseHeight) is not ported.
+- Stage summary: the reward follows -[DlgSummary addNewMach] / addNewItem (texts, colours, icons, order) inside the
+  remake's own summary dialog, not at the original's exact point offsets.
 
 1. **Hit sound volume when the original's maths is NaN**: `onDamage:From:` positions the sound at
    sqrt(pos − camera) / 10, the square root of a signed difference; for hits left of or below the camera that is

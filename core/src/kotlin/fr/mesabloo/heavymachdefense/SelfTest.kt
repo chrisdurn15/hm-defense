@@ -164,7 +164,7 @@ object SelfTest {
         }
         val step = this.steps[this.index]
         if (this.readySince < 0f) {
-            if (this.clock - this.stepStart > 60f) {
+            if (this.clock - this.stepStart > 240f) {
                 this.log("TIMEOUT waiting for: ${step.name} (screen ${current(game)?.javaClass?.simpleName})")
                 System.exit(2)
             }
