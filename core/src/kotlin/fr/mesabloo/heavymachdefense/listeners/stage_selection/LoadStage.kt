@@ -44,7 +44,8 @@ class LoadStage(private val screen: StageSelectionScreen) : ClickListener() {
             Timer.schedule(object: Timer.Task() {
                 override fun run() {
                     this@addLoadingOverlay.removeScreen<StageSelectionScreen>()?.dispose()
-                    buttonAssetsManager.dispose()
+                    // the shared button images stay loaded: the next screen uses them too, and unloading them here raced its
+                    // show() on slow devices (\"Asset not loaded: common.atlas\")
                 }
             }, 0.050f)
         }

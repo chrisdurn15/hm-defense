@@ -46,7 +46,9 @@ class SaveAndExitStage(private val screen: StageScreen, private val dialog: Dial
                 override fun run() {
                     this@addLoadingOverlay.removeScreen<StageScreen>()?.dispose()
 
-                    buttonAssetsManager.dispose()
+                    // the shared button images stay loaded: the next screen uses them too, and unloading them here raced its
+
+                    // show() on slow devices (\"Asset not loaded: common.atlas\")
                 }
             }, 0.050f)
         }
